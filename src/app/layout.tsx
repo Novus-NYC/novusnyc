@@ -123,7 +123,7 @@ export default function RootLayout({
                 contactType: "customer service",
                 areaServed: "US",
                 availableLanguage: ["English", "Spanish", "French", "Chinese", "Korean", "Arabic"],
-                url: `${SITE_URL}/businesses#contact`,
+                url: `${SITE_URL}/services#contact`,
               },
               hasOfferCatalog: {
                 "@type": "OfferCatalog",

@@ -13,7 +13,7 @@ const links = [
   { href: "/showcase", label: "Our Work" },
   { href: "/partners", label: "Partners" },
   { href: "/about", label: "About" },
-  { href: "/businesses", label: "For Businesses" },
+  { href: "/services", label: "For Businesses" },
   { href: "/join", label: "For Students" },
 ];
 
