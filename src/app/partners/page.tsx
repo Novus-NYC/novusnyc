@@ -10,6 +10,7 @@ import { getPublicPartnerships } from "@/lib/server/publicPartnerships";
 
 const DESCRIPTION =
   "Meet the community organizations supporting Novus in New York and Chicago, and the programs connecting students to our work.";
+const SHOW_MEMBER_SCHOOLS = false; // Revisit on December 18, 2026.
 
 // Open Graph and Twitter are set here so the page does not inherit the root
 // layout's pricing language while the founder settles it.
@@ -89,10 +90,12 @@ export default async function PartnersPage() {
               </a>
             ))}
           </div>
-          <div className="mt-16 border-t border-white/10 pt-10 sm:mt-20">
-            <h3 className="text-center font-display text-2xl font-bold text-white sm:text-3xl">Schools our members come from</h3>
-            <SchoolLogoMarquee />
-          </div>
+          {SHOW_MEMBER_SCHOOLS && (
+            <div className="mt-16 border-t border-white/10 pt-10 sm:mt-20">
+              <h3 className="text-center font-display text-2xl font-bold text-white sm:text-3xl">Schools our members come from</h3>
+              <SchoolLogoMarquee />
+            </div>
+          )}
         </div>
       </section>
 
