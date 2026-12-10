@@ -569,7 +569,7 @@ export default async function Home() {
           <AnimatedSection className="mb-8">
             <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">The three tracks</h2>
             <p className="font-body text-n-muted mt-3 max-w-xl">
-              Every project is staffed by students across our three tracks. Work ships to production quickly and includes ongoing support after delivery.
+              Every project is staffed by students across our three tracks. Work goes live quickly and includes ongoing support after delivery.
             </p>
           </AnimatedSection>
           <AnimatedSection>
