@@ -203,7 +203,7 @@ export default function GrantTracker({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300">
-              Finance workspace
+              Grants and finance
             </p>
             <h2
               id="grant-tracker-title"

@@ -2,21 +2,21 @@
 // Import from here rather than redefining per-page.
 
 import type { TrackName } from "@/lib/members/storage";
+import type { Track } from "@/lib/tracks";
 
 // ── TRACK STYLING ─────────────────────────────────────────────────────────────
-// Chip + dot styles for Tech / Marketing / Finance / General.
+// Chip + dot styles for Tech / Marketing / General.
 //
 // Hues match how the tracks are coloured on the public site: purple for
-// Digital & Tech, peach for Marketing, yellow for Finance & Operations. The
-// brand tokens are used rather than Tailwind's 500-weight equivalents, which
+// Digital & Tech and peach for Marketing, which includes finance. The brand tokens are used rather than Tailwind's 500-weight equivalents, which
 // read as neon beside the rest of the palette.
 //
 // Pastels are fills, so chips pair them with n-ink text rather than a tinted
 // one. Dots carry no text and can use the pastel straight.
 
-export type TrackDivision = "Tech" | "Marketing" | "Finance";
+export type TrackDivision = Track;
 
-export const TRACK_ORDER: TrackDivision[] = ["Tech", "Marketing", "Finance"];
+export const TRACK_ORDER: TrackDivision[] = ["Tech", "Marketing"];
 
 export const TRACK_META: Record<TrackDivision, {
   label: string;
@@ -25,21 +25,18 @@ export const TRACK_META: Record<TrackDivision, {
 }> = {
   Tech:      { label: "Tech",      chipClass: "bg-n-purple/30 text-n-ink border-n-purple/60", dotClass: "bg-n-purple" },
   Marketing: { label: "Marketing", chipClass: "bg-n-orange/30 text-n-ink border-n-orange/60", dotClass: "bg-n-orange" },
-  Finance:   { label: "Finance",   chipClass: "bg-n-yellow/40 text-n-ink border-n-yellow/70", dotClass: "bg-n-yellow" },
 };
 
 // Includes "General" for assignment-marketplace contexts.
 export const TRACK_DOT: Record<TrackName, string> = {
   Tech:      "bg-n-purple",
   Marketing: "bg-n-orange",
-  Finance:   "bg-n-yellow",
   General:   "bg-gray-400",
 };
 
 export const TRACK_PILL: Record<TrackName, string> = {
   Tech:      "bg-n-purple/30 text-n-ink border-n-purple/50",
   Marketing: "bg-n-orange/30 text-n-ink border-n-orange/50",
-  Finance:   "bg-n-yellow/40 text-n-ink border-n-yellow/60",
   General:   "bg-gray-100 text-gray-700 border-gray-200",
 };
 
@@ -50,7 +47,6 @@ export const TRACK_PILL: Record<TrackName, string> = {
 export const TRACK_PILL_DARK: Record<TrackName, string> = {
   Tech:      "border-n-purple/30 bg-n-purple/10 text-n-purple",
   Marketing: "border-n-orange/30 bg-n-orange/10 text-n-orange",
-  Finance:   "border-n-yellow/30 bg-n-yellow/10 text-n-yellow",
   General:   "border-white/20 bg-white/8 text-white/55",
 };
 
@@ -61,11 +57,10 @@ export const TRACK_PILL_DARK: Record<TrackName, string> = {
 export const TRACK_PILL_BASE: Record<TrackName, string> = {
   Tech:      "bg-n-purple/30 text-n-ink",
   Marketing: "bg-n-orange/30 text-n-ink",
-  Finance:   "bg-n-yellow/40 text-n-ink",
   General:   "bg-gray-200 text-gray-800",
 };
 
-export const ALL_TRACKS: TrackName[] = ["General", "Tech", "Marketing", "Finance"];
+export const ALL_TRACKS: TrackName[] = ["General", "Tech", "Marketing"];
 
 // ── DIVISION LABELS ───────────────────────────────────────────────────────────
 // Human-readable labels for public-facing track names.
@@ -73,7 +68,6 @@ export const ALL_TRACKS: TrackName[] = ["General", "Tech", "Marketing", "Finance
 export const DIVISION_PUBLIC_LABEL: Record<string, string> = {
   Tech:      "Digital & Tech",
   Marketing: "Marketing & Strategy",
-  Finance:   "Finance & Operations",
 };
 
 // ── SERVICES ──────────────────────────────────────────────────────────────────
@@ -145,30 +139,14 @@ export function boroughForNeighborhood(neighborhood?: string | null): NycBorough
   return NEIGHBORHOOD_BOROUGH[neighborhood.trim()];
 }
 
-export type PodDivision = "Marketing" | "Finance";
-
-export const POD_DIVISION_META: Record<PodDivision, {
-  label: string;
-  accent: string;
-  soft: string;
-  border: string;
-}> = {
-  Marketing: {
-    label: "Marketing",
-    accent: "text-[#8B5E48]",
-    soft: "bg-n-orange/30",
-    border: "border-n-orange/70",
-  },
-  Finance: {
-    label: "Finance",
-    accent: "text-amber-700",
-    soft: "bg-n-yellow/40",
-    border: "border-n-yellow/80",
-  },
+export const MARKETING_POD_META = {
+  accent: "text-[#8B5E48]",
+  soft: "bg-n-orange/30",
+  border: "border-n-orange/70",
 };
 
-export function getPodDivision(name: string): PodDivision {
-  return /grant|fund/i.test(name) ? "Finance" : "Marketing";
+export function isFinancePod(name: string): boolean {
+  return /grant|fund|financ/i.test(name);
 }
 
 // ── ROLES ─────────────────────────────────────────────────────────────────────

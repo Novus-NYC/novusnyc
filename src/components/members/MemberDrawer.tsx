@@ -8,11 +8,11 @@ import {
   type Infraction, type MemberStrike, type TeamMember,
   type Pod, type PodMember, type HoursEntry, type ApplicationRecord,
 } from "@/lib/members/storage";
+import { TRACKS } from "@/lib/tracks";
 import { Btn, Field, Input, Modal, Select, useConfirm, useDialogBehavior } from "@/components/members/ui";
 import PodPicker from "@/components/members/PodPicker";
 import { getAuthToken } from "@/lib/members/supabaseAuth";
 
-const TRACKS = ["Tech", "Marketing", "Finance"] as const;
 
 interface Props {
   member: TeamMember | null;

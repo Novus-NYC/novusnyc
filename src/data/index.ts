@@ -8,7 +8,6 @@ import { EMAIL } from "@/lib/mail";
 // ─── Shared constants ─────────────────────────────────────────────────────────
 
 export const TRACK_NAMES = [
-  "Finance & Operations",
   "Digital & Tech",
   "Marketing & Strategy",
 ] as const;
@@ -19,7 +18,7 @@ export type TrackName = (typeof TRACK_NAMES)[number];
 export const MARKETING_TRACK: TrackName = "Marketing & Strategy";
 
 /**
- * Marketing's four focus areas. Applicants choose one; the same titles and
+ * Marketing's five focus areas. Applicants choose one; the same titles and
  * descriptions render on /join, so both surfaces read from here.
  */
 // `serves` is the distinction people kept having to ask about: some of this work
@@ -45,6 +44,11 @@ export const MARKETING_SUBTRACKS = [
     title: "Novus Ambassadors",
     serves: "For Novus itself",
     desc: "Build relationships with schools, student organizations, pipeline programs, and community partners to recruit future Novus members.",
+  },
+  {
+    title: "Finance & Operations",
+    serves: "For Novus itself",
+    desc: "Help manage the budget, nonprofit filings and financial reporting that keep Novus running.",
   },
 ] as const;
 
@@ -404,7 +408,7 @@ export const teamMembers: LeadershipMember[] = [
 const financeFocus = {
   icon: BarChartIcon,
   name: "Finance & Operations",
-  description: "Help manage the budget, filings and reporting that keep Novus running. Select Finance & Operations on the application.",
+  description: "Help manage the budget, filings and reporting that keep Novus running. On the application, select Marketing & Strategy, then Finance & Operations.",
   skills: [
     "Comfort reading financial documents and working in spreadsheets",
     "Some background in structured analysis or research",
@@ -495,7 +499,7 @@ export const joinFaqs = [
   },
   {
     q: "How do I apply for Marketing or finance?",
-    a: "For outreach, social media, grants or recruiting, select Marketing & Strategy and pick one focus area. For budgeting or financial reporting, select Finance & Operations. You can select both on the application.",
+    a: "Both are part of Marketing. Select Marketing & Strategy, then pick one focus area: outreach, social media, grants, ambassadors, or Finance & Operations for budgeting and reporting.",
   },
   {
     q: "Can I choose my track?",

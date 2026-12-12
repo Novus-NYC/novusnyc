@@ -3,6 +3,7 @@ import "server-only";
 import { dbRead, getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { pickPrimaryTrack, trackToDivisions } from "@/lib/server/memberPlacement";
 import { canonicalEmail, findPersonMatch, normalizeKey } from "@/lib/identity";
+import { normalizeDivisions } from "@/lib/tracks";
 
 // One promotion path, used by both "Accept applicant" and "Finalize interview".
 // They were separate near-copies that had already drifted: one wrote a pod, the
@@ -97,7 +98,7 @@ export async function promoteApplicantToMember(params: {
     // Add the applicant's track without dropping tracks they already work in.
     if (track !== "Other") {
       const current = Array.isArray(existing.divisions)
-        ? (existing.divisions as unknown[]).map((d) => String(d ?? "")).filter(Boolean)
+        ? normalizeDivisions(existing.divisions)
         : [];
       const merged = [...new Set([...current, ...trackToDivisions(track)])];
       if (merged.length !== current.length) patch.divisions = merged;

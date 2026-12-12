@@ -558,8 +558,8 @@ export default async function Home() {
       <HomeScrollBridge
         index={2}
         eyebrow="FIND YOUR PLACE"
-        title="Three ways to work with local businesses."
-        detail="Choose Digital & Tech, Marketing, or Finance & Operations and help deliver work that businesses can use."
+        title="Two ways to work with local businesses."
+        detail="Choose Tech or Marketing, which includes finance and operations, and help deliver work that businesses can use."
         imageSrc="/student-collaboration-wide.webp"
       />
 

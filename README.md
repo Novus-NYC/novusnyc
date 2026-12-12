@@ -170,7 +170,7 @@ novusnyc/
     │   │   │
     │   │   ├── bids/               # BID partner pipeline CRM (admin)
     │   │   ├── email/              # Bulk email composer with template picker (admin)
-    │   │   ├── finance-assignments/# Finance track assignment tracker
+    │   │   ├── pods/               # Marketing pods, including grants and finance
     │   │   ├── applicants/         # Application review (admin)
     │   │   │   └── interviews/     # Interview scheduling and evaluations
     │   │   └── admin/              # Admin control panel (owner-only)

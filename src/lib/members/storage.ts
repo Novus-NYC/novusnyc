@@ -5,6 +5,7 @@
 // channel so the UI updates automatically when the database changes.
 
 import { supabase } from "@/lib/supabaseClient";
+import { mergeTrackRecords, normalizeDivisions, normalizeTrackList, type Track } from "@/lib/tracks";
 
 // ── DATA TYPES ────────────────────────────────────────────────────────────────
 
@@ -155,8 +156,8 @@ export interface Business {
     | "red-mid"
     | "red-deep";
   // Multi-track project model for per-business track workstreams.
-  projectTracks?: Array<"Tech" | "Marketing" | "Finance">;
-  trackProjects?: Partial<Record<"Tech" | "Marketing" | "Finance", {
+  projectTracks?: Track[];
+  trackProjects?: Partial<Record<Track, {
     projectStatus?: "Ongoing" | "Upcoming" | "Completed" | "Not Started" | "Discovery" | "Active" | "On Hold" | "Complete" | "In Development" | "Awaiting Client" | "Awaiting Deployment" | "In Planning" | "Consistent Posts" | "In Progress";
       deadlines?: Array<{
       label?: string;
@@ -240,7 +241,7 @@ export interface Project {
   id: string;
   name: string;
   businessId: string;
-  division: "Tech" | "Marketing" | "Finance";
+  division: Track;
   status: "Planning" | "Active" | "On Hold" | "Delivered" | "Complete";
   teamLead: string;
   teamMembers: string[];  // may be undefined on legacy rows
@@ -309,8 +310,8 @@ export interface AutomationConfig {
 }
 
 // Work tracks. Named CycleTrack while credits existed; the cycles are gone but
-// the three tracks still label divisions and project work.
-export type TrackName = "Tech" | "Marketing" | "Finance" | "General";
+// the two tracks still label divisions and project work.
+export type TrackName = Track | "General";
 
 // ── Member infractions ────────────────────────────────────────────────────────
 // Strikes are point-bearing infractions issued against a member. The live
@@ -642,10 +643,17 @@ export const subscribeBIDs =
   makeSubscriber<BID>("bids", (r) => fromRow<BID>(r));
 
 export const subscribeBusinesses =
-  makeSubscriber<Business>("businesses", (r) => fromRow<Business>(r), { excludeSoftDeleted: true });
+  makeSubscriber<Business>("businesses", (r) => ({
+    ...fromRow<Business>(r),
+    projectTracks: normalizeTrackList(r.project_tracks),
+    trackProjects: mergeTrackRecords(r.track_projects),
+  }), { excludeSoftDeleted: true });
 
 export const subscribeTeam =
-  makeSubscriber<TeamMember>("team", (r) => fromRow<TeamMember>(r), { excludeSoftDeleted: true });
+  makeSubscriber<TeamMember>("team", (r) => ({
+    ...fromRow<TeamMember>(r),
+    divisions: normalizeDivisions(r.divisions),
+  }), { excludeSoftDeleted: true });
 
 export const subscribeProjects =
   makeSubscriber<Project>("projects", (r) => fromRow<Project>(r));
@@ -949,8 +957,6 @@ export async function deleteProject(id: string): Promise<void> {
   if (projectDeleteError) throw new Error(projectDeleteError.message);
   await writeAuditLog({ action: "delete", collection: "projects", recordId: id });
 }
-
-// ── Finance Assignments ──────────────────────────────────────────────────────
 
 // ── UserProfiles (admin only) ─────────────────────────────────────────────────
 
@@ -1447,7 +1453,7 @@ export async function createMemberAcknowledgment(data: Omit<MemberAcknowledgment
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// PODS — marketing & finance
+// PODS — marketing
 //
 // A pod is a standing group with one or more LITs, meeting on its own cadence.
 // Membership is many-to-many: the recruitment page offers "choose a focus, or
@@ -1489,9 +1495,9 @@ export async function createChapter(name: string, city: string, state: string): 
 export interface Pod {
   id: string;
   chapterId: string;
-  // Marketing exists for the businesses we take on as clients; finance and
-  // operations keep Novus running. Shown on the pod so nobody has to infer it.
-  track: "Marketing" | "Finance";
+  // Every pod sits in Marketing. `serves` says whether its work is for client
+  // businesses or keeps Novus itself running.
+  track: "Marketing";
   serves: "clients" | "novus";
   name: string;
   slug: string;

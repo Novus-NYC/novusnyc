@@ -44,7 +44,7 @@ const OWNER_NAV_ITEMS: NavItem[] = [
   },
   {
     href: "/members/pods",
-    label: "Marketing & Finance",
+    label: "Marketing Pods",
     activeMatchRoots: ["/members/pods"],
     icon: <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="7" r="2.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M17 13a4 4 0 0 1 4 4v1"/></svg>,
   },

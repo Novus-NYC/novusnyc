@@ -111,8 +111,8 @@ import { TRACK_META, TRACK_ORDER, TRACK_DOT, TRACK_PILL, ALL_TRACKS,
 | `TRACK_META` | `Record<TrackDivision, { label, chipClass, dotClass }>` | Light-theme chip + dot classes per track |
 | `TRACK_DOT` | `Record<CycleTrack, string>` | Filled dot class (includes `General`) |
 | `TRACK_PILL` | `Record<CycleTrack, string>` | Bordered pill class (includes `General`) |
-| `TRACK_ORDER` | `TrackDivision[]` | Canonical sort order: Tech, Marketing, Finance |
-| `ALL_TRACKS` | `CycleTrack[]` | `["Tech", "Marketing", "Finance"]` |
+| `TRACK_ORDER` | `TrackDivision[]` | Canonical sort order: Tech, Marketing |
+| `ALL_TRACKS` | `CycleTrack[]` | `["Tech", "Marketing"]` |
 | `DIVISION_PUBLIC_LABEL` | `Record<string, string>` | Public-facing track label strings |
 | `BUSINESS_SERVICES` | `readonly string[]` | Active services: Website, SEO, Social Media, Graphic Design, Grants |
 

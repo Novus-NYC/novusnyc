@@ -2,6 +2,7 @@ import "server-only";
 
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { EMAIL } from "@/lib/mail";
+import { normalizeTrack, normalizeTrackList, type Track } from "@/lib/tracks";
 
 export type PublicShowcaseStatus = "Ongoing" | "Upcoming" | "Completed";
 export type PublicShowcaseColor =
@@ -59,7 +60,6 @@ export interface PublicImpactStats {
   socialMediaProjects: number;
   seoProjects: number;
   grantProjects: number;
-  financeProjects: number;
 }
 
 export interface PublicLiveStats {
@@ -246,23 +246,19 @@ function defaultServicesFromDivision(value: unknown): string[] {
   const key = asText(value);
   if (key === "Tech") return ["Website", "SEO"];
   if (key === "Marketing") return ["Social Media", "Brand Strategy"];
-  if (key === "Finance") return ["Grant Writing", "Operations"];
   return ["Business Support"];
 }
 
-function inferDivision(value: unknown, row: Record<string, unknown>): "Tech" | "Marketing" | "Finance" {
+function inferDivision(value: unknown, row: Record<string, unknown>): Track {
   // project_tracks is canonical; `division` is a denormalised copy on its way out.
-  const tracks = asStringArray(row.projectTracks);
-  for (const candidate of ["Tech", "Marketing", "Finance"] as const) {
-    if (tracks.includes(candidate)) return candidate;
-  }
+  const [canonical] = normalizeTrackList(row.projectTracks);
+  if (canonical) return canonical;
 
-  const direct = asText(value);
-  if (direct === "Tech" || direct === "Marketing" || direct === "Finance") return direct;
+  const direct = normalizeTrack(value);
+  if (direct) return direct;
 
   const services = resolveServices(row).map((item) => item.toLowerCase());
-  if (services.some((item) => item.includes("grant") || item.includes("finance") || item.includes("ops"))) return "Finance";
-  if (services.some((item) => item.includes("social") || item.includes("content") || item.includes("brand"))) return "Marketing";
+  if (services.some((item) => ["grant", "finance", "ops", "social", "content", "brand"].some((word) => item.includes(word)))) return "Marketing";
   return "Tech";
 }
 
@@ -272,10 +268,9 @@ function resolveServices(row: Record<string, unknown>): string[] {
   return asStringArray(row.activeServices);
 }
 
-function divisionLabel(value: "Tech" | "Marketing" | "Finance"): string {
+function divisionLabel(value: Track): string {
   if (value === "Tech") return "Digital & Tech";
-  if (value === "Marketing") return "Marketing & Strategy";
-  return "Finance & Operations";
+  return "Marketing & Strategy";
 }
 
 function normalizeNeighborhood(value: unknown, row: Record<string, unknown>): string {
@@ -580,14 +575,13 @@ export async function getPublicShowcaseCards(): Promise<PublicShowcaseCard[]> {
 export async function getPublicImpactStats(): Promise<PublicImpactStats> {
   const rows = await fetchBusinesses();
   if (Object.keys(rows).length === 0) {
-    return { totalProjects: 0, websiteProjects: 0, socialMediaProjects: 0, seoProjects: 0, grantProjects: 0, financeProjects: 0 };
+    return { totalProjects: 0, websiteProjects: 0, socialMediaProjects: 0, seoProjects: 0, grantProjects: 0 };
   }
   let totalProjects = 0;
   let websiteProjects = 0;
   let socialMediaProjects = 0;
   let seoProjects = 0;
   let grantProjects = 0;
-  let financeProjects = 0;
 
   for (const [, row] of Object.entries(rows)) {
     const name = asText(row.name);
@@ -605,10 +599,9 @@ export async function getPublicImpactStats(): Promise<PublicImpactStats> {
     if (hasService(mergedServices, ["social"])) socialMediaProjects++;
     if (hasService(mergedServices, ["seo", "google"])) seoProjects++;
     if (hasService(mergedServices, ["grant"])) grantProjects++;
-    if (division === "Finance") financeProjects++;
   }
 
-  return { totalProjects, websiteProjects, socialMediaProjects, seoProjects, grantProjects, financeProjects };
+  return { totalProjects, websiteProjects, socialMediaProjects, seoProjects, grantProjects };
 }
 
 export async function getPublicLiveStats(): Promise<PublicLiveStats> {
@@ -627,7 +620,7 @@ export async function getPublicLiveStats(): Promise<PublicLiveStats> {
   const businesses: Array<{
     id: string;
     name: string;
-    division: "Tech" | "Marketing" | "Finance";
+    division: Track;
     projectTracks?: string[];
     trackProjects?: Record<string, unknown>;
   }> = [];
@@ -654,11 +647,9 @@ export async function getPublicLiveStats(): Promise<PublicLiveStats> {
   for (const business of sorted) {
     const requestedTracks = (business.projectTracks ?? []) as string[];
     const explicitTracks = Object.keys(business.trackProjects ?? {});
-    const allTracks = [...new Set([...requestedTracks, ...explicitTracks])].filter(
-      (t) => t === "Tech" || t === "Marketing" || t === "Finance"
-    );
+    const allTracks = normalizeTrackList([...requestedTracks, ...explicitTracks]);
 
-    const countTrack = (track: "Tech" | "Marketing" | "Finance") => {
+    const countTrack = (track: Track) => {
       if (track === "Tech") wCount++;
       if (track === "Marketing") mCount++;
     };
@@ -666,7 +657,7 @@ export async function getPublicLiveStats(): Promise<PublicLiveStats> {
     if (allTracks.length === 0) {
       countTrack(business.division);
     } else {
-      for (const track of allTracks) countTrack(track as "Tech" | "Marketing" | "Finance");
+      for (const track of allTracks) countTrack(track);
     }
   }
 
