@@ -47,7 +47,7 @@ export default async function PartnersPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-n-dark pb-6 pt-32" data-home-dark-end="true">
+      <section className="blueprint-dark relative overflow-hidden bg-n-dark pb-6 pt-32" data-home-dark-end="true">
         <div className="mx-auto max-w-7xl px-4 sm:px-5 md:px-8">
           <AnimatedSection>
             <p className="mb-4 font-body text-sm font-semibold uppercase tracking-widest text-n-orange">Partners</p>
@@ -61,7 +61,7 @@ export default async function PartnersPage() {
         </div>
       </section>
 
-      <section id="introductions" className="relative scroll-mt-20 bg-n-dark pb-8 pt-4">
+      <section id="introductions" className="blueprint-dark relative scroll-mt-20 bg-n-dark pb-8 pt-4">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <a
             href="#student-pipeline"
@@ -77,7 +77,7 @@ export default async function PartnersPage() {
 
       <PartnerDirectory partners={partners} />
 
-      <section id="student-pipeline" aria-labelledby="student-pipeline-heading" className="scroll-mt-20 border-t border-white/10 bg-n-dark py-16 md:py-20">
+      <section id="student-pipeline" aria-labelledby="student-pipeline-heading" className="blueprint-dark scroll-mt-20 border-t border-white/10 bg-n-dark py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-5 md:px-8">
           <h2 id="student-pipeline-heading" className="text-center font-display text-4xl font-bold tracking-tight text-white sm:text-5xl md:text-6xl">Student Pipeline</h2>
           <div className="mx-auto mt-10 grid max-w-2xl grid-cols-2 gap-4 sm:gap-12 md:mt-12">
@@ -99,7 +99,7 @@ export default async function PartnersPage() {
         </div>
       </section>
 
-      <section id="what-partnering-means" className="scroll-mt-20 bg-white py-16 md:py-20">
+      <section id="what-partnering-means" className="public-surface public-surface-grid scroll-mt-20 bg-white py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-5 md:px-8">
           <AnimatedSection>
             <p className="mb-4 font-body text-sm font-semibold uppercase tracking-widest text-n-orange-ink">For organizations</p>

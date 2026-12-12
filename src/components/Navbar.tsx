@@ -26,19 +26,6 @@ const mobileGroups = [
   { title: "Novus", tone: "text-n-orange", links: [links[2], memberLink] },
 ];
 
-// The navbar is always a warm, translucent dark. The palette is pastel, so a
-// light bar washes the accents out and a mid-scroll theme flip read as a
-// glitch. A constant surface also keeps the header markup independent of
-// scroll position, which avoids a server/client hydration mismatch.
-
-function ActiveArc() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 60 8" preserveAspectRatio="none" className="absolute bottom-2 left-0 h-2 w-full text-n-orange">
-      <path d="M2 2 Q30 10 58 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
-}
-
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
@@ -122,36 +109,35 @@ export default function Navbar() {
         className="fixed left-0 right-0 z-[70] isolate border-b border-white/10 novus-glass text-white backdrop-blur-xl backdrop-saturate-150 shadow-[0_10px_30px_rgba(0,0,0,0.22)]"
         style={{ top: "var(--banner-h, 0px)" }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-5 md:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-5 md:px-8 h-[3.75rem] flex items-center justify-between gap-4">
           <Link href="/" className="flex min-h-11 shrink-0 items-center gap-1.5 md:gap-2 group" aria-label="Novus NYC home">
             <Image
               src="/logo.png"
               alt=""
               width={223}
               height={200}
-              className="h-9 w-auto object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
+              className="h-10 w-auto object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
             />
-            <Wordmark className="text-xl text-n-orange" />
+            <Wordmark className="text-[1.375rem] text-n-orange" />
           </Link>
 
-          <nav aria-label="Main" className="hidden lg:flex items-center gap-4 xl:gap-6">
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-4 xl:gap-5">
             {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(l.href) ? "page" : undefined}
-                className={`relative flex h-16 items-center font-body text-[0.9375rem] font-semibold transition-colors duration-150 ${
+                className={`relative flex h-[3.75rem] items-center font-body text-base font-semibold transition-colors duration-150 ${
                   isActive(l.href) ? "text-n-orange" : "text-white/80 hover:text-white"
                 }`}
               >
                 {l.label}
-                {isActive(l.href) ? <ActiveArc /> : null}
               </Link>
             ))}
 
             <Link
               href={memberLink.href}
-              className={`flex h-16 items-center gap-1.5 font-body text-sm font-medium transition-colors duration-150 ${
+              className={`flex h-[3.75rem] items-center gap-1.5 font-body text-[0.9375rem] font-medium transition-colors duration-150 ${
                 currentPathname.startsWith("/members") ? "text-n-orange" : "text-white/60 hover:text-white"
               }`}
             >
@@ -219,7 +205,7 @@ export default function Navbar() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             className="fixed inset-x-0 bottom-0 z-[65] flex flex-col overflow-y-auto bg-n-dark px-5 pb-6 pt-4 lg:hidden"
-            style={{ top: "calc(var(--banner-h, 0px) + 4rem)" }}
+            style={{ top: "calc(var(--banner-h, 0px) + 3.75rem)" }}
           >
             <nav aria-label="Main" className="flex flex-1 flex-col gap-6">
               {mobileGroups.map((group) => (
