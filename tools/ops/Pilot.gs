@@ -12,7 +12,7 @@ function review_(people,events,seen) {
     let reason=''
     const a=address_(e.from)
     const matches=people.filter(p=>a&&address_(p[3])===a)
-    if(!e.id||seen.has(e.id))reason='repeat'
+    if(!/^[a-z0-9_-]+$/i.test(e.id||'')||seen.has(e.id))reason='repeat'
     else if(e.subject.replace(/^(re:\s*)+/i,'').trim().toLowerCase()!=='are you still active with novus?'||e.forward||e.out)reason='excluded'
     else if(matches.length!==1)reason='unmatched'
     else {
@@ -49,6 +49,9 @@ function prepare_(people,requests,seen){
   }
   return rows
 }
+function readable_(value){
+  return 'Member • '+String(value).replace(/[\r\n\t]/g,' ').slice(0,100)
+}
 function previewPilot(){runPilot_(false)}
 function recordPilot(){runPilot_(true)}
 function runPilot_(write){
@@ -83,14 +86,20 @@ function runPilot_(write){
       }
       pageToken=page.nextPageToken
     }while(pageToken)
-    const review=read('Review',['Source','UTC','Contact','Snapshot','Action'])
-    const drafts=read('Suggestions',['Contact','Kind','Snapshot','Text'])
+    const review=read('Review',['Source','UTC','Contact','Snapshot','Action','Member'])
+    const drafts=read('Suggestions',['Contact','Kind','Snapshot','Text','Member'])
     const requests=read('Requests',['Email','Kind','Verified'])
     const result=review_(people,events,new Set(review.map(x=>x[0])))
     const suggestions=prepare_(people,requests,new Set(drafts.map(x=>x[0])))
     const stale=review.concat(drafts.map(r=>['','',r[0],r[2]])).filter(r=>!current_(people,r)).length
     console.log(JSON.stringify({write,counts:result.counts,suggestions:suggestions.length,stale}))
     if(!write)return
+    for(const row of result.log.concat(suggestions)){
+      const contact=row.length===5?row[2]:row[0]
+      const member=people.find(p=>address_(p[3])&&digest_(address_(p[3]))===contact)
+      if(!member)throw Error('Unresolved contact')
+      row.push(readable_(member[0]))
+    }
     if(digest_(people)!==digest_(roster())||digest_(requests)!==digest_(read('Requests',['Email','Kind','Verified']))||PropertiesService.getScriptProperties().getProperty('MODE')!=='RECORD')throw Error('Inputs changed')
     for(const [name,rows,prior] of [['Review',result.log,review],['Suggestions',suggestions,drafts]]){
       const tab=file.getSheetByName(name)

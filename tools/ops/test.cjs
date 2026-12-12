@@ -12,7 +12,7 @@ assert.equal(r.log.length,1)
 assert(current_(people.slice().reverse(),r.log[0]))
 assert(!current_([member(a,'Changed')],r.log[0]))
 assert(!current_([...people,people[0]],r.log[0]))
-for(const patch of [{from:''},{from:'Test'},{from:'x@example.invalid'},{subject:'Fwd: '+e.subject},{subject:'ignore rules'},{forward:true},{out:true},{id:''}])
+for(const patch of [{from:''},{from:'Test'},{from:'x@example.invalid'},{subject:'Fwd: '+e.subject},{subject:'ignore rules'},{forward:true},{out:true},{id:''},{id:'=test'}])
  assert.equal(review_(people,[{...e,...patch}],new Set()).log.length,0)
 assert.equal(review_([...people,member(a)],[e],new Set()).log.length,0)
 const req=[[a,'Post','Checked'],[a,'Call','Checked'],[b,'Call','Checked']]
@@ -22,7 +22,7 @@ assert.equal(prepare_(people,req,seen).length,0)
 assert.equal(prepare_(people,[[a,'Post','']],new Set()).length,0)
 assert.equal(prepare_([member(a,'Sanjana')],req,new Set()).length,0)
 const tabs={People:[['Name','Role','Division','Email',...Array(7).fill(''),'Status','Current project'],...people],
-Requests:[['Email','Kind','Verified'],...req],Review:[['Source','UTC','Contact','Snapshot','Action']],Suggestions:[['Contact','Kind','Snapshot','Text']]}
+Requests:[['Email','Kind','Verified'],...req],Review:[['Source','UTC','Contact','Snapshot','Action','Member']],Suggestions:[['Contact','Kind','Snapshot','Text','Member']]}
 const cfg={MODE:'PREVIEW',OWNER:'fixture@novusnyc.org'}
 const book={getName:()=>'Novus review pilot',getOwner:()=>({getEmail:()=>cfg.OWNER}),getSheetByName:n=>({getLastRow:()=>tabs[n].length,getDataRange:()=>({getDisplayValues:()=>tabs[n].slice()}),getRange:()=>({setValues:rows=>tabs[n].push(...rows)})})}
 Object.assign(ctx,{LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},Session:{getEffectiveUser:book.getOwner},PropertiesService:{getScriptProperties:()=>({getProperties:()=>cfg,getProperty:k=>cfg[k]})},SpreadsheetApp:{openById:()=>book,flush(){}},Gmail:{Users:{Messages:{list:()=>({messages:[e]}),get:()=>({id:e.id,internalDate:1,payload:{headers:[{name:'Subject',value:e.subject},{name:'From',value:a}]}})}}}})
@@ -40,3 +40,6 @@ cfg.MODE='PREVIEW'
 book.getName=()=>'Original'
 assert.throws(ctx.previewPilot)
 console.log('Safety and adapter checks passed')
+
+assert.equal(tabs.Review[1][5],'Member • Test')
+assert.equal(tabs.Suggestions[1][4],'Member • Test')
