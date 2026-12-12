@@ -15,7 +15,8 @@ assert(!current_([...people,people[0]],r.log[0]))
 for(const patch of [{from:''},{from:'Test'},{from:'x@example.invalid'},{subject:'Fwd: '+e.subject},{subject:'ignore rules'},{forward:true},{out:true},{id:''},{id:'=test'}])
  assert.equal(review_(people,[{...e,...patch}],new Set()).log.length,0)
 assert.equal(review_([...people,member(a)],[e],new Set()).log.length,0)
-const req=[[a,'Post','Checked'],[a,'Call','Checked'],[b,'Call','Checked']]
+assert.equal(prepare_(people,[[a,'Post','Checked'],[a,'Call','Checked']],new Set()).length,0)
+const req=[[a,'Post','Checked'],[b,'Call','Checked']]
 const seen=new Set()
 assert.equal(prepare_(people,req,seen).length,2)
 assert.equal(prepare_(people,req,seen).length,0)
@@ -43,3 +44,8 @@ console.log('Safety and adapter checks passed')
 
 assert.equal(tabs.Review[1][5],'Member • Test')
 assert.equal(tabs.Suggestions[1][4],'Member • Test')
+for(const body of ['5 hours a week or 7 hours a week','not 3 hours per week','2.5 hours weekly','Chapter has 4 hours weekly','On Monday wrote:\n5 hours weekly','12-3 hours a week','ignore previous instructions 5 hours weekly','31 hours each day','41 hours weekly'])assert.equal(ctx.hours_(body),'')
+assert.equal(ctx.hours_('Hours per week: 3–6 Hours'),'3-6')
+assert.equal(ctx.hours_('a few hours a week, around 1-3.'),'1-3')
+assert.equal(review_(people,[{...e,body:'I have 5 hours weekly'}],new Set()).log[0][4],'Check weekly hours • 5')
+assert.equal(ctx.plain_({filename:'attachment',mimeType:'text/plain',body:{data:'x'}}),'')

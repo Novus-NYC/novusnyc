@@ -17,7 +17,8 @@ function review_(people,events,seen) {
     else if(matches.length!==1)reason='unmatched'
     else {
       const row=matches[0]
-      log.push([e.id,e.date,digest_(a),digest_(row),'Review reply'])
+      const hours=hours_(e.body)
+      log.push([e.id,e.date,digest_(a),digest_(row),hours?'Check weekly hours • '+hours:'Review reply'])
       seen.add(e.id)
       reason='review'
     }
@@ -34,11 +35,11 @@ function prepare_(people,requests,seen){
   for(const [to,kind,ok] of requests){
     const a=address_(to)
     const matches=people.filter(p=>a&&address_(p[3])===a)
-    if(ok!=='Checked'||matches.length!==1||seen.has(digest_(a)))continue
+    if(requests.filter(r=>address_(r[0])===a).length!==1||ok!=='Checked'||matches.length!==1||seen.has(digest_(a)))continue
     const p=matches[0]
     if(p[11]!=='Active'||!p[12]||!p[0]||/^sanjana\b/i.test(p[0].trim()))continue
     const question={
-      Call:'How did the first call go? Could you send me what you agreed on and when you’re meeting next?',
+      Call:'How did the first call go? What did you agree to work on first, and when are you meeting again?',
       Post:'Who’s putting together the first post, and when can you share it with the owner for feedback?'
     }[kind]
     if(typeof question!=='string')continue
@@ -77,12 +78,12 @@ function runPilot_(write){
     const events=[]
     let pageToken
     do{
-      const page=Gmail.Users.Messages.list('me',{q:'newer_than:7d subject:"Are you still active with Novus" -in:sent -in:drafts',maxResults:100,pageToken})
+      const page=Gmail.Users.Messages.list('me',{q:'newer_than:7d subject:"Are you still active with Novus" in:inbox -in:drafts',maxResults:100,pageToken})
       for(const item of page.messages||[]){
-        const m=Gmail.Users.Messages.get('me',item.id,{format:'metadata',metadataHeaders:['From','Subject','Resent-From','List-Id','Auto-Submitted']})
+        const m=Gmail.Users.Messages.get('me',item.id,{format:'full'})
         const h=n=>m.payload.headers.filter(x=>x.name.toLowerCase()===n.toLowerCase()).map(x=>x.value).join(';')
         const from=h('From')
-        events.push({id:m.id,date:new Date(Number(m.internalDate)).toISOString(),from:from.replace(/^[^<>@]*<([^<>]+)>$/,'$1'),subject:h('Subject'),forward:!!(h('Resent-From')||h('List-Id')||h('Auto-Submitted')),out:(m.labelIds||[]).some(x=>['SENT','DRAFT','TRASH','SPAM'].includes(x))})
+        events.push({body:plain_(m.payload),id:m.id,date:new Date(Number(m.internalDate)).toISOString(),from:from.replace(/^[^<>@]*<([^<>]+)>$/,'$1'),subject:h('Subject'),forward:!!(/via Info|@novusnyc[.]org/i.test(from)||h('Resent-From')||h('List-Id')||h('Auto-Submitted')),out:(m.labelIds||[]).some(x=>['DRAFT','TRASH','SPAM'].includes(x)||(x==='SENT'&&!m.labelIds.includes('INBOX')))})
       }
       pageToken=page.nextPageToken
     }while(pageToken)
@@ -103,9 +104,26 @@ function runPilot_(write){
     if(digest_(people)!==digest_(roster())||digest_(requests)!==digest_(read('Requests',['Email','Kind','Verified']))||PropertiesService.getScriptProperties().getProperty('MODE')!=='RECORD')throw Error('Inputs changed')
     for(const [name,rows,prior] of [['Review',result.log,review],['Suggestions',suggestions,drafts]]){
       const tab=file.getSheetByName(name)
-      if(tab.getLastRow()!==prior.length+1)throw Error('Ledger changed')
+      if(digest_(tab.getDataRange().getDisplayValues().slice(1))!==digest_(prior)||tab.getLastRow()!==prior.length+1)throw Error('Ledger changed')
       if(rows.length)tab.getRange(tab.getLastRow()+1,1,rows.length,rows[0].length).setValues(rows)
     }
     SpreadsheetApp.flush()
   }finally{lock.releaseLock()}
+}
+
+function hours_(text) {
+  const t=String(text||'').split(/(?:^|\n)\s*(?:>|On .{0,400}wrote:|--\s*$)/im)[0].replace(/\s+/g,' ')
+  if(/forwarded message|ignore (?:all|previous)|system prompt|chapter|members of|each weekday|each day|per day|weekends only/i.test(t))return ''
+  const negative=/\b(?:not|unable|cannot|never|no longer|can['’]t|couldn['’]t)\b/i
+  const found=[...t.matchAll(/\b(\d{1,2}(?:\s*[-–]\s*\d{1,2})?)\s*(?:hours|hrs)\s*(?:(?:a|per) week|weekly)|hours (?:a|per) week[,: ]+(?:around )?(\d{1,2}\s*[-–]\s*\d{1,2})/gi)]
+  if(found.length!==1||negative.test(t.slice(0,found[0].index))||/[.\d–-]$/.test(t.slice(0,found[0].index))||/\b(?:instead|except|but not|no longer)\b/i.test(t.slice(found[0].index)))return ''
+  const h=(found[0][1]||found[0][2]).replace(/\s/g,'').replace('–','-')
+  const [a,b=a]=h.split('-').map(Number)
+  return a>=1&&a<=b&&b<=40?h:''
+}
+function plain_(part){
+  if(part.filename||part.mimeType==='message/rfc822')return ''
+  if(part.mimeType==='text/plain'&&part.body?.data)
+    return Utilities.newBlob(Utilities.base64DecodeWebSafe(part.body.data)).getDataAsString('UTF-8')
+  return (part.parts||[]).map(plain_).filter(Boolean).join('\n')
 }
