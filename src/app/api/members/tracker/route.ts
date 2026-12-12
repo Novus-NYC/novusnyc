@@ -1,0 +1,47 @@
+import { NextRequest, NextResponse } from "next/server";
+import { verifyCaller } from "@/lib/server/adminApi";
+import { callTracker } from "@/lib/server/trackerApi";
+
+export const maxDuration = 30;
+
+const STATUS_BY_ERROR: Record<string, number> = {
+  not_connected: 503, off: 503, read_only: 503, not_set_up: 503, busy: 503,
+  changed: 409, ambiguous: 409, already_undone: 409, not_found: 404, invalid: 400,
+};
+
+const WRITE_FIELDS: Record<string, readonly string[]> = {
+  update: ["tab", "business", "version", "changes"],
+  addDeliverable: ["business", "title", "assignedTo", "due"],
+  updateDeliverable: ["id", "status", "expected"],
+  undo: ["id"],
+};
+
+function respond(result: Awaited<ReturnType<typeof callTracker>>) {
+  if ("error" in result) {
+    return NextResponse.json({ error: result.error }, { status: STATUS_BY_ERROR[result.error] ?? 502 });
+  }
+  return NextResponse.json({ data: result.data });
+}
+
+export async function GET(req: NextRequest) {
+  const verified = await verifyCaller(req, ["owner", "admin"]);
+  if (!verified.ok) return NextResponse.json({ error: verified.error }, { status: verified.status });
+  return respond(await callTracker({ action: "list" }));
+}
+
+export async function POST(req: NextRequest) {
+  const verified = await verifyCaller(req, ["owner", "admin"]);
+  if (!verified.ok) return NextResponse.json({ error: verified.error }, { status: verified.status });
+
+  const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+  const action = typeof body?.action === "string" ? body.action : "";
+  const fields = Object.hasOwn(WRITE_FIELDS, action) ? WRITE_FIELDS[action] : null;
+  if (!body || !fields) return NextResponse.json({ error: "invalid" }, { status: 400 });
+
+  const request: Record<string, unknown> = { action, who: verified.caller.name || verified.caller.email };
+  for (const field of fields) {
+    if (body[field] === undefined) return NextResponse.json({ error: "invalid" }, { status: 400 });
+    request[field] = body[field];
+  }
+  return respond(await callTracker(request));
+}
