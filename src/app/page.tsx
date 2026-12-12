@@ -563,13 +563,13 @@ export default async function Home() {
         imageSrc="/student-collaboration-wide.webp"
       />
 
-      {/* ── THREE TRACKS ─────────────────────────────────────── */}
+      {/* ── STUDENT TRACKS ─────────────────────────────────────── */}
       <section className="home-depth-section home-tracks-depth py-16 bg-white">
         <div className="max-w-5xl mx-auto px-5 md:px-8">
           <AnimatedSection className="mb-8">
-            <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">The three tracks</h2>
+            <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Choose your track</h2>
             <p className="font-body text-n-muted mt-3 max-w-xl">
-              Every project is staffed by students across our three tracks. Work goes live quickly and includes ongoing support after delivery.
+              Explore Tech and Marketing, including finance and operations. Pick the work that fits your skills and interests.
             </p>
           </AnimatedSection>
           <AnimatedSection>

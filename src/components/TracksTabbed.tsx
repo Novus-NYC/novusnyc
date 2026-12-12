@@ -4,14 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useId, useRef, useState } from "react";
 import { joinTracks } from "@/data";
 
-const TRACK_ORDER: Record<string, number> = {
-  "Digital & Tech": 0,
-  Marketing: 1,
-  "Finance & Operations": 2,
-};
-
 const TRACK_PREVIEWS = {
-  "Digital & Tech": {
+  "Tech": {
     label: "Sample project",
     title: "Launch a neighborhood business site",
     detail: "Turn a local business story into a fast, clear, customer-ready web experience.",
@@ -31,8 +25,8 @@ const TRACK_PREVIEWS = {
   },
   "Finance & Operations": {
     label: "Sample project",
-    title: "Find the next practical move",
-    detail: "Translate research and financial information into a plan an owner can use right away.",
+    title: "Make a budget a team can use",
+    detail: "Group expenses by project and explain where spending differs from the plan.",
     accent: "bg-amber-400",
     mutedAccent: "bg-amber-100",
     border: "border-amber-300",
@@ -44,7 +38,7 @@ function ProjectPreview({ trackName }: { trackName: keyof typeof TRACK_PREVIEWS 
   const preview = TRACK_PREVIEWS[trackName];
 
   return (
-    <div className={`border ${preview.border} bg-white/85 rounded-lg p-5 md:p-6 h-full`}>
+    <div className={`border ${preview.border} bg-white/85 rounded-lg p-4 md:p-5`}>
       <div className="flex items-center justify-between gap-4 mb-6">
         <div>
           <p className={`font-body text-xs font-semibold uppercase tracking-widest ${preview.text}`}>{preview.label}</p>
@@ -55,7 +49,7 @@ function ProjectPreview({ trackName }: { trackName: keyof typeof TRACK_PREVIEWS 
 
       <p className="font-body text-sm text-n-ink/75 leading-relaxed mb-6">{preview.detail}</p>
 
-      {trackName === "Digital & Tech" ? (
+      {trackName === "Tech" ? (
         <div className="border border-n-purple/20 bg-n-purple/5 rounded-lg overflow-hidden">
           <div className="flex items-center gap-1.5 px-3 py-2 border-b border-n-purple/15">
             <span className="h-1.5 w-1.5 rounded-full bg-n-purple/50" />
@@ -74,7 +68,7 @@ function ProjectPreview({ trackName }: { trackName: keyof typeof TRACK_PREVIEWS 
       ) : null}
 
       {trackName === "Marketing" ? (
-        <div className="grid grid-cols-[1.15fr_0.85fr] gap-3">
+        <div className="grid grid-cols-[1fr_auto] gap-3">
           <div className="border border-n-orange/20 bg-n-orange/5 rounded-lg p-3">
             <div className="h-16 bg-n-orange/25 rounded-md mb-3" />
             <div className="h-2 w-4/5 bg-n-orange/45 rounded-full mb-2" />
@@ -110,7 +104,7 @@ export default function TracksTabbed() {
   const uid = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reducedMotion = useReducedMotion();
-  const orderedTracks = [...joinTracks].sort((a, b) => TRACK_ORDER[a.name] - TRACK_ORDER[b.name]);
+  const orderedTracks = joinTracks;
   const track = orderedTracks[active];
   const preview = TRACK_PREVIEWS[track.name as keyof typeof TRACK_PREVIEWS];
 
@@ -132,7 +126,7 @@ export default function TracksTabbed() {
 
   return (
     <div>
-      <div role="tablist" aria-label="Student tracks" className="grid gap-2 sm:grid-cols-3 mb-6">
+      <div role="tablist" aria-label="Student tracks" className="grid grid-cols-2 gap-2 mb-6">
         {orderedTracks.map((item, index) => {
           const itemPreview = TRACK_PREVIEWS[item.name as keyof typeof TRACK_PREVIEWS];
           const selected = active === index;
@@ -148,18 +142,18 @@ export default function TracksTabbed() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(index)}
                 onKeyDown={(event) => handleKeyDown(event, index)}
-                className={`relative w-full overflow-hidden border rounded-lg px-4 py-4 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(31,36,42,0.06)] ${
+                className={`relative w-full overflow-hidden border rounded-lg px-2 py-4 sm:px-4 text-left transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(31,36,42,0.06)] ${
                   selected ? `${item.color} ${itemPreview.border}` : "border-n-border bg-white text-n-ink/70 hover:border-n-ink/30"
                 }`}
               >
                 {selected ? <motion.span layoutId={`${uid}-active-track`} className={`absolute inset-x-0 top-0 h-1 ${itemPreview.accent}`} /> : null}
                 <span className="flex items-center gap-3">
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-md ${item.iconBg}`}>
+                  <span className={`hidden sm:flex h-9 w-9 items-center justify-center rounded-md ${item.iconBg}`}>
                     <item.icon className={`h-4 w-4 ${item.iconColor}`} aria-hidden="true" />
                   </span>
                   <span>
                     <span className="block font-display font-bold text-n-ink text-sm leading-tight">{item.name}</span>
-                    <span className="block font-body text-xs text-n-ink/65 mt-1">Explore the work</span>
+                    <span className="hidden sm:block font-body text-xs text-n-ink/65 mt-1">Explore the work</span>
                   </span>
                 </span>
               </button>
@@ -202,7 +196,7 @@ export default function TracksTabbed() {
                 {"subdepartments" in track && track.subdepartments ? (
                   <div className={`mb-7 border-y ${preview.border} py-5`}>
                     <p className={`font-body text-xs font-semibold uppercase tracking-widest ${preview.text} mb-4`}>
-                      Choose a focus, or work across all four
+                      Marketing & Strategy · Pick one focus on the application
                     </p>
                     <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
                       {track.subdepartments.map((department) => (
@@ -248,7 +242,28 @@ export default function TracksTabbed() {
                 </div>
               </div>
 
-              <ProjectPreview trackName={track.name as keyof typeof TRACK_PREVIEWS} />
+              <div className="space-y-6">
+                <ProjectPreview trackName={track.name as keyof typeof TRACK_PREVIEWS} />
+                {track.finance && (
+                  <section className="rounded-lg border border-amber-300 bg-amber-50 p-5 md:p-6">
+                    <h4 className="flex items-center gap-2 font-display text-xl font-bold text-n-ink">
+                      <track.finance.icon className="h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
+                      {track.finance.name}
+                    </h4>
+                    <p className="mt-3 font-body text-sm leading-relaxed text-n-ink/80">{track.finance.description}</p>
+                    <ul className="my-4 list-disc space-y-2 pl-4 text-sm leading-relaxed text-n-ink/80">
+                      {track.finance.doWhat.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                    <details className="mb-5 text-sm text-n-ink">
+                      <summary className="cursor-pointer font-semibold">Useful finance skills</summary>
+                      <ul className="mt-2 list-disc space-y-2 pl-4">
+                        {track.finance.skills.map((item) => <li key={item}>{item}</li>)}
+                      </ul>
+                    </details>
+                    <ProjectPreview trackName="Finance & Operations" />
+                  </section>
+                )}
+              </div>
             </div>
           </motion.div>
         </AnimatePresence>

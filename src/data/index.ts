@@ -401,32 +401,29 @@ export const teamMembers: LeadershipMember[] = [
 ];
 
 // ─── Join page ────────────────────────────────────────────────────────────────
+const financeFocus = {
+  icon: BarChartIcon,
+  name: "Finance & Operations",
+  description: "Help manage the budget, filings and reporting that keep Novus running. Select Finance & Operations on the application.",
+  skills: [
+    "Comfort reading financial documents and working in spreadsheets",
+    "Some background in structured analysis or research",
+    "Interest in grant research and writing",
+    "Interest in nonprofit finance, accounting, or operations",
+  ],
+  doWhat: [
+    "Research and write grants that fund Novus's own work",
+    "Track the operating budget and keep spending records clean",
+    "Prepare nonprofit filings and compliance paperwork",
+    "Plan and run fundraising campaigns",
+    "Build the financial reporting partners and funders ask for",
+  ],
+};
 export const joinTracks = [
   {
-    icon: BarChartIcon,
-    name: "Finance & Operations",
-    description: "Internal work: the money, filings and reporting that keep Novus running. This track supports the organization rather than client businesses.",
-    color: "border-n-yellow/65 bg-n-yellow/8",
-    tagColor: "bg-n-yellow/50 text-n-ink",
-    iconColor: "text-amber-600",
-    iconBg: "bg-n-yellow/40",
-    skills: [
-      "Comfort reading financial documents and working in spreadsheets",
-      "Some background in structured analysis or research",
-      "Interest in grant research and writing",
-      "Interest in nonprofit finance, accounting, or operations",
-    ],
-    doWhat: [
-      "Research and write grants that fund Novus's own work",
-      "Track the operating budget and keep spending records clean",
-      "Prepare nonprofit filings and compliance paperwork",
-      "Plan and run fundraising campaigns",
-      "Build the financial reporting partners and funders ask for",
-    ],
-  },
-  {
     icon: CodeIcon,
-    name: "Digital & Tech",
+    name: "Tech",
+    description: "Build and maintain websites for NYC small businesses. On the application, select Digital & Tech.",
     color: "border-n-purple/35 bg-n-purple/6",
     tagColor: "bg-n-purple/25 text-n-ink",
     iconColor: "text-n-purple-dark",
@@ -451,15 +448,16 @@ export const joinTracks = [
     tagColor: "bg-n-orange/25 text-n-ink",
     iconColor: "text-n-orange-dark",
     iconBg: "bg-n-orange/25",
-    description: "Four subdepartments, split between work for the small businesses we take on as clients and work that keeps Novus running. Focus on one area or contribute across all four.",
+    description: "Create content for local businesses or help run Novus through outreach, recruiting, grants and finance.",
     subdepartments: MARKETING_SUBTRACKS,
+    finance: financeFocus,
     skills: [
       "Experience with social media or content creation",
       "Design skills in Canva, Adobe, or Figma",
       "Strong writing, research, or relationship-building skills",
     ],
     doWhat: [
-      "Choose one Marketing subdepartment or contribute across all four",
+      "Plan social posts, design graphics and share drafts for feedback",
       "Build visible work for Novus, community partners, and local businesses",
       "Collaborate with a team on creative, research, outreach, and growth projects",
     ],
@@ -473,7 +471,7 @@ export const joinFaqs = [
   },
   {
     q: "What skills are helpful?",
-    a: "It depends on the track. Digital & Tech work benefits from coding experience, while Finance & Operations and Marketing have roles for students building their skills.",
+    a: "It depends on the track. Coding experience helps in Tech. Marketing includes writing, design, outreach and finance roles.",
   },
   {
     q: "Is it remote?",
@@ -485,7 +483,7 @@ export const joinFaqs = [
   },
   {
     q: "How long is a project?",
-    a: "It varies. There is no fixed semester commitment. You work on a project until it ships, then you can take on another.",
+    a: "It varies. There is no fixed semester commitment. You work on a project until the work is complete, then you can take on another.",
   },
   {
     q: "Can college students apply?",
@@ -496,12 +494,12 @@ export const joinFaqs = [
     a: "Projects can include website development, social media and branding, grant and funding research, ambassador work, small business outreach, financial analysis, and neighborhood work. Your track and interests help guide your assignment.",
   },
   {
-    q: "How do Marketing subdepartments work?",
-    a: "Marketing has four focus areas, split by who the work is for. Small Business Outreach and Novus Social Media & Branding serve the small businesses we take on as clients. Grants & Funding and Novus Ambassadors support Novus itself — funding the organization and recruiting the next group of students. Members can focus on one area or contribute across all four.",
+    q: "How do I apply for Marketing or finance?",
+    a: "For outreach, social media, grants or recruiting, select Marketing & Strategy and pick one focus area. For budgeting or financial reporting, select Finance & Operations. You can select both on the application.",
   },
   {
     q: "Can I choose my track?",
-    a: "Yes. You can tell us which track interests you most when you apply. We will match you based on your interests, background, and the projects currently underway.",
+    a: "Yes. You can select more than one area on the application. We will match you based on your interests, background, and the projects currently underway.",
   },
   {
     q: "What happens after I apply?",
@@ -525,6 +523,6 @@ export const joinFaqs = [
   },
   {
     q: "What should I include in my application?",
-    a: "Tell us about your interests, relevant coursework or experience, and what you hope to learn. We care more about curiosity, follow-through, and care for community businesses than a perfect resume.",
+    a: "Tell us about your interests, relevant coursework or experience, and what you hope to learn. A résumé is optional for Analyst applicants and required for consideration above Analyst.",
   },
 ];

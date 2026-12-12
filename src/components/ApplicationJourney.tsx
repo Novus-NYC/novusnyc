@@ -39,10 +39,10 @@ const steps = [
     text: "text-amber-700",
   },
   {
-    label: "Work with a business",
+    label: "Start a project",
     eyebrow: "Make it real",
-    title: "Join a team serving a real business.",
-    detail: "Work with a business on a website, marketing plan, social content, grant research, or another practical project. You will receive feedback, meet deadlines, and contribute to deliverables that go live.",
+    title: "Meet your team and agree on a first assignment.",
+    detail: "Work on a website or social posts for a local business, or help Novus with grant research and budgeting. Decide who will make the first draft and when the team will review it.",
     note: "You can point to the work when you apply for future opportunities.",
     icon: BuildingIcon,
     accent: "bg-n-orange-dark",
@@ -54,7 +54,7 @@ const steps = [
     eyebrow: "Carry it forward",
     title: "Leave with work you can explain clearly.",
     detail: "Keep examples of what you built, what you owned, and what changed for the business. Team leads can speak to your contribution, and strong contributors can move into leadership roles.",
-    note: "Your portfolio grows from real projects, not practice exercises.",
+    note: "Share client work only after it is public and the owner has approved it.",
     icon: AwardIcon,
     accent: "bg-n-purple-dark",
     soft: "bg-n-purple/10",
@@ -117,7 +117,6 @@ export default function ApplicationJourney() {
                     <item.icon className={`h-4 w-4 ${selected ? item.text : "text-n-muted"}`} aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-body text-[10px] font-semibold uppercase tracking-[0.14em] text-n-muted">{index + 1}</span>
                     <span className="mt-0.5 block font-display text-sm font-bold leading-tight">{item.label}</span>
                   </span>
                 </button>

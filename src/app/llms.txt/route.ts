@@ -66,15 +66,14 @@ Novus typically responds within two to three business days.
 
 ## Who does the work
 
-Students join one of three tracks:
+Students can explore two tracks:
 
-- **Digital & Tech** — building and launching client websites, backend workflows
+- **Tech** — building and launching client websites, backend workflows
   (forms, databases, auth, automations), Google Maps and Yelp optimization, SEO
   and accessibility fixes, deploying and maintaining code in a shared repo.
 - **Marketing** — content strategy, posting calendars, short-form video,
-  graphic design, and audience growth for client businesses.
-- **Finance & Operations** — financial analysis, grant research and writing,
-  and internal operations.
+  graphic design, and audience growth for client businesses. Marketing also
+  includes finance and operations, grant research, budgeting and reporting.
 
 Students advance on contribution rather than tenure, through Analyst, Senior
 Analyst, Associate, Senior Associate, and Project Lead.

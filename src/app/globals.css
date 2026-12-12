@@ -2749,7 +2749,7 @@ summary:focus-visible {
   position: relative;
   isolation: isolate;
 }
-.public-site :is(.home-depth-section, .public-surface, #process, #faq, #community)::after {
+.public-site :is(.home-depth-section, .public-surface, .student-leadership, #process, #faq, #community)::after {
   content: "";
   position: absolute;
   z-index: -1;
