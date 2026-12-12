@@ -6,6 +6,24 @@ function address_(s) {
   const v=String(s).trim().toLowerCase()
   return /^[^\s<>,;@]+@[^\s<>,;@]+\.[^\s<>,;@]+$/.test(v)?v:''
 }
+// Headers identify review candidates only. They do not establish identity or consent.
+function messageEvent_(m){
+  const h=name=>(m.payload.headers||[]).filter(x=>x.name.toLowerCase()===name).map(x=>x.value).join(';').trim()
+  const mailbox=v=>address_(v.replace(/^[^<>@;]*<([^<>]+)>$/,'$1'))
+  const from=mailbox(h('from'))
+  const list=h('list-id').toLowerCase()
+  const reply=h('reply-to')
+  const alias=/@novusnyc[.]org$/.test(from)||/via info/i.test(h('from'))
+  const held=alias||!from||!!h('x-original-from')||!!h('resent-from')||!!h('auto-submitted')||
+    (list!==''&&list!=='<info.novusnyc.org>')||
+    (!!list&&!reply)||(!!reply&&mailbox(reply)!==from)
+  const labels=m.labelIds||[]
+  return {
+    body:held?'':plain_(m.payload),id:m.id,date:new Date(Number(m.internalDate)).toISOString(),
+    from,subject:h('subject'),forward:held,
+    out:labels.some(x=>['DRAFT','TRASH','SPAM','SENT'].includes(x))
+  }
+}
 function review_(people,events,seen) {
   const log=[], counts={}
   for(const e of events){
@@ -81,9 +99,7 @@ function runPilot_(write){
       const page=Gmail.Users.Messages.list('me',{q:'newer_than:7d subject:"Are you still active with Novus" in:inbox -in:drafts',maxResults:100,pageToken})
       for(const item of page.messages||[]){
         const m=Gmail.Users.Messages.get('me',item.id,{format:'full'})
-        const h=n=>m.payload.headers.filter(x=>x.name.toLowerCase()===n.toLowerCase()).map(x=>x.value).join(';')
-        const from=h('From')
-        events.push({body:plain_(m.payload),id:m.id,date:new Date(Number(m.internalDate)).toISOString(),from:from.replace(/^[^<>@]*<([^<>]+)>$/,'$1'),subject:h('Subject'),forward:!!(/via Info|@novusnyc[.]org/i.test(from)||h('Resent-From')||h('List-Id')||h('Auto-Submitted')),out:(m.labelIds||[]).some(x=>['DRAFT','TRASH','SPAM'].includes(x)||(x==='SENT'&&!m.labelIds.includes('INBOX')))})
+        events.push(messageEvent_(m))
       }
       pageToken=page.nextPageToken
     }while(pageToken)
@@ -104,7 +120,8 @@ function runPilot_(write){
     if(digest_(people)!==digest_(roster())||digest_(requests)!==digest_(read('Requests',['Email','Kind','Verified']))||PropertiesService.getScriptProperties().getProperty('MODE')!=='RECORD')throw Error('Inputs changed')
     for(const [name,rows,prior] of [['Review',result.log,review],['Suggestions',suggestions,drafts]]){
       const tab=file.getSheetByName(name)
-      if(digest_(tab.getDataRange().getDisplayValues().slice(1))!==digest_(prior)||tab.getLastRow()!==prior.length+1)throw Error('Ledger changed')
+      const header=name==='Review'?['Source','UTC','Contact','Snapshot','Action','Member']:['Contact','Kind','Snapshot','Text','Member']
+      if(digest_(read(name,header))!==digest_(prior)||tab.getLastRow()!==prior.length+1)throw Error('Ledger changed')
       if(rows.length)tab.getRange(tab.getLastRow()+1,1,rows.length,rows[0].length).setValues(rows)
     }
     SpreadsheetApp.flush()
@@ -113,9 +130,10 @@ function runPilot_(write){
 
 function hours_(text) {
   const t=String(text||'').split(/(?:^|\n)\s*(?:>|On .{0,400}wrote:|--\s*$)/im)[0].replace(/\s+/g,' ')
+  if(/\b(?:or|to)\s+\d|\d\s*(?:or|to)\s*\d|\b(?:biweekly|fortnight|monthly|every other|only this week)\b/i.test(t))return ''
   if(/forwarded message|ignore (?:all|previous)|system prompt|chapter|members of|each weekday|each day|per day|weekends only/i.test(t))return ''
   const negative=/\b(?:not|unable|cannot|never|no longer|can['’]t|couldn['’]t)\b/i
-  const found=[...t.matchAll(/\b(\d{1,2}(?:\s*[-–]\s*\d{1,2})?)\s*(?:hours|hrs)\s*(?:(?:a|per) week|weekly)|hours (?:a|per) week[,: ]+(?:around )?(\d{1,2}\s*[-–]\s*\d{1,2})/gi)]
+  const found=[...t.matchAll(/\b(\d{1,2}(?:\s*[-–]\s*\d{1,2})?)\s*(?:hours|hrs)\s*(?:(?:a|per) week|weekly)\b|hours (?:a|per) week[,: ]+(?:around )?(\d{1,2}\s*[-–]\s*\d{1,2})/gi)]
   if(found.length!==1||negative.test(t.slice(0,found[0].index))||/[.\d–-]$/.test(t.slice(0,found[0].index))||/\b(?:instead|except|but not|no longer)\b/i.test(t.slice(found[0].index)))return ''
   const h=(found[0][1]||found[0][2]).replace(/\s/g,'').replace('–','-')
   const [a,b=a]=h.split('-').map(Number)

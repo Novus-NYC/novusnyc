@@ -52,3 +52,18 @@ assert.equal(ctx.plain_({filename:'attachment',mimeType:'text/plain',body:{data:
 ctx.testOffline()
 assert.equal(review_(people,[{...e,from:'Test Name '+a}],new Set()).log.length,1)
 assert.equal(review_(people,[{...e,from:b+' '+a}],new Set()).log.length,0)
+
+const header=(name,value)=>({name,value})
+const list=header('List-ID','<info.novusnyc.org>')
+const reply=header('Reply-To',a)
+const parse=(extra,labels=['INBOX'])=>ctx.messageEvent_({
+  id:e.id,internalDate:1,labelIds:labels,
+  payload:{headers:[header('From','Test <'+a+'>'),header('Subject',e.subject),...extra]}
+})
+assert.equal(parse([list,reply]).forward,false)
+assert.equal(parse([]).forward,false)
+for(const extra of [[list],[list,header('Reply-To',b)],[reply,header('List-ID','<other.invalid>')],
+  [list,reply,reply],[header('X-Original-From',a)],[header('Resent-From',a)],
+  [header('From',b)],[header('Auto-Submitted','auto-replied')]])assert.equal(parse(extra).forward,true)
+assert(parse([list,reply],['SENT','INBOX']).out)
+for(const s of ['2 to 4 hours weekly','2 or 3 hours a week','4 hours a weekday','5 hours per week only this week'])assert.equal(ctx.hours_(s),'')
