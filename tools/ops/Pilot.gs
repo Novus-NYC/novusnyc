@@ -127,3 +127,10 @@ function plain_(part){
     return Utilities.newBlob(Utilities.base64DecodeWebSafe(part.body.data)).getDataAsString('UTF-8')
   return (part.parts||[]).map(plain_).filter(Boolean).join('\n')
 }
+
+// No mail, spreadsheet or property access.
+function testOffline(){
+  const cases=[['3-6 hours a week','3-6'],['not 3 hours a week',''],['chapter has 5 hours a week',''],['8–5 hours weekly',''],['4 hours per week','4']]
+  for(const [body,expected] of cases)if(hours_(body)!==expected)throw Error('Hours test failed')
+  console.log('Five offline examples passed')
+}
