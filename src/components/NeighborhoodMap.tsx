@@ -14,30 +14,22 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
-// Static preview drawn from the same coordinates the map will show, so the
-// section reads as a map of the city before the tiles arrive.
-const PREVIEW_BOUNDS = { west: -74.27, east: -73.69, north: 40.92, south: 40.49 };
-
-function MapLoadingState({ markers }: { markers: Array<{ lat: number; lng: number; hex: string; isBid: boolean; name: string }> }) {
-  const width = 1000;
-  const height = 760;
+function MapLoadingState() {
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#f6f1ec]" role="status" aria-label="Loading project map">
-      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid meet" className="h-full w-full" aria-hidden="true">
-        {markers.map((marker) => {
-          const x = ((marker.lng - PREVIEW_BOUNDS.west) / (PREVIEW_BOUNDS.east - PREVIEW_BOUNDS.west)) * width;
-          const y = ((PREVIEW_BOUNDS.north - marker.lat) / (PREVIEW_BOUNDS.north - PREVIEW_BOUNDS.south)) * height;
-          return marker.isBid ? (
-            <circle key={`${marker.name}-${x}-${y}`} cx={x} cy={y} r="16" fill={marker.hex} fillOpacity="0.16" stroke={marker.hex} strokeOpacity="0.5" />
-          ) : (
-            <circle key={`${marker.name}-${x}-${y}`} cx={x} cy={y} r="5" fill={marker.hex} stroke="#fff" strokeWidth="1.5" />
-          );
-        })}
-      </svg>
-      <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 font-mono text-[0.8125rem] text-n-ink shadow-e1">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-n-orange" />
-        Loading map
-      </span>
+    <div className="flex h-full w-full items-center justify-center bg-n-bg" role="status" aria-label="Loading project map">
+      <div className="w-full max-w-xl px-8">
+        <div className="mb-5 flex items-center gap-3">
+          <span className="h-3 w-3 animate-pulse rounded-full bg-n-orange" />
+          <span className="h-2.5 w-32 animate-pulse rounded-full bg-n-border" />
+        </div>
+        <div className="relative h-56 overflow-hidden rounded-xl border border-n-border bg-white">
+          <span className="absolute -left-8 top-16 h-px w-[120%] rotate-[13deg] bg-n-purple/20" />
+          <span className="absolute -left-8 top-32 h-px w-[120%] -rotate-[9deg] bg-n-orange/20" />
+          <span className="absolute left-[28%] top-[38%] h-4 w-4 rounded-full bg-n-orange/40 ring-8 ring-n-orange/10" />
+          <span className="absolute left-[63%] top-[62%] h-3 w-3 rounded-full bg-n-purple/45 ring-8 ring-n-purple/10" />
+          <span className="absolute left-[78%] top-[25%] h-3 w-3 rounded-full bg-n-yellow/55 ring-8 ring-n-yellow/20" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -63,6 +55,7 @@ interface NeighborhoodMapProps {
 interface PreparedMarker extends MapProject {
   borough: string;
   isBid: boolean;
+  approximate: boolean;
   lat: number;
   lng: number;
   hex: string;
@@ -141,6 +134,46 @@ const BOROUGH_HEX: Record<string, { fill: string; text: string }> = {
 
 const BOROUGH_FALLBACK = { fill: "#CBD5E1", text: "#475569" };
 
+// These are representative neighborhood points, never business addresses.
+const AREA_CENTERS: Record<string, [number, number]> = {
+  "bayside": [40.7615, -73.7684],
+  "bedford-stuyvesant": [40.6872, -73.9418],
+  "brownsville": [40.6633, -73.9094],
+  "canarsie brooklyn": [40.6409, -73.9007],
+  "crown heights": [40.6694, -73.9422],
+  "cypress hills": [40.6827, -73.8797],
+  "east new york": [40.6663, -73.8826],
+  "east village": [40.7265, -73.9815],
+  "flushing": [40.7675, -73.8331],
+  "great kills": [40.5543, -74.1515],
+  "harlem": [40.8116, -73.9465],
+  "hell's kitchen": [40.7638, -73.9918],
+  "jackson heights": [40.7557, -73.8831],
+  "long island city": [40.7447, -73.9485],
+  "midtown manhattan": [40.7549, -73.9840],
+  "park slope": [40.6728, -73.9778],
+  "parkchester": [40.8395, -73.8609],
+  "prospect heights": [40.6774, -73.9670],
+  "sunnyside": [40.7433, -73.9196],
+  "sunset park": [40.6455, -74.0124],
+  "upper east side": [40.7736, -73.9566],
+  "whitestone": [40.7933, -73.8096],
+  "11206": [40.7015, -73.9423],
+  "10314": [40.6035, -74.1450],
+  "brooklyn": [40.6782, -73.9442],
+  "bronx": [40.8448, -73.8648],
+  "manhattan": [40.7831, -73.9712],
+  "queens": [40.7282, -73.7949],
+  "staten island": [40.5795, -74.1502],
+};
+
+export function approximateLocation(project: MapProject): [number, number] | null {
+  const neighborhood = project.neighborhood.trim().toLowerCase();
+  if (neighborhood === "nyc" || neighborhood === "neighborhood, borough") return null;
+  const area = neighborhood.replace(/,?\s+ny$/, "").replace(/,\s*ny$/, "");
+  return AREA_CENTERS[area] ?? AREA_CENTERS[normalizeBorough(project.borough).toLowerCase()] ?? null;
+}
+
 function appendTextLine(parent: HTMLElement, text: string, className: string) {
   const line = document.createElement("div");
   line.className = className;
@@ -154,7 +187,7 @@ function createPopupContent(marker: PreparedMarker): HTMLElement {
 
   appendTextLine(content, marker.name, "novus-map-popup__title");
   appendTextLine(content, marker.type, "novus-map-popup__muted");
-  appendTextLine(content, marker.neighborhood, "novus-map-popup__muted");
+  appendTextLine(content, marker.approximate ? `Approximate area: ${marker.neighborhood}` : marker.neighborhood, "novus-map-popup__muted");
 
   const details = document.createElement("div");
   details.className = "novus-map-popup__details";
@@ -198,7 +231,7 @@ function createMarkerElement(marker: PreparedMarker): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "novus-map-marker";
-  button.setAttribute("aria-label", `View ${marker.name} on the map`);
+  button.setAttribute("aria-label", `View ${marker.name}${marker.approximate ? " (approximate area)" : ""} on the map`);
 
   const dot = document.createElement("span");
   dot.className = marker.isBid ? "novus-map-marker__dot novus-map-marker__dot--partner" : "novus-map-marker__dot";
@@ -230,21 +263,29 @@ export default function NeighborhoodMap({ projects }: NeighborhoodMapProps) {
 
   const markers = useMemo<PreparedMarker[]>(
     () =>
-      projects.filter((project) => isNycCoordinate(project.lat, project.lng)).map((project) => {
+      projects.map((project, index): PreparedMarker | null => {
+        const precise = isNycCoordinate(project.lat, project.lng);
+        const area = precise ? null : approximateLocation(project);
+        if (!precise && !area) return null;
         const borough = normalizeBorough(project.borough ?? project.neighborhood);
         const isBid = project.source === "bid";
         const markerColor = isBid ? (BOROUGH_HEX[borough] ?? BOROUGH_FALLBACK) : getMarkerColors(project.colorClass);
+
+        // Spread businesses sharing an area so every approximate marker stays clickable.
+        const angle = index * 2.39996;
+        const radius = area ? 0.002 * Math.sqrt(index % 7) : 0;
 
         return {
           ...project,
           borough,
           isBid,
-          lat: Number(project.lat),
-          lng: Number(project.lng),
+          approximate: !precise,
+          lat: precise ? Number(project.lat) : area![0] + Math.sin(angle) * radius,
+          lng: precise ? Number(project.lng) : area![1] + Math.cos(angle) * radius,
           hex: markerColor.fill,
           textHex: markerColor.text,
         };
-      }),
+      }).filter((marker): marker is PreparedMarker => marker !== null),
     [projects],
   );
 
@@ -346,14 +387,14 @@ export default function NeighborhoodMap({ projects }: NeighborhoodMapProps) {
       />
 
       {mapUnavailable ? (
-        <div className="absolute inset-0 z-[2] flex items-center justify-center bg-n-bg/80 px-6 text-center">
-          <p className="max-w-sm rounded-card bg-white px-5 py-4 font-body text-sm leading-relaxed text-n-muted shadow-e2">
+        <div className="absolute inset-0 z-[2] flex items-center justify-center bg-n-bg px-6 text-center">
+          <p className="max-w-sm font-body text-sm leading-relaxed text-n-muted">
             This map needs WebGL, which your browser has turned off. Our projects are listed below.
           </p>
         </div>
       ) : !mapLoaded && (
         <div className="absolute inset-0 z-[2]">
-          <MapLoadingState markers={markers} />
+          <MapLoadingState />
         </div>
       )}
 

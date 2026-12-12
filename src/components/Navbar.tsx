@@ -13,7 +13,7 @@ const links = [
   { href: "/showcase", label: "Our Work" },
   { href: "/partners", label: "Partners" },
   { href: "/about", label: "About" },
-  { href: "/businesses", label: "For Businesses" },
+  { href: "/services", label: "For Businesses" },
   { href: "/join", label: "For Students" },
 ];
 
@@ -106,12 +106,20 @@ export default function Navbar() {
     };
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const close = () => setOpen(false);
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, [open]);
+
   const isActive = (href: string) => currentPathname === href;
 
   return (
     <>
       <header
-        className="fixed left-0 right-0 z-[70] isolate border-b border-white/10 bg-n-night/[0.86] text-white backdrop-blur-xl backdrop-saturate-150 shadow-[0_10px_30px_rgba(0,0,0,0.22)]"
+        className="fixed left-0 right-0 z-[70] isolate border-b border-white/10 novus-glass text-white backdrop-blur-xl backdrop-saturate-150 shadow-[0_10px_30px_rgba(0,0,0,0.22)]"
         style={{ top: "var(--banner-h, 0px)" }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-5 md:px-8 h-16 flex items-center justify-between gap-4">
@@ -121,18 +129,18 @@ export default function Navbar() {
               alt=""
               width={223}
               height={200}
-              className="h-9 w-auto object-contain transition-transform duration-2 ease-out group-hover:-translate-y-0.5"
+              className="h-9 w-auto object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
             />
             <Wordmark className="text-xl text-n-orange" />
           </Link>
 
-          <nav aria-label="Main" className="hidden lg:flex items-center gap-5 xl:gap-7">
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-4 xl:gap-6">
             {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(l.href) ? "page" : undefined}
-                className={`relative flex h-16 items-center font-body text-[0.9375rem] font-semibold transition-colors duration-1 ${
+                className={`relative flex h-16 items-center font-body text-[0.9375rem] font-semibold transition-colors duration-150 ${
                   isActive(l.href) ? "text-n-orange" : "text-white/80 hover:text-white"
                 }`}
               >
@@ -143,7 +151,7 @@ export default function Navbar() {
 
             <Link
               href={memberLink.href}
-              className={`hidden xl:flex h-16 items-center gap-1.5 font-body text-sm font-medium transition-colors duration-1 ${
+              className={`flex h-16 items-center gap-1.5 font-body text-sm font-medium transition-colors duration-150 ${
                 currentPathname.startsWith("/members") ? "text-n-orange" : "text-white/60 hover:text-white"
               }`}
             >
@@ -157,17 +165,17 @@ export default function Navbar() {
             <span aria-hidden="true" className="hidden h-6 w-px bg-white/15 xl:block" />
 
             <div className="flex items-center gap-2">
-              <Link href="/businesses#contact" className="btn btn-sm btn-business hidden xl:inline-flex">
+              <Link href="/services#contact" className="audience-btn btn-sm btn-business hidden xl:inline-flex">
                 Get business support
               </Link>
-              <Link href="/apply" className="btn btn-sm btn-student">
+              <Link href="/apply" className="audience-btn btn-sm btn-student">
                 Apply Now
               </Link>
             </div>
           </nav>
 
           <div className="flex items-center gap-1.5 lg:hidden">
-            <Link href="/apply" className="btn btn-sm btn-student !min-h-10 !px-3.5">
+            <Link href="/apply" className="audience-btn btn-sm btn-student !min-h-10 !px-3.5">
               Apply
             </Link>
             <button
@@ -201,6 +209,7 @@ export default function Navbar() {
         {open && (
           <motion.div
             ref={mobileMenuRef}
+            onClick={(event) => { if ((event.target as Element).closest("a")) setOpen(false); }}
             id="mobile-nav-menu"
             role="dialog"
             aria-modal="true"
@@ -209,7 +218,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-x-0 bottom-0 z-[65] flex flex-col overflow-y-auto bg-n-night px-5 pb-6 pt-4 lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-[65] flex flex-col overflow-y-auto bg-n-dark px-5 pb-6 pt-4 lg:hidden"
             style={{ top: "calc(var(--banner-h, 0px) + 4rem)" }}
           >
             <nav aria-label="Main" className="flex flex-1 flex-col gap-6">
@@ -237,10 +246,10 @@ export default function Navbar() {
             </nav>
 
             <div className="mt-8 grid gap-3">
-              <Link href="/businesses#contact" className="btn btn-lg btn-business w-full">
+              <Link href="/services#contact" className="audience-btn btn-lg btn-business w-full">
                 Get business support
               </Link>
-              <Link href="/apply" className="btn btn-lg btn-student w-full">
+              <Link href="/apply" className="audience-btn btn-lg btn-student w-full">
                 Apply Now
               </Link>
             </div>

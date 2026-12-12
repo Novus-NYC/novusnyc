@@ -133,9 +133,11 @@ const nextConfig = {
       // The email section is one page now; Compose is gone.
       { source: "/members/email/templates",   destination: "/members/email", permanent: false },
       { source: "/members/email/automations", destination: "/members/email", permanent: false },
+      // The business page was renamed to /services.
+      { source: "/businesses", destination: "/services", permanent: true },
       {
         source: "/contact",
-        destination: "/businesses",
+        destination: "/services",
         permanent: true,
       },
       {
@@ -145,12 +147,12 @@ const nextConfig = {
       },
       {
         source: "/business-guides",
-        destination: "/businesses",
+        destination: "/services",
         permanent: true,
       },
       {
         source: "/guides",
-        destination: "/businesses",
+        destination: "/services",
         permanent: true,
       },
       {

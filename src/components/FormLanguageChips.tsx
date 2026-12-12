@@ -22,7 +22,7 @@ export default function FormLanguageChips() {
               type="button"
               lang={lang}
               onClick={() => choose(lang)}
-              className="inline-flex min-h-11 items-center rounded-full border border-white/60 bg-white/15 px-4 font-body text-[0.9375rem] font-semibold text-white backdrop-blur-sm transition-colors duration-1 hover:border-white hover:bg-white hover:text-n-night"
+              className="inline-flex min-h-11 items-center rounded-full border border-white/60 bg-white/15 px-4 font-body text-[0.9375rem] font-semibold text-white backdrop-blur-sm transition-colors duration-150 hover:border-white hover:bg-white hover:text-n-dark"
             >
               {LANG_LABELS[lang]}
             </button>

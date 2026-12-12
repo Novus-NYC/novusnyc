@@ -1,225 +1,155 @@
 import type { Metadata } from "next";
-import AnimatedSection from "@/components/AnimatedSection";
-import ApplicationJourney from "@/components/ApplicationJourney";
-import Eyebrow from "@/components/Eyebrow";
+import Link from "next/link";
+import AudienceHero from "@/components/AudienceHero";
 import FaqAccordion from "@/components/FaqAccordion";
-import Illustration, { type IllustrationName } from "@/components/Illustrations";
-import NextStep from "@/components/NextStep";
-import PageHeroContent, { HeroAccentText } from "@/components/PageHeroContent";
 import ParallaxHero from "@/components/ParallaxHero";
-import PausableMarquee from "@/components/PausableMarquee";
 import SectionProgressNav from "@/components/SectionProgressNav";
-import TracksTabbed from "@/components/TracksTabbed";
-import { joinFaqs, marqueeSchools } from "@/data";
+import { MARKETING_SUBTRACKS, MARKETING_TRACK, TRACK_NAMES, type TrackName } from "@/data";
 import cornellPhoto from "../../../public/cornell-campus-photo.jpg";
 
 export const metadata: Metadata = {
-  title: "Volunteer and Internship Opportunities for NYC Students",
-  description:
-    "Novus is run entirely by high school and college students. Build websites, marketing, grant research, and financial projects for NYC small businesses.",
-  openGraph: {
-    title: "Volunteer and Internship Opportunities for NYC Students | Novus NYC",
-    description: "High school and college students building real websites, marketing, grant research, and financial work for NYC small businesses.",
-    images: ["/api/og"],
+  title: "Volunteer with Novus NYC | For Students",
+  description: "High school and college students can volunteer remotely in technology, marketing, or finance. Explore sample assignments and apply to Novus NYC.",
+};
+
+const tracks: Record<TrackName, { task: string; example: string; skills: string; color: string }> = {
+  "Finance & Operations": {
+    task: "Make a budget a team can use.",
+    example: "Take a list of expenses, group them by project and flag anything that needs a second look. Explain where spending differs from the plan.",
+    skills: "Spreadsheets, research and an eye for detail",
+    color: "bg-n-yellow",
+  },
+  "Digital & Tech": {
+    task: "Make it easier to book a visit.",
+    example: "A shop takes appointments by phone. Build a booking page, test it on a small screen and walk the owner through a sample request.",
+    skills: "Web development, Git and mobile testing",
+    color: "bg-n-purple",
+  },
+  "Marketing & Strategy": {
+    task: "Plan a shop’s first week of posts.",
+    example: "Ask the owner what customers keep asking about. Turn one answer into a photo post and caption, then get feedback before it goes up.",
+    skills: "Writing, design and talking with business owners",
+    color: "bg-n-orange",
   },
 };
 
-const leadershipSteps = [
-  {
-    role: "Analyst",
-    desc: "Contribute to live projects and ship your first client-facing work.",
-  },
-  {
-    role: "Senior Analyst",
-    desc: "Own your workstream and mentor newer analysts on execution quality.",
-  },
-  {
-    role: "Associate",
-    desc: "Coordinate with your team, manage key project pieces, and keep client deadlines on track.",
-  },
-  {
-    role: "Senior Associate",
-    desc: "Lead work across multiple teams and help set the standard for how projects get done.",
-  },
-  {
-    role: "Project Lead",
-    desc: "Run a project from start to finish. You lead the team and own the client relationship.",
-  },
+const steps = [
+  ["Tell us what you’d like to do", "Select the tracks you’re interested in. Include a class project, club responsibility or piece of work that shows what you could contribute."],
+  ["Watch your inbox", "We review applications as openings come up. If there’s a fit, we’ll email you about next steps. Some roles involve a call."],
+  ["Agree on a first assignment", "Go over the scope and timing with your team. For a business project, confirm you can take it on before the owner introduction."],
+  ["Share a draft", "Decide who will make the first version and when someone can review it. Bring questions to your lead early, especially if you’re waiting on the owner."],
 ];
 
-const ROLE_ILLUSTRATION: Record<string, IllustrationName> = {
-  "Neighborhood Liaison": "handshake",
-  "School Ambassador": "people",
-  "Head of City Expansion": "search",
-};
-
-const otherRoles = [
-  {
-    role: "Neighborhood Liaison",
-    desc: "Bridge our project teams and local business owners. You do outreach, join BID visits, and build the on-the-ground relationships that make our work possible.",
-  },
-  {
-    role: "School Ambassador",
-    desc: "Represent Novus at your school. You recruit new members, run info sessions, and serve as the main point of contact between your campus and Novus leadership.",
-  },
-  {
-    role: "Head of City Expansion",
-    desc: "Launch Novus in a new city. You build local partnerships and establish the first student teams and operating structure from scratch.",
-  },
+const categories = [
+  { title: "Applying", items: [
+    { q: "Who can apply?", a: "High school and college students can apply from outside NYC. The work is remote. Some students in New York also join optional business visits." },
+    { q: "How much time should I set aside?", a: "Plan for about 2–4 hours a week. Deadlines vary by project, so talk through your availability before taking on an assignment." },
+    { q: "Do I need a résumé?", a: "You can apply for an entry-level Analyst role without one. Attach a résumé if you want to be considered for a role above Analyst." },
+    { q: "Do I need coding experience?", a: "Coding experience helps with Digital & Tech. In other tracks you can contribute through writing, design, outreach or spreadsheet work." },
+  ] },
+  { title: "Working with a team", items: [
+    { q: "Are these paid positions?", a: "All roles are volunteer positions." },
+    { q: "Will I work with a business owner?", a: "It depends on your assignment. Some students meet with owners and share drafts. Others work on Novus’s own budget, funding or recruitment." },
+    { q: "Can I put a project in my portfolio?", a: "Once the work is public and the owner has approved it, you can share your contribution. Keep internal documents and contact details private." },
+    { q: "How can I take on more responsibility?", a: "Ask your lead about coordinating a deadline, helping a new teammate or running the next client check-in. Leadership opportunities depend on your work and current openings." },
+  ] },
 ];
 
-export const revalidate = 3600;
+const heading = "page-section-heading text-n-ink";
+const label = "mb-4 font-body text-sm font-bold uppercase tracking-[0.14em] text-n-purple";
+const wrap = "mx-auto max-w-7xl px-5 md:px-8";
+const apply = <Link href="/apply" className="audience-btn btn-lg btn-student">Start your application <span aria-hidden="true">→</span></Link>;
 
-const JOIN_FAQ_CATEGORIES = [
-  { title: "Getting started", items: joinFaqs.slice(0, 6) },
-  { title: "Tracks and projects", items: joinFaqs.slice(6, 11) },
-  { title: "Experience and growth", items: joinFaqs.slice(11) },
-];
-
-export default async function Join() {
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: joinFaqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: f.a,
-      },
-    })),
+export default function Join() {
+  const schema = {
+    "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: categories.flatMap(({ items }) => items.map(({ q, a }) => ({
+      "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a },
+    }))),
   };
-
   return (
     <>
       <SectionProgressNav accent="purple" sections={[
-        { id: "tracks", label: "Tracks" },
-        { id: "leadership", label: "Leadership" },
-        { id: "journey", label: "Your journey" },
-        { id: "faq", label: "FAQ" },
+        { id: "tracks", label: "Tracks" }, { id: "marketing", label: "Marketing" },
+        { id: "journey", label: "Getting started" }, { id: "faq", label: "FAQ" },
       ]} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
-      {/* ── HERO + MARQUEE ─────────────────────────────────── */}
-      <ParallaxHero
-        image={cornellPhoto}
-        alt="Cornell University campus, one of the schools represented in Novus"
-        className="relative flex min-h-[92svh] flex-col overflow-hidden pt-32"
-        imageClassName="object-cover object-[54%_center] md:object-center"
-        parallaxRange={[0, 290]}
-      >
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-12 md:px-8">
-          <PageHeroContent
-            eyebrow="For students"
-            title={<>Build <HeroAccentText accent="purple">real skills</HeroAccentText> through projects with <HeroAccentText accent="purple">real impact.</HeroAccentText></>}
-            description="Join a student team doing real client work for NYC small businesses. Build experience you can show in applications, portfolios, and interviews."
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <ParallaxHero image={cornellPhoto} alt="Cornell University campus"
+        className="audience-hero relative flex min-h-[82svh] items-center overflow-hidden pb-20 pt-32"
+        imageClassName="object-cover object-[54%_center] md:object-center">
+        <div className={`relative w-full ${wrap}`}>
+          <AudienceHero eyebrow="For students" accent="purple"
+            title={<>What could you build for a <span className="text-[#e2c6de]">local business?</span></>}
+            description="Volunteer with other high school and college students to build websites, create social posts or help run Novus. Work remotely for about 2–4 hours a week."
             primaryAction={{ href: "/apply", label: "Start your application" }}
-            secondaryAction={{ href: "#tracks", label: "Explore the tracks" }}
-            accent="purple"
-          />
-        </div>
-        <div className="relative border-t border-white/15 bg-n-night/40 backdrop-blur-sm">
-          <PausableMarquee label="school names" dark className="mx-auto max-w-7xl px-5 pt-3 md:px-8">
-            <div className="marquee-fade -mx-5 overflow-hidden pb-4 md:-mx-8">
-              <div className="marquee-track">
-                {[0, 1].map((copy) => (
-                  <ul key={copy} className="flex shrink-0" aria-hidden={copy === 1 || undefined}>
-                    {marqueeSchools.map((school) => (
-                      <li
-                        key={`${copy}-${school}`}
-                        className="inline-flex select-none items-center gap-4 whitespace-nowrap px-2 font-mono text-[0.8125rem] text-white/85"
-                      >
-                        {school}
-                        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-n-purple" />
-                      </li>
-                    ))}
-                  </ul>
-                ))}
-              </div>
-            </div>
-          </PausableMarquee>
+            secondaryAction={{ href: "#tracks", label: "Compare tracks" }} />
         </div>
       </ParallaxHero>
-
-      {/* ── TRACKS ─────────────────────────────────────────── */}
-      <section id="tracks" className="bg-n-bg py-16 md:py-20">
-        <div className="mx-auto max-w-7xl px-5 md:px-8">
-          <AnimatedSection className="mb-10">
-            <Eyebrow tone="student" index={1}>Tracks</Eyebrow>
-            <h2 className="type-h2 mt-3 text-n-ink">The three tracks</h2>
-            <p className="measure mt-4 font-body text-base leading-relaxed text-n-muted">
-              Every project is staffed by students across our three tracks. Pick the one that fits your skills and interests.
-            </p>
-          </AnimatedSection>
-          <TracksTabbed />
+      <section id="tracks" className="public-surface public-surface-grid py-16 md:py-24">
+        <div className={wrap}>
+          <p className={label}>Choose your tracks</p>
+          <h2 className={heading}>Three examples of a first assignment</h2>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-n-muted">Select as many tracks as you like on the application. Your assignment depends on your interests, experience and the teams with openings.</p>
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            {TRACK_NAMES.map((name) => {
+              const track = tracks[name];
+              return (
+                <article key={name} className="flex flex-col overflow-hidden rounded-2xl border border-n-border bg-white">
+                  <h3 className={`${track.color} px-6 py-5 font-display text-xl font-bold text-n-ink`}>{name}</h3>
+                  <div className="flex flex-1 flex-col p-6 md:p-8">
+                    <p className="font-display text-2xl font-bold leading-tight text-n-ink">{track.task}</p>
+                    <p className="mb-7 mt-4 text-[1.0625rem] leading-relaxed text-n-muted">{track.example}</p>
+                    <p className="mt-auto border-t border-n-border pt-5 text-base text-n-ink"><strong className="block">Useful skills</strong>{track.skills}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
-
-      {/* ── LEADERSHIP TRACK ───────────────────────────────── */}
-      <section id="leadership" className="blueprint bg-n-bg py-16 md:py-20">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 md:px-8 lg:grid-cols-[0.9fr_1.1fr]">
+      <section id="marketing" className="public-surface public-surface-peach py-16 md:py-20">
+        <div className={`${wrap} grid gap-8 lg:grid-cols-[2fr_3fr] lg:gap-20`}>
           <div>
-            <AnimatedSection>
-              <Eyebrow tone="student" index={2}>Leadership</Eyebrow>
-              <h2 className="type-h2 mt-3 text-n-ink">The leadership track</h2>
-              <p className="measure mt-4 font-body text-lg leading-relaxed text-n-muted">
-                We promote based on the work you do, not how long you have been here. Strong contributors move up quickly.
-              </p>
-            </AnimatedSection>
-
-            <h3 className="eyebrow mt-10 text-n-ink/70">Other roles</h3>
-            <ul className="mt-4 space-y-3">
-              {otherRoles.map((role) => (
-                <li key={role.role} className="flex gap-4 rounded-card border border-n-border bg-white p-5 shadow-e1">
-                  <Illustration name={ROLE_ILLUSTRATION[role.role] ?? "people"} className="h-14 w-14 shrink-0" />
-                  <div>
-                    <h4 className="font-display text-[1.0625rem] font-bold text-n-ink">{role.role}</h4>
-                    <p className="mt-1.5 font-body text-[0.9375rem] leading-relaxed text-n-muted">{role.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <p className={label}>{MARKETING_TRACK}</p>
+            <h2 className={heading}>Pick one focus area</h2>
+            <p className="mt-5 max-w-lg text-lg leading-relaxed text-n-muted">If you select Marketing, the form asks which of these four areas you’d like to start in.</p>
           </div>
-
-          {/* A vertical ladder: one rung per role, bottom to top reads as growth. */}
-          <ol className="relative space-y-4 before:absolute before:bottom-6 before:left-[1.4rem] before:top-6 before:w-0.5 before:bg-n-purple/60">
-            {leadershipSteps.map((step, i) => (
-              <li key={step.role} className="relative flex gap-5">
-                <span className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-n-ink bg-n-purple font-mono text-base font-semibold text-n-ink">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="flex-1 rounded-card border border-n-purple/45 bg-white p-5 shadow-e1">
-                  <h3 className="font-display text-lg font-bold text-n-ink">{step.role}</h3>
-                  <p className="mt-1.5 font-body text-[0.9375rem] leading-relaxed text-n-muted">{step.desc}</p>
-                </div>
+          <dl className="divide-y divide-n-border">
+            {MARKETING_SUBTRACKS.map(({ title, desc }) => (
+              <div key={title} className="py-5 first:pt-0 last:pb-0">
+                <dt className="font-display text-xl font-bold text-n-ink">{title}</dt>
+                <dd className="mt-2 text-[1.0625rem] leading-relaxed text-n-muted">{desc}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+      <section id="journey" className="public-surface public-surface-lavender py-16 md:py-24">
+        <div className={wrap}>
+          <p className={label}>Getting started</p>
+          <h2 className={heading}>From application to first draft</h2>
+          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map(([title, detail], i) => (
+              <li key={title} className="border-t-2 border-n-purple pt-5">
+                <span aria-hidden="true" className="font-mono text-lg font-bold text-n-purple">0{i + 1}</span>
+                <h3 className="my-3 font-display text-xl font-bold text-n-ink">{title}</h3>
+                <p className="text-base leading-relaxed text-n-muted">{detail}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
-
-      <ApplicationJourney />
-
-      {/* ── FAQ ────────────────────────────────────────────── */}
-      <section id="faq" className="bg-n-bg py-16 md:py-20">
+      <section id="faq" className="bg-white py-16 md:py-24">
         <div className="mx-auto max-w-3xl px-5 md:px-8">
-          <AnimatedSection className="mb-10">
-            <Eyebrow tone="student" index={4}>FAQ</Eyebrow>
-            <h2 className="type-h2 mt-3 text-n-ink">Frequently Asked Questions</h2>
-          </AnimatedSection>
-          <FaqAccordion categories={JOIN_FAQ_CATEGORIES} />
+          <h2 className={`${heading} mb-10`}>Student questions</h2>
+          <FaqAccordion categories={categories} />
+          <div id="leadership" className="mt-12 rounded-2xl bg-n-dark p-7 text-white md:p-10">
+            <h2 className="font-display text-3xl font-bold">Ready to apply?</h2>
+            <p className="mb-6 mt-3 max-w-xl text-lg leading-relaxed text-white/85">A résumé is optional for Analyst applicants. Include one to be considered for a role above Analyst.</p>
+            {apply}
+          </div>
         </div>
       </section>
-
-      <NextStep
-        eyebrow="Student application"
-        title="Start your Novus application."
-        description="Join a student-led team doing real client work. The application takes about five minutes."
-        links={[{ href: "/apply", label: "Start your application", tone: "student" }]}
-      />
     </>
   );
 }

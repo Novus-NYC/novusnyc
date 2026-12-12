@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, DM_Sans, IBM_Plex_Mono } from "next/font/google";
-import "./design.css";
+import { Space_Grotesk, DM_Sans } from "next/font/google";
 import "./globals.css";
 import ConditionalLayout from "@/components/ConditionalLayout";
 import PublicAnalytics from "@/components/PublicAnalytics";
@@ -19,13 +18,6 @@ const dmSans = DM_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-dm-sans",
-  display: "swap",
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
   display: "swap",
 });
 
@@ -79,7 +71,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${dmSans.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${spaceGrotesk.variable} ${dmSans.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -131,7 +123,7 @@ export default function RootLayout({
                 contactType: "customer service",
                 areaServed: "US",
                 availableLanguage: ["English", "Spanish", "French", "Chinese", "Korean", "Arabic"],
-                url: `${SITE_URL}/businesses#contact`,
+                url: `${SITE_URL}/services#contact`,
               },
               hasOfferCatalog: {
                 "@type": "OfferCatalog",

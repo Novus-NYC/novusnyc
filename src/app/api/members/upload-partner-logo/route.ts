@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   }
 
   revalidatePath("/");
-  revalidatePath("/businesses");
+  revalidatePath("/services");
   revalidatePath("/partners");
   return NextResponse.json({ success: true, path, logoUrl });
 }
