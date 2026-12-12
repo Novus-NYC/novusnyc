@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import AnimatedSection from "@/components/AnimatedSection";
-import CoreValuesEarth from "@/components/CoreValuesEarth";
+import CoreValuesBridge from "@/components/CoreValuesBridge";
 import HistoryTimeline from "@/components/HistoryTimeline";
 import LeadershipProfiles from "@/components/LeadershipProfiles";
 import PageHeroContent from "@/components/PageHeroContent";
@@ -175,7 +175,7 @@ export default async function About() {
           </AnimatedSection>
 
           <AnimatedSection>
-            <CoreValuesEarth values={aboutValues} />
+            <CoreValuesBridge values={aboutValues} />
           </AnimatedSection>
         </div>
       </section>

@@ -129,10 +129,9 @@ export default function Join() {
           <p className={label}>Getting started</p>
           <h2 className={heading}>From application to first draft</h2>
           <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map(([title, detail], i) => (
+            {steps.map(([title, detail]) => (
               <li key={title} className="border-t-2 border-n-purple pt-5">
-                <span aria-hidden="true" className="font-mono text-lg font-bold text-n-purple">0{i + 1}</span>
-                <h3 className="my-3 font-display text-xl font-bold text-n-ink">{title}</h3>
+                <h3 className="mb-3 font-display text-xl font-bold text-n-ink">{title}</h3>
                 <p className="text-base leading-relaxed text-n-muted">{detail}</p>
               </li>
             ))}

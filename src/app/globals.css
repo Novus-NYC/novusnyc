@@ -779,15 +779,19 @@ main {
   }
 }
 
-body:has(.home-scroll-story) footer {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background-color: rgb(var(--color-dark)) !important;
-}
-
-body:has(.home-scroll-story) footer::before {
-  display: none;
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(255 253 249 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 253 249 / 0.06) 1px, transparent 1px),
+    linear-gradient(rgb(255 253 249 / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 253 249 / 0.025) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 85%);
 }
 
 .home-scroll-rail {

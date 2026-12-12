@@ -1,0 +1,26 @@
+.bridge-illustration { display: block; overflow: visible; }
+.bridge-illustration .bridge-cable { stroke-width: 2.6; }
+.bridge-illustration .bridge-tower path { stroke-width: 2.2; }
+.bridge-illustration .bridge-deck path { stroke-width: 2; }
+.bridge-illustration .bridge-fine,
+.bridge-illustration .bridge-tower .bridge-fine,
+.bridge-illustration .bridge-deck .bridge-fine { stroke-width: 0.9; opacity: 0.5; }
+.bridge-illustration .bridge-hangers path { stroke-width: 1; opacity: 0.7; }
+.bridge-illustration .bridge-stays path { stroke-width: 0.9; opacity: 0.4; }
+.bridge-illustration .bridge-water path { stroke-width: 1.1; opacity: 0.3; }
+.bridge-illustration .bridge-shade { fill: currentColor; fill-opacity: 0.18; stroke-width: 1.2; }
+.bridge-illustration .bridge-shade--light { fill-opacity: 0.07; }
+.bridge-illustration .bridge-face { fill: var(--bridge-surface, rgb(var(--color-bg))); }
+.bridge-illustration .bridge-plane--back { opacity: 0.42; }
+
+.bridge-illustration .bridge-selected .bridge-face { fill: var(--brand-orange); }
+.bridge-illustration .bridge-selected .bridge-shade { fill-opacity: 0.38; }
+@media (prefers-reduced-motion: no-preference) {
+  .bridge-illustration .bridge-face { transition: fill 180ms ease-out; }
+}
+@media (max-width: 640px) {
+  .bridge-illustration .bridge-tower path,
+  .bridge-illustration .bridge-cable,
+  .bridge-illustration .bridge-deck path { stroke-width: 3.5; }
+  .bridge-illustration .bridge-hangers path { stroke-width: 1.8; }
+}
