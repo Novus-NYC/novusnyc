@@ -10,7 +10,7 @@ function review_(people,events,seen) {
   const log=[], counts={}
   for(const e of events){
     let reason=''
-    const a=address_(e.from)
+    const a=address_(e.from.replace(/^[^@<>,;]+\s+([^\s<>]+@[^\s<>]+)$/,'$1'))
     const matches=people.filter(p=>a&&address_(p[3])===a)
     if(!/^[a-z0-9_-]+$/i.test(e.id||'')||seen.has(e.id))reason='repeat'
     else if(e.subject.replace(/^(re:\s*)+/i,'').trim().toLowerCase()!=='are you still active with novus?'||e.forward||e.out)reason='excluded'
