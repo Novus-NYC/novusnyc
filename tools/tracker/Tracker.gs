@@ -214,23 +214,23 @@ function clean_(value, max, required) {
   return text;
 }
 
-// Rich text is stored exactly as given, so Sheets can't turn "=1+1" into a
-// formula, "Dec 12" into a date or a phone number into a sum. Dropdown cells
-// take a plain value, which has already been checked against the list.
+// The leading apostrophe is Sheets' own mark for text and isn't part of the
+// value. Without it "=1+1" becomes a formula, "Dec 12" a date and a phone
+// number a sum. Setting plain rich text doesn't prevent that.
 function text_(value) {
-  return SpreadsheetApp.newRichTextValue().setText(value).build();
+  return value ? "'" + value : '';
 }
 
-function put_(range, value, dropdown) {
-  if (!value) range.clearContent();
-  else if (dropdown) range.setValue(value);
-  else range.setRichTextValue(text_(value));
+function put_(range, value) {
+  if (value) range.setValue(text_(value));
+  else range.clearContent();
 }
 
-function appendText_(sheet, values) {
+function appendText_(sheet, rows) {
   const row = sheet.getLastRow() + 1;
-  if (row > sheet.getMaxRows()) sheet.insertRowAfter(row - 1);
-  sheet.getRange(row, 1, 1, values.length).setRichTextValues([values.map(function (value) { return text_(String(value)); })]);
+  const missing = row + rows.length - 1 - sheet.getMaxRows();
+  if (missing > 0) sheet.insertRowsAfter(sheet.getMaxRows(), missing);
+  sheet.getRange(row, 1, rows.length, rows[0].length).setValues(rows.map(function (values) { return values.map(text_); }));
 }
 
 function field_(table, key, value) {
@@ -238,7 +238,7 @@ function field_(table, key, value) {
   if (!header) throw Error('invalid');
   const next = clean_(value, DETAILS.indexOf(key) < 0 ? 500 : 2000, key === 'status');
   if (DROPDOWNS.indexOf(key) >= 0 && next && options_(table, header).indexOf(next) < 0) throw Error('invalid');
-  return {header: header, value: next, dropdown: DROPDOWNS.indexOf(key) >= 0};
+  return {header: header, value: next};
 }
 
 function stamped_(value) {
@@ -277,7 +277,7 @@ function update_(book, log, who, request) {
   });
   if (!edits.length) throw Error('invalid');
   if (edits.some(function (edit) { return edit.header === checkIn; }) && table.headers.indexOf(checkIn) < 0) addCheckInColumn_(table, checkIn);
-  edits.forEach(function (edit) {
+  const done = edits.map(function (edit) {
     const range = table.sheet.getRange(index + 2, table.headers.indexOf(edit.header) + 1);
     const before = cell_(table, row, edit.header);
     let after = edit.value;
@@ -285,10 +285,11 @@ function update_(book, log, who, request) {
       after = before ? before + '\n' + edit.append : edit.append;
       append_(range, after, edit.append);
     } else {
-      put_(range, after, edit.dropdown);
+      put_(range, after);
     }
-    record_(log, who, table.name, request.business, edit.header, before, after);
+    return {field: edit.header, before: before, after: after};
   });
+  record_(log, who, table.name, request.business, done);
   return {changed: edits.length};
 }
 
@@ -311,10 +312,10 @@ function addProject_(book, log, who, request) {
   cells.push({header: 'Notes', value: stamped_(given.note)});
   const target = Math.max(table.rows.length + 1, 2);
   if (table.rows.length) table.sheet.insertRowBefore(target);
-  cells.forEach(function (cell) {
-    if (cell.value) put_(table.sheet.getRange(target, table.headers.indexOf(cell.header) + 1), cell.value, cell.dropdown);
-  });
-  record_(log, who, table.name, business, 'Added', '', business);
+  const values = table.headers.map(function () { return ''; });
+  cells.forEach(function (cell) { values[table.headers.indexOf(cell.header)] = text_(cell.value); });
+  table.sheet.getRange(target, 1, 1, values.length).setValues([values]);
+  record_(log, who, table.name, business, [{field: 'Added', before: '', after: business}]);
   return {changed: 1};
 }
 
@@ -332,8 +333,11 @@ function append_(range, after, addition) {
   range.setRichTextValue(builder.build());
 }
 
-function record_(log, who, tab, record, field, before, after) {
-  appendText_(log.sheet, [Utilities.getUuid(), Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH:mm'), who, tab, record, field, before, after, '']);
+function record_(log, who, tab, record, changes) {
+  const when = Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH:mm');
+  appendText_(log.sheet, changes.map(function (change) {
+    return [Utilities.getUuid(), when, who, tab, record, change.field, change.before, change.after, ''];
+  }));
 }
 
 function deliverable_(book, input, partial) {
@@ -367,8 +371,8 @@ function addDeliverable_(book, log, who, request) {
   values.ID = Utilities.getUuid().slice(0, 8);
   values.Business = business;
   values.Updated = Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd');
-  appendText_(work.sheet, work.headers.map(function (header) { return values[header] || ''; }));
-  record_(log, who, DELIVERABLES, values.ID, 'Added', '', values.Deliverable);
+  appendText_(work.sheet, [work.headers.map(function (header) { return values[header] || ''; })]);
+  record_(log, who, DELIVERABLES, values.ID, [{field: 'Added', before: '', after: values.Deliverable}]);
   return {id: values.ID};
 }
 
@@ -385,9 +389,12 @@ function updateDeliverable_(book, log, who, request) {
   });
   edits.forEach(function (header) {
     put_(work.sheet.getRange(index + 2, work.headers.indexOf(header) + 1), values[header]);
-    record_(log, who, DELIVERABLES, id, header, cell_(work, work.rows[index], header), values[header]);
   });
-  work.sheet.getRange(index + 2, work.headers.indexOf('Updated') + 1).setRichTextValue(text_(Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd')));
+  if (!edits.length) return {changed: 0};
+  record_(log, who, DELIVERABLES, id, edits.map(function (header) {
+    return {field: header, before: cell_(work, work.rows[index], header), after: values[header]};
+  }));
+  work.sheet.getRange(index + 2, work.headers.indexOf('Updated') + 1).setValue(text_(Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd')));
   return {changed: edits.length};
 }
 
@@ -409,9 +416,9 @@ function undo_(book, log, who, request) {
   if (before && rich && rich.getText().trim() === after && after.indexOf(before + '\n') === 0) {
     trim_(range, rich, before.length + rich.getText().indexOf(before));
   } else {
-    put_(range, before, tab !== DELIVERABLES && DROPDOWNS.some(function (key) { return FIELDS[key][0] === field; }));
+    put_(range, before);
   }
-  log.sheet.getRange(logIndex + 2, log.headers.indexOf('Undone') + 1).setRichTextValue(text_(Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH:mm') + ' ' + who));
+  log.sheet.getRange(logIndex + 2, log.headers.indexOf('Undone') + 1).setValue(text_(Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH:mm') + ' ' + who));
   return {changed: 1};
 }
 
