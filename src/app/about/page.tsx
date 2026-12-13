@@ -1,3 +1,4 @@
+import BackgroundFilm from "@/components/BackgroundFilm";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,11 +7,9 @@ import CoreValuesBridge from "@/components/CoreValuesBridge";
 import HistoryTimeline from "@/components/HistoryTimeline";
 import LeadershipProfiles from "@/components/LeadershipProfiles";
 import PageHeroContent from "@/components/PageHeroContent";
-import ParallaxHero from "@/components/ParallaxHero";
 import SectionProgressNav from "@/components/SectionProgressNav";
 import { aboutTimeline, aboutValues, teamMembers } from "@/data";
 import { getPublicStatSnapshot } from "@/lib/server/publicStats";
-import brooklynBridgePhoto from "../../../public/brooklyn-bridge.jpg";
 
 
 export const metadata: Metadata = {
@@ -37,13 +36,9 @@ export default async function About() {
         { id: "values", label: "Core values" },
       ]} />
       {/* ── HERO ─────────────────────────────────────────────── */}
-      <ParallaxHero
-        image={brooklynBridgePhoto}
-        alt="Brooklyn Bridge spanning the East River in New York City"
-        className="relative flex min-h-[100svh] items-center overflow-hidden pt-32 pb-20"
-        imageClassName="object-cover object-[58%_center] md:object-center"
-        parallaxRange={[0, 290]}
-      >
+      <section className="public-initial-viewport relative isolate flex min-h-[100svh] items-center overflow-hidden bg-n-dark pt-32 pb-20" data-home-dark-end="true">
+        <BackgroundFilm name="elevated" priority />
+        <div className="page-photo-hero-overlay absolute inset-0" />
         <div className="relative mx-auto w-full max-w-7xl px-5 md:px-8">
           <PageHeroContent
             eyebrow="About Novus"
@@ -54,7 +49,7 @@ export default async function About() {
             accent="orange"
           />
         </div>
-      </ParallaxHero>
+      </section>
 
       {/* ── MISSION ─────────────────────────────────────────── */}
       <section id="mission" className="public-surface public-surface-lavender py-16 bg-n-bg">
@@ -153,7 +148,8 @@ export default async function About() {
       </section>
 
       {/* ── HISTORY ─────────────────────────────────────────── */}
-      <section id="history" className="timeline-parallax relative isolate overflow-hidden py-16">
+      <section id="history" className="timeline-parallax relative isolate overflow-clip py-16">
+        <BackgroundFilm name="waterfront" />
         <div className="relative z-10 max-w-5xl mx-auto px-5 md:px-8">
           <AnimatedSection className="timeline-heading mb-10">
             <p className="font-body text-sm font-semibold text-n-orange uppercase tracking-widest mb-4">Our history</p>

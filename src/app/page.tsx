@@ -536,7 +536,7 @@ export default async function Home() {
         eyebrow="THE RIGHT CONNECTIONS"
         title="A citywide network of local partnerships."
         detail="Novus works with neighborhood organizations that know the businesses they serve and help us connect with owners who could use support."
-        imageSrc="/brooklyn-bridge.jpg"
+        film="crossing"
       />
 
       <Suspense fallback={<div className="h-72 bg-white" />}>
@@ -548,7 +548,7 @@ export default async function Home() {
         eyebrow="SUPPORT WITH A PURPOSE"
         title="One small business stronger. One city moving forward."
         detail="We turn a business owner’s priorities into websites, marketing, and other practical work they can use."
-        imageSrc="/soho-streetscape.webp"
+        film="sidewalk"
       />
 
       <Suspense fallback={<CurrentProjectsFallback />}>
@@ -558,8 +558,8 @@ export default async function Home() {
       <HomeScrollBridge
         index={2}
         eyebrow="FIND YOUR PLACE"
-        title="Three ways to work with local businesses."
-        detail="Choose Digital & Tech, Marketing, or Finance & Operations and help deliver work that businesses can use."
+        title="Work with local businesses."
+        detail="Join Tech or Marketing to build websites, create social content, or write grant proposals."
         imageSrc="/student-collaboration-wide.webp"
       />
 
@@ -569,7 +569,7 @@ export default async function Home() {
           <AnimatedSection className="mb-8">
             <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Choose your track</h2>
             <p className="font-body text-n-muted mt-3 max-w-xl">
-              Explore Tech and Marketing, including finance and operations. Pick the work that fits your skills and interests.
+              Explore Tech and Marketing to find the work that fits your skills and interests.
             </p>
           </AnimatedSection>
           <AnimatedSection>

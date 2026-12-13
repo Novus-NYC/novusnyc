@@ -152,8 +152,18 @@ html {
  * uses) so anchored content always lands clear of it, with a little
  * breathing room on top.
  */
+:root {
+  --public-nav-height: 4.25rem;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --public-nav-height: 4.75rem;
+  }
+}
+
 .public-site section[id] {
-  scroll-margin-top: calc(var(--banner-h, 0px) + 4rem + 1.5rem);
+  scroll-margin-top: calc(var(--banner-h, 0px) + var(--public-nav-height) + 1.5rem);
 }
 
 body {
@@ -439,8 +449,25 @@ main {
 
 .home-shared-wash {
   background:
-    linear-gradient(145deg, rgba(35, 31, 36, 0.62) 0%, rgba(66, 45, 52, 0.46) 38%, rgba(35, 31, 36, 0.56) 100%),
-    radial-gradient(120% 100% at 24% -8%, rgba(246, 183, 141, 0.22) 0%, rgba(246, 183, 141, 0) 66%);
+    linear-gradient(180deg, #201735aa, #39223b80 38%, #28192399 70%, #17151ab3),
+    radial-gradient(ellipse at 80% 56%, #ff914733, transparent 56%);
+}
+
+/* A single highlight follows the gold roadway in the original logo. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-bridge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    mask: url("/logo.png") center / contain no-repeat;
+    clip-path: polygon(0 80%, 5% 66%, 38% 58%, 66% 56%, 100% 62%, 100% 64%, 66% 61%, 38% 64%, 5% 80%);
+    background: linear-gradient(100deg, transparent 42%, #fffce2 50%, transparent 58%) 100% 0 / 300% 100% no-repeat;
+    animation: bridge-crossing 1.35s ease-in-out 0.25s both;
+  }
+}
+
+@keyframes bridge-crossing {
+  to { background-position: 0% 0; }
 }
 
 .hero-vignette {
@@ -540,8 +567,7 @@ main {
   inset: 0;
   opacity: 0.55;
   background: repeating-conic-gradient(from 0deg at 50% 140%, rgba(190, 162, 186, 0.18) 0deg 0.4deg, transparent 0.4deg 6deg);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  --ray-direction: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
 .home-showcase-depth {
@@ -556,8 +582,7 @@ main {
   inset: -10% -4%;
   opacity: 0.6;
   background: repeating-conic-gradient(from 70deg at 106% -14%, rgba(190, 162, 186, 0.2) 0deg 0.4deg, transparent 0.4deg 6.5deg);
-  -webkit-mask-image: linear-gradient(250deg, transparent 0%, #000 26%, #000 58%, transparent 86%);
-  mask-image: linear-gradient(250deg, transparent 0%, #000 26%, #000 58%, transparent 86%);
+  --ray-direction: linear-gradient(250deg, transparent 0%, #000 26%, #000 58%, transparent 86%);
 }
 
 .home-tracks-depth {
@@ -572,8 +597,7 @@ main {
   inset: 0;
   opacity: 0.55;
   background: repeating-conic-gradient(from 200deg at 108% 118%, rgba(246, 183, 141, 0.22) 0deg 0.4deg, transparent 0.4deg 6.5deg);
-  -webkit-mask-image: linear-gradient(20deg, transparent 0%, #000 26%, #000 58%, transparent 86%);
-  mask-image: linear-gradient(20deg, transparent 0%, #000 26%, #000 58%, transparent 86%);
+  --ray-direction: linear-gradient(20deg, transparent 0%, #000 26%, #000 58%, transparent 86%);
 }
 
 .public-surface {
@@ -612,8 +636,7 @@ main {
   inset: 0;
   opacity: 0.6;
   background: repeating-conic-gradient(from 250deg at -8% 115%, rgba(246, 183, 141, 0.24) 0deg 0.45deg, transparent 0.45deg 7.5deg);
-  mask-image: linear-gradient(70deg, transparent 0%, #000 28%, #000 60%, transparent 88%);
-  -webkit-mask-image: linear-gradient(70deg, transparent 0%, #000 28%, #000 60%, transparent 88%);
+  --ray-direction: linear-gradient(70deg, transparent 0%, #000 28%, #000 60%, transparent 88%);
 }
 
 .public-surface-lavender {
@@ -628,8 +651,7 @@ main {
   inset: 0;
   opacity: 0.6;
   background: repeating-conic-gradient(from 70deg at 108% -12%, rgba(190, 162, 186, 0.2) 0deg 0.45deg, transparent 0.45deg 7.5deg);
-  mask-image: linear-gradient(250deg, transparent 0%, #000 28%, #000 60%, transparent 88%);
-  -webkit-mask-image: linear-gradient(250deg, transparent 0%, #000 28%, #000 60%, transparent 88%);
+  --ray-direction: linear-gradient(250deg, transparent 0%, #000 28%, #000 60%, transparent 88%);
 }
 
 .public-surface-grid {
@@ -663,8 +685,7 @@ main {
   inset: 0;
   opacity: 0.6;
   background: repeating-conic-gradient(from 320deg at -6% -8%, rgba(243, 226, 141, 0.26) 0deg 0.45deg, transparent 0.45deg 7.5deg);
-  mask-image: linear-gradient(140deg, transparent 0%, #000 28%, #000 60%, transparent 88%);
-  -webkit-mask-image: linear-gradient(140deg, transparent 0%, #000 28%, #000 60%, transparent 88%);
+  --ray-direction: linear-gradient(140deg, transparent 0%, #000 28%, #000 60%, transparent 88%);
 }
 
 @media (max-width: 768px) {
@@ -913,31 +934,86 @@ main {
   border: 1px solid rgba(255, 253, 249, 0.18);
 }
 
-.tracks-parallax .tracks-tabbed-panel {
-  background-color: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(8px);
+#showcase-overview.section-flush-bottom {
+  padding-top: 0 !important;
 }
 
-.tracks-parallax [role="tab"][aria-selected="true"] {
-  background-color: #fff !important;
+/* A scroll container on body traps the sticky films above the fold. */
+body:has(.film-waterfront) {
+  overflow-x: clip;
+}
+
+.film-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.film-media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.film-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--film-shade, transparent);
+}
+
+.film-elevated {
+  --film-shade: linear-gradient(90deg, #17151a99, #17151a26);
+}
+
+.film-network {
+  --film-shade: linear-gradient(0deg, rgb(var(--color-dark)), transparent 46%),
+    linear-gradient(90deg, #17151ae6, #17151aa6 50%, #17151a33);
+}
+
+.film-avenue {
+  --film-shade: linear-gradient(90deg, #17151ae6, #17151a7a 56%, #17151adb);
 }
 
 .timeline-parallax {
   background-color: #10171a;
-  background-image: url("/timelineparallax.jpg");
-  background-attachment: fixed;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
 }
 
-.timeline-parallax::before {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(7, 15, 23, 0.5), rgba(7, 15, 23, 0.68));
-  content: "";
-  pointer-events: none;
+.film-waterfront {
+  --film-shade: linear-gradient(180deg, #070f174d, #070f1799);
+}
+
+.film-waterfront .film-media {
+  position: sticky;
+  top: 0;
+  bottom: auto;
+  height: 100svh;
+}
+
+.timeline-parallax .timeline-heading > .text-n-orange {
+  color: rgb(var(--color-orange));
+}
+
+@media (max-width: 767px) {
+  .film-network, .film-avenue {
+    --film-shade: linear-gradient(0deg, #17151ae6, #17151a99);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .film-frame:not(.film-waterfront) .film-media {
+      inset-block: -8%;
+      animation: film-scroll linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes film-scroll {
+  from { transform: translateY(-7%); }
+  to { transform: translateY(7%); }
 }
 
 .timeline-parallax::after {
@@ -1058,10 +1134,35 @@ main {
 }
 
 
-.home-scroll-bridge-1::before {
-  background:
-    linear-gradient(90deg, rgba(11, 27, 34, 0.88) 0%, rgba(11, 27, 34, 0.4) 52%, rgba(11, 27, 34, 0.84) 100%),
-    linear-gradient(0deg, rgba(11, 27, 34, 0.52), transparent 64%);
+.home-scroll-bridge:has(.film-frame)::before {
+  background: linear-gradient(90deg, #100e17eb, #15121dc7 30%, #15121d26 64%, #15121d30);
+}
+
+.home-scroll-bridge:has(.film-frame) .home-scroll-bridge-copy {
+  justify-self: start;
+  width: min(47%, 35rem);
+  padding-inline: clamp(1.5rem, 3vw, 3rem) 0;
+  text-align: left;
+  border: none;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.home-scroll-bridge:has(.film-frame) .home-scroll-bridge-copy > :is(h2, p) {
+  margin-inline: 0;
+}
+
+@media (max-width: 768px) {
+  .home-scroll-bridge:has(.film-frame)::before {
+    background: linear-gradient(0deg, #100e17f5, #100e17bb 45%, transparent 90%);
+  }
+
+  .home-scroll-bridge:has(.film-frame) .home-scroll-bridge-copy {
+    align-self: end;
+    width: 100%;
+    padding: 0 1.25rem 2.5rem;
+  }
 }
 
 .home-scroll-bridge-2 {
@@ -2749,7 +2850,7 @@ summary:focus-visible {
   position: relative;
   isolation: isolate;
 }
-.public-site :is(.home-depth-section, .public-surface, .student-leadership, #process, #faq, #community)::after {
+.public-site :is(.home-depth-section, .public-surface, .student-team, #process, #faq, #community)::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -2765,15 +2866,41 @@ summary:focus-visible {
 }
 .public-site .public-surface-grid::before {
   background: repeating-conic-gradient(from 64deg at 105% -8%, rgb(149 98 137 / 0.2) 0deg 0.38deg, transparent 0.38deg 6.5deg);
-  mask-image: linear-gradient(235deg, transparent 0%, #000 24%, transparent 74%);
+  --ray-direction: linear-gradient(235deg, transparent 0%, #000 24%, transparent 74%);
 }
-#showcase-overview, #showcase-cta, .public-site > section.bg-n-dark.text-center, .blueprint-dark[data-home-dark-end] {
+/* Keep the grid separate so only the rays dissolve at section edges. */
+:is(#showcase-overview, #showcase-cta, .public-site > section.bg-n-dark.text-center, .blueprint-dark[data-home-dark-end]) {
+  position: relative;
+  isolation: isolate;
   background-image:
-    repeating-conic-gradient(from 78deg at 112% -30%, rgb(246 183 141 / 0.09) 0deg 0.35deg, transparent 0.35deg 7deg),
     linear-gradient(rgb(255 253 249 / 0.035) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 253 249 / 0.035) 1px, transparent 1px);
-  background-size: auto, 40px 40px, 40px 40px;
+  background-size: 40px 40px;
 }
+
 .blueprint-dark[data-home-dark-end] {
-  background-size: auto, 160px 160px, 160px 160px;
+  background-size: 160px 160px;
+}
+
+:is(#showcase-overview, #showcase-cta, .public-site > section.bg-n-dark.text-center, .blueprint-dark[data-home-dark-end])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 78deg at 112% -30%, rgb(246 183 141 / 0.09) 0deg 0.35deg, transparent 0.35deg 7deg);
+}
+
+:is(.home-partners-depth, .home-showcase-depth, .home-tracks-depth, .public-surface-peach, .public-surface-lavender, .public-surface-sand, .public-site .public-surface-grid)::before,
+:is(#showcase-overview, #showcase-cta, .public-site > section.bg-n-dark.text-center, .blueprint-dark[data-home-dark-end])::after {
+  inset: 0;
+  --ray-fade: linear-gradient(to bottom, transparent, #0003 7%, #000 24% 58%, #0009 73%, #0002 89%, transparent 98%);
+  mask-image: var(--ray-fade), var(--ray-direction, linear-gradient(black, black));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Allow for the 9% vertical drift of the homepage layers. */
+:is(.home-partners-depth, .home-showcase-depth, .home-tracks-depth)::before {
+  --ray-fade: linear-gradient(to bottom, transparent 10%, #000 32% 62%, transparent 90%);
 }

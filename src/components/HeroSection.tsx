@@ -66,59 +66,36 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
         <motion.div
           className="relative z-10 flex w-full max-w-6xl justify-center"
           style={{
-            y: backgroundParallaxEnabled ? titleY : 0,
-            opacity: backgroundParallaxEnabled ? titleOpacity : 1,
-            willChange: backgroundParallaxEnabled ? "transform, opacity" : "auto",
+            y: statsParallaxEnabled ? titleY : 0,
+            opacity: statsParallaxEnabled ? titleOpacity : 1,
+            willChange: statsParallaxEnabled ? "transform, opacity" : "auto",
           }}
         >
           <div
             aria-hidden="true"
-            className="flex flex-col items-center gap-2 md:hidden"
-            style={{ textShadow: "0 10px 28px rgba(0, 0, 0, 0.55)" }}
+            className="flex flex-col items-center gap-2 text-n-orange md:flex-row md:gap-5"
+            style={{ textShadow: "0 6px 22px rgba(30, 12, 24, 0.38)" }}
           >
-            <Image
-              src="/logo.png"
-              alt=""
-              width={223}
-              height={200}
-              className="h-[clamp(4.75rem,21.5vw,5.75rem)] w-auto translate-x-[3%] object-contain"
-              priority
-            />
-            <Wordmark className="text-[clamp(4rem,17.5vw,4.5rem)] leading-none text-n-orange" />
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="hidden font-display font-bold leading-none tracking-tight md:block"
-            style={{
-              fontSize: "clamp(4.4rem, 8.8vw, 8rem)",
-              textShadow: "0 10px 28px rgba(0, 0, 0, 0.55)",
-            }}
-          >
-            <span className="flex items-center gap-3 text-left sm:gap-5">
+            <span className="hero-bridge relative block h-[clamp(4.75rem,21.5vw,5.75rem)] translate-x-[3%] md:h-[clamp(4.7rem,9.25vw,8.4rem)] md:translate-x-0 md:-translate-y-[7%]">
               <Image
                 src="/logo.png"
                 alt=""
                 width={223}
                 height={200}
-                className="object-contain flex-shrink-0 w-auto"
-                style={{
-                  height: "clamp(4.7rem, 9.25vw, 8.4rem)",
-                  transform: "translateY(-7%)",
-                }}
+                className="h-full w-auto"
                 priority
               />
-              <Wordmark className="text-n-orange" />
             </span>
+            <Wordmark className="text-[clamp(4rem,17.5vw,4.5rem)] leading-none md:text-[clamp(4.4rem,8.8vw,8rem)]" />
           </div>
         </motion.div>
 
         <motion.div
           className="relative z-10 mt-7 flex w-full max-w-5xl flex-col items-center text-center sm:mt-8 md:mt-10"
           style={{
-            y: backgroundParallaxEnabled ? contentY : 0,
-            opacity: backgroundParallaxEnabled ? contentOpacity : 1,
-            willChange: backgroundParallaxEnabled ? "transform, opacity" : "auto",
+            y: statsParallaxEnabled ? contentY : 0,
+            opacity: statsParallaxEnabled ? contentOpacity : 1,
+            willChange: statsParallaxEnabled ? "transform, opacity" : "auto",
           }}
         >
           <h1 className="max-w-[24ch] font-display text-[clamp(1.65rem,3.35vw,2.85rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white [text-shadow:0_8px_28px_rgba(0,0,0,0.65)]">

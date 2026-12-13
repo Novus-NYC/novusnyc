@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import BridgeIllustration from "@/components/BridgeIllustration";
 import Wordmark from "@/components/Wordmark";
 import { ArrowUpRightIcon, InstagramIcon, LinkedInIcon, MailIcon } from "@/components/Icons";
 import { EMAIL } from "@/lib/mail";
@@ -28,9 +27,6 @@ export default function Footer() {
         glow but removes the hard edge at the exact seam.
       */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_8%_18%,rgba(190,162,186,0.12),transparent_42%),radial-gradient(circle_at_90%_100%,rgba(246,183,141,0.12),transparent_34%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 w-full min-w-[56rem] max-w-[90rem] lg:top-[38%] -translate-x-1/2 -translate-y-1/2 origin-bottom scale-y-[1.22] text-white opacity-[0.09] [--bridge-surface:var(--brand-dark)]">
-        <BridgeIllustration />
-      </div>
       <div className="relative mx-auto max-w-7xl px-5 md:px-8">
         <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="max-w-md">

@@ -1,3 +1,4 @@
+import BackgroundFilm from "@/components/BackgroundFilm";
 import type { Metadata } from "next";
 import Image from "next/image";
 import AnimatedSection from "@/components/AnimatedSection";
@@ -48,6 +49,7 @@ export default async function PartnersPage() {
   return (
     <>
       <section className="blueprint-dark relative overflow-hidden bg-n-dark pb-6 pt-32" data-home-dark-end="true">
+        <BackgroundFilm name="network" priority />
         <div className="mx-auto max-w-7xl px-4 sm:px-5 md:px-8">
           <AnimatedSection>
             <p className="mb-4 font-body text-sm font-semibold uppercase tracking-widest text-n-orange">Partners</p>

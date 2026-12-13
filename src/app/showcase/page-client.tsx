@@ -1,5 +1,6 @@
 "use client";
 
+import BackgroundFilm from "@/components/BackgroundFilm";
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -343,37 +344,40 @@ export default function ShowcaseClient({
     <>
       <ShowcaseScrollProgress />
       {/* ── INTRO ─────────────────────────────────────────────── */}
-      <section id="showcase-overview" className="section-flush-bottom bg-n-dark pt-32 pb-0 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-5 md:px-8 pb-10 md:pb-14">
-          <AnimatedSection>
-            <p className="font-body text-sm font-semibold text-n-orange uppercase tracking-widest mb-4">
-              Our Work
-            </p>
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-              <h1
-                className="font-display font-bold text-white leading-none tracking-tight"
-                style={{ fontSize: "clamp(2.5rem, 7vw, 5rem)" }}
-              >
-                Projects across<br />
-                <span className="text-n-orange">New York City</span>
-              </h1>
-              <div className="flex gap-8 md:pb-2">
-                <div className="text-center">
-                  <p className="font-display font-bold text-n-orange text-3xl leading-none">{totalBusinesses}</p>
-                  <p className="font-body text-xs text-white/60 uppercase tracking-widest mt-1">Businesses</p>
-                </div>
-                <Link
-                  href="/partners"
-                  className="group rounded-md text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange"
+      <section id="showcase-overview" className="section-flush-bottom bg-n-dark pb-0 relative overflow-hidden">
+        <div className="relative isolate overflow-hidden pt-32">
+          <BackgroundFilm name="avenue" priority />
+          <div className="max-w-7xl mx-auto px-5 md:px-8 pb-10 md:pb-14">
+            <AnimatedSection>
+              <p className="font-body text-sm font-semibold text-n-orange uppercase tracking-widest mb-4">
+                Our Work
+              </p>
+              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+                <h1
+                  className="font-display font-bold text-white leading-none tracking-tight"
+                  style={{ fontSize: "clamp(2.5rem, 7vw, 5rem)" }}
                 >
-                  <p className="font-display font-bold text-n-orange text-3xl leading-none">{orgPartners}</p>
-                  <p className="font-body text-xs text-white/60 uppercase tracking-widest mt-1 transition-colors group-hover:text-white">
-                    Community organizations <span aria-hidden="true">→</span>
-                  </p>
-                </Link>
+                  Projects across<br />
+                  <span className="text-n-orange">New York City</span>
+                </h1>
+                <div className="flex gap-8 md:pb-2">
+                  <div className="text-center">
+                    <p className="font-display font-bold text-n-orange text-3xl leading-none">{totalBusinesses}</p>
+                    <p className="font-body text-xs text-white/60 uppercase tracking-widest mt-1">Businesses</p>
+                  </div>
+                  <Link
+                    href="/partners"
+                    className="group rounded-md text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange"
+                  >
+                    <p className="font-display font-bold text-n-orange text-3xl leading-none">{orgPartners}</p>
+                    <p className="font-body text-xs text-white/60 uppercase tracking-widest mt-1 transition-colors group-hover:text-white">
+                      Community organizations <span aria-hidden="true">→</span>
+                    </p>
+                  </Link>
+                </div>
               </div>
-            </div>
-          </AnimatedSection>
+            </AnimatedSection>
+          </div>
         </div>
 
         {/* ── MAP ───────────────────────────────────────────────── */}

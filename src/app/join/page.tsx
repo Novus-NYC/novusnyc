@@ -6,57 +6,34 @@ import FaqAccordion from "@/components/FaqAccordion";
 import PageHeroContent from "@/components/PageHeroContent";
 import ParallaxHero from "@/components/ParallaxHero";
 import SectionProgressNav from "@/components/SectionProgressNav";
-import TracksTabbed from "@/components/TracksTabbed";
+import { CodeIcon, MegaphoneIcon } from "@/components/Icons";
 import TracksParallax from "@/components/TracksParallax";
-import { joinFaqs, marqueeSchools } from "@/data";
+import { joinFaqs, marqueeSchools, MARKETING_SUBTRACKS, MARKETING_TRACK, TRACK_NAMES } from "@/data";
 import cornellPhoto from "../../../public/cornell-campus-photo.jpg";
 
 export const metadata: Metadata = {
   title: "Volunteer and Internship Opportunities for NYC Students",
   description:
-    "Novus is run entirely by high school and college students. Build websites, marketing, grant research, and financial projects for NYC small businesses.",
+    "Novus is run entirely by high school and college students. Build websites, create social posts, and write grant proposals for NYC small businesses.",
   openGraph: {
     title: "Volunteer and Internship Opportunities for NYC Students | Novus NYC",
-    description: "High school and college students building real websites, marketing, grant research, and financial work for NYC small businesses.",
+    description: "Join high school and college students building websites, creating social posts, and writing grant proposals for NYC small businesses.",
     images: ["/api/og"],
   },
 };
 
-const leadershipSteps = [
-  {
-    role: "Analyst",
-    desc: "Contribute to live projects and share your first draft with the team.",
-  },
-  {
-    role: "Senior Analyst",
-    desc: "Own your workstream and mentor newer analysts on execution quality.",
-  },
-  {
-    role: "Associate",
-    desc: "Coordinate with your team, manage key project pieces, and keep client deadlines on track.",
-  },
-  {
-    role: "Senior Associate",
-    desc: "Lead work across multiple teams and help set the standard for how projects get done.",
-  },
+const exampleTeam = [
   {
     role: "Project Lead",
-    desc: "Run a project from start to finish. You lead the team and own the client relationship.",
-  },
-];
-
-const otherRoles = [
-  {
-    role: "Neighborhood Liaison",
-    desc: "Bridge our project teams and local business owners. You do outreach, join BID visits, and build the on-the-ground relationships that make our work possible.",
+    task: "Ask the owner which pastries to feature, confirm prices, and send the draft back for approval.",
   },
   {
-    role: "School Ambassador",
-    desc: "Represent Novus at your school. You recruit new members, run info sessions, and serve as the main point of contact between your campus and Novus leadership.",
+    role: "Designer",
+    task: "Turn the bakery’s photos into a carousel with a clear menu and prices that are easy to read on a phone.",
   },
   {
-    role: "Head of City Expansion",
-    desc: "Launch Novus in a new city. You build local partnerships and establish the first student teams and operating structure from scratch.",
+    role: "Content Writer",
+    task: "Write a caption that introduces the weekend specials and tells customers how and when to order.",
   },
 ];
 
@@ -86,7 +63,7 @@ export default async function Join() {
     <>
       <SectionProgressNav accent="purple" sections={[
         { id: "tracks", label: "Tracks" },
-        { id: "leadership", label: "Leadership" },
+        { id: "team", label: "Team example" },
         { id: "journey", label: "Your journey" },
         { id: "faq", label: "FAQ" },
       ]} />
@@ -106,8 +83,8 @@ export default async function Join() {
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-16 md:px-8">
           <PageHeroContent
             eyebrow="For students"
-            title={<>Build <span className="text-n-purple">real skills</span> through projects with <span className="text-n-purple">real impact.</span></>}
-            description="Join a student team doing real client work for NYC small businesses. Build experience you can show in applications, portfolios, and interviews."
+            title={<>Help <span className="text-n-purple">small businesses</span> in your community.</>}
+            description="Volunteer with other high school and college students to build websites, create social posts, write grants, or bring new businesses and students to Novus."
             primaryAction={{ href: "/apply", label: "Start your application" }}
             secondaryAction={{ href: "#tracks", label: "Explore the tracks" }}
             accent="purple"
@@ -131,53 +108,60 @@ export default async function Join() {
 
       {/* ── TRACKS ─────────────────────────────────────────── */}
       <TracksParallax>
-          <AnimatedSection className="mb-8">
-            <h2 className="page-section-heading text-white">Choose your track</h2>
-            <p className="font-body text-white/80 mt-3 max-w-xl">
-              Explore Tech and Marketing, including finance and operations. Pick the work that fits your skills and interests.
-            </p>
-          </AnimatedSection>
-          <AnimatedSection>
-            <TracksTabbed />
-          </AnimatedSection>
+        <AnimatedSection className="mb-8">
+          <h2 className="page-section-heading text-white">Choose your track</h2>
+          <p className="font-body text-white/90 mt-3 max-w-xl">
+            You can select either track or both on the application. If you select Marketing, choose one focus area below.
+          </p>
+        </AnimatedSection>
+        <div className="space-y-5 font-body text-n-ink">
+          <article className="overflow-hidden rounded-2xl bg-n-card">
+            <h3 className="flex items-center gap-3 bg-n-purple/25 px-5 py-4 font-display text-xl font-bold sm:px-8">
+              <CodeIcon className="h-6 w-6 shrink-0" />
+              {TRACK_NAMES[0]}
+            </h3>
+            <div className="grid gap-2 px-5 py-6 sm:grid-cols-[32%_1fr] sm:gap-6 sm:px-8">
+              <h4 className="font-display text-lg font-bold">Web Development</h4>
+              <p className="leading-relaxed text-n-ink/80">
+                Build and maintain websites for local businesses. You might turn a restaurant’s PDF menu into a mobile page, connect a booking form, or make the site easier to use with a keyboard.
+              </p>
+            </div>
+          </article>
+          <article className="overflow-hidden rounded-2xl bg-n-card">
+            <h3 className="flex items-center gap-3 bg-n-orange/25 px-5 py-4 font-display text-xl font-bold sm:px-8">
+              <MegaphoneIcon className="h-6 w-6 shrink-0" />
+              {MARKETING_TRACK}
+            </h3>
+            <ul className="divide-y divide-n-border px-5 sm:px-8">
+              {MARKETING_SUBTRACKS.map(({ title, desc }) => (
+                <li key={title} className="grid gap-2 py-6 sm:grid-cols-[32%_1fr] sm:gap-6">
+                  <h4 className="font-display text-lg font-bold">{title}</h4>
+                  <p className="leading-relaxed text-n-ink/80">{desc}</p>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
       </TracksParallax>
 
-      {/* ── LEADERSHIP TRACK ───────────────────────────────── */}
-      <section id="leadership" className="relative isolate overflow-hidden py-14 bg-[#f9f5f8] student-leadership">
+      <section id="team" className="relative isolate overflow-hidden bg-n-purple/10 py-14 student-team">
         <BrandTexture tone="lavender" />
-        <div className="relative z-10 max-w-5xl mx-auto px-5 md:px-8">
-          <AnimatedSection className="mb-10">
-            <h2 className="page-section-heading text-n-ink">Leadership at Novus</h2>
-            <p className="font-body text-n-muted text-lg mt-3 max-w-xl">
-              As you gain experience, you can mentor newer students, coordinate deadlines and lead projects.
+        <div className="relative z-10 mx-auto grid max-w-5xl gap-8 px-5 md:grid-cols-[2fr_3fr] md:gap-14 md:px-8">
+          <div>
+            <p className="mb-3 font-body text-xs font-bold uppercase tracking-widest text-n-purple-dark">Social Media · Example project</p>
+            <h2 className="page-section-heading text-n-ink">One post, three roles</h2>
+            <p className="mt-4 font-body leading-relaxed text-n-muted">
+              A neighborhood bakery wants to promote its weekend specials on Instagram. Here’s how a student team could split the work.
             </p>
-          </AnimatedSection>
-          <div className="relative">
-            {/* Single connecting line behind all circles */}
-            <div className="hidden md:block absolute top-5 left-[10%] right-[10%] h-0.5 bg-n-purple/30 z-0" />
-            <div className="grid md:grid-cols-5 gap-6">
-              {leadershipSteps.map((step, i) => (
-                <AnimatedSection key={step.role} delay={i * 0.1}>
-                  <div className="relative flex flex-col items-start md:items-center">
-                    <div className="my-3 h-4 w-4 rounded-full bg-n-purple ring-4 ring-[#f9f5f8] z-10 flex-shrink-0" aria-hidden="true" />
-                    <h3 className="font-display font-bold text-n-ink text-base mb-2 md:text-center">{step.role}</h3>
-                    <p className="font-body text-sm text-n-muted leading-relaxed md:text-center">{step.desc}</p>
-                  </div>
-                </AnimatedSection>
-              ))}
-            </div>
           </div>
-          <AnimatedSection className="mt-10">
-            <h3 className="font-body text-xs font-semibold text-n-muted uppercase tracking-widest mb-4">Other roles</h3>
-            <div className="grid md:grid-cols-3 gap-4">
-              {otherRoles.map((role) => (
-                <div key={role.role} className="bg-n-bg border border-n-border rounded-2xl p-5">
-                  <h4 className="font-display font-bold text-n-ink text-base mb-2">{role.role}</h4>
-                  <p className="font-body text-sm text-n-muted leading-relaxed">{role.desc}</p>
-                </div>
-              ))}
-            </div>
-          </AnimatedSection>
+          <dl className="divide-y divide-n-purple/40">
+            {exampleTeam.map(({ role, task }) => (
+              <div key={role} className="py-5 first:pt-0 last:pb-0">
+                <dt className="font-display text-lg font-bold text-n-ink">{role}</dt>
+                <dd className="mt-1 font-body leading-relaxed text-n-muted">{task}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

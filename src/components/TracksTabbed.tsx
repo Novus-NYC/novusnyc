@@ -23,15 +23,6 @@ const TRACK_PREVIEWS = {
     border: "border-n-orange/30",
     text: "text-n-orange-dark",
   },
-  "Finance & Operations": {
-    label: "Sample project",
-    title: "Make a budget a team can use",
-    detail: "Group expenses by project and explain where spending differs from the plan.",
-    accent: "bg-amber-400",
-    mutedAccent: "bg-amber-100",
-    border: "border-amber-300",
-    text: "text-amber-700",
-  },
 } as const;
 
 function ProjectPreview({ trackName }: { trackName: keyof typeof TRACK_PREVIEWS }) {
@@ -84,17 +75,6 @@ function ProjectPreview({ trackName }: { trackName: keyof typeof TRACK_PREVIEWS 
           </div>
         </div>
       ) : null}
-
-      {trackName === "Finance & Operations" ? (
-        <div className="border border-amber-300 bg-amber-50 rounded-lg overflow-hidden">
-          <div className="grid grid-cols-[1.2fr_0.8fr] gap-px bg-amber-200/70">
-            {[["Grant application", "Ready"], ["Quarterly budget", "Review"], ["Donor report", "Draft"]].flatMap(([label, status]) => [
-              <div key={label} className="bg-white px-3 py-2.5 font-body text-xs text-n-ink">{label}</div>,
-              <div key={status} className="bg-amber-50 px-3 py-2.5 font-body text-xs font-semibold text-amber-700">{status}</div>,
-            ])}
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }
@@ -107,6 +87,33 @@ export default function TracksTabbed() {
   const orderedTracks = joinTracks;
   const track = orderedTracks[active];
   const preview = TRACK_PREVIEWS[track.name as keyof typeof TRACK_PREVIEWS];
+
+  const details = (
+    <div className="grid gap-7 sm:grid-cols-2">
+      <div>
+        <p className="font-body text-xs font-semibold text-n-ink/70 uppercase tracking-widest mb-3">Responsibilities</p>
+        <ul className="space-y-2.5">
+          {track.doWhat.map((item) => (
+            <li key={item} className="flex items-start gap-2.5 font-body text-sm text-n-ink/75 leading-relaxed">
+              <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-[0.4rem] ${preview.accent}`} />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p className="font-body text-xs font-semibold text-n-ink/70 uppercase tracking-widest mb-3">Who fits in</p>
+        <ul className="space-y-2.5">
+          {track.skills.map((item) => (
+            <li key={item} className="flex items-start gap-2.5 font-body text-sm text-n-ink/70 leading-relaxed">
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-n-ink/35 flex-shrink-0 mt-[0.4rem]" />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
 
   const tabId = (index: number) => `${uid}-tab-${index}`;
   const panelId = `${uid}-panel`;
@@ -194,7 +201,7 @@ export default function TracksTabbed() {
                 </div>
 
                 {"subdepartments" in track && track.subdepartments ? (
-                  <div className={`mb-7 border-y ${preview.border} py-5`}>
+                  <div className={`border-t ${preview.border} pt-5`}>
                     <p className={`font-body text-xs font-semibold uppercase tracking-widest ${preview.text} mb-4`}>
                       Marketing & Strategy · Pick one focus on the application
                     </p>
@@ -216,53 +223,12 @@ export default function TracksTabbed() {
                   </div>
                 ) : null}
 
-                <div className="grid gap-7 sm:grid-cols-2">
-                  <div>
-                    <p className="font-body text-xs font-semibold text-n-ink/70 uppercase tracking-widest mb-3">Responsibilities</p>
-                    <ul className="space-y-2.5">
-                      {track.doWhat.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5 font-body text-sm text-n-ink/75 leading-relaxed">
-                          <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-[0.4rem] ${preview.accent}`} />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="font-body text-xs font-semibold text-n-ink/70 uppercase tracking-widest mb-3">Who fits in</p>
-                    <ul className="space-y-2.5">
-                      {track.skills.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5 font-body text-sm text-n-ink/70 leading-relaxed">
-                          <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-n-ink/35 flex-shrink-0 mt-[0.4rem]" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                {!track.subdepartments && details}
               </div>
 
               <div className="space-y-6">
                 <ProjectPreview trackName={track.name as keyof typeof TRACK_PREVIEWS} />
-                {track.finance && (
-                  <section className="rounded-lg border border-amber-300 bg-amber-50 p-5 md:p-6">
-                    <h4 className="flex items-center gap-2 font-display text-xl font-bold text-n-ink">
-                      <track.finance.icon className="h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
-                      {track.finance.name}
-                    </h4>
-                    <p className="mt-3 font-body text-sm leading-relaxed text-n-ink/80">{track.finance.description}</p>
-                    <ul className="my-4 list-disc space-y-2 pl-4 text-sm leading-relaxed text-n-ink/80">
-                      {track.finance.doWhat.map((item) => <li key={item}>{item}</li>)}
-                    </ul>
-                    <details className="mb-5 text-sm text-n-ink">
-                      <summary className="cursor-pointer font-semibold">Useful finance skills</summary>
-                      <ul className="mt-2 list-disc space-y-2 pl-4">
-                        {track.finance.skills.map((item) => <li key={item}>{item}</li>)}
-                      </ul>
-                    </details>
-                    <ProjectPreview trackName="Finance & Operations" />
-                  </section>
-                )}
+                {track.subdepartments && details}
               </div>
             </div>
           </motion.div>

@@ -213,7 +213,7 @@ export default async function Partners() {
       <ParallaxHero
         image={petiteDumplingStorefront}
         alt="Petite Dumpling storefront in Park Slope, Brooklyn"
-        className="audience-hero relative flex min-h-[92svh] items-center overflow-hidden pt-32 pb-20"
+        className="audience-hero relative flex min-h-[100svh] items-center overflow-hidden pt-32 pb-20"
         imageClassName="object-cover object-[60%_center] md:object-center"
         mediaClassName="absolute -inset-y-[16vh] inset-x-0"
         parallaxRange={[160, -40]}
