@@ -316,17 +316,6 @@ function ShowcaseMobileCarousel({ projects }: { projects: ShowcaseProject[] }) {
   );
 }
 
-function ShowcaseScrollProgress() {
-  return (
-    <div aria-hidden="true" className="home-scroll-rail">
-      <span className="home-scroll-rail-label">NYC / IN MOTION</span>
-      <span className="home-scroll-rail-track">
-        <span className="home-scroll-rail-fill" />
-      </span>
-    </div>
-  );
-}
-
 export default function ShowcaseClient({
   projects,
   mapProjects,
@@ -342,12 +331,11 @@ export default function ShowcaseClient({
 
   return (
     <>
-      <ShowcaseScrollProgress />
       {/* ── INTRO ─────────────────────────────────────────────── */}
       <section id="showcase-overview" className="section-flush-bottom bg-n-dark pb-0 relative overflow-hidden">
-        <div className="relative isolate overflow-hidden pt-[calc(var(--public-nav-height)+2.5rem)] md:pt-[calc(var(--public-nav-height)+3.5rem)]">
+        <div className="map-film relative isolate overflow-hidden pt-[calc(var(--public-nav-height)+2.5rem)] md:pt-[calc(var(--public-nav-height)+3.5rem)]">
           <BackgroundFilm name="avenue" priority />
-          <div className="w-full max-w-7xl mx-auto px-5 md:px-8 pb-16 md:pb-20">
+          <div className="w-full max-w-7xl mx-auto px-5 md:px-8 pb-12 md:pb-16">
             <AnimatedSection>
               <p className="font-body text-sm font-semibold text-n-orange uppercase tracking-widest mb-4">
                 Our Work
@@ -360,28 +348,18 @@ export default function ShowcaseClient({
                   Projects across<br />
                   <span className="editorial-accent text-n-orange">New York City</span>
                 </h1>
-                <div className="flex gap-6 rounded-xl bg-[#17151a]/75 px-5 py-4 backdrop-blur-sm md:gap-9">
-                  <div className="text-center">
-                    <p className="font-display font-bold text-n-orange text-3xl leading-none">{totalBusinesses}</p>
-                    <p className="font-body text-xs text-white uppercase tracking-wider mt-2">Businesses</p>
-                  </div>
-                  <Link
-                    href="/partners"
-                    className="group rounded-md text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange"
-                  >
-                    <p className="font-display font-bold text-n-orange text-3xl leading-none">{orgPartners}</p>
-                    <p className="font-body text-xs text-white uppercase tracking-wider mt-2 transition-colors group-hover:text-white">
-                      Community organizations <span aria-hidden="true">→</span>
-                    </p>
-                  </Link>
-                </div>
               </div>
             </AnimatedSection>
           </div>
         </div>
-
-        {/* ── MAP ───────────────────────────────────────────────── */}
-        <div id="showcase-map" className="relative z-10 mx-auto -mt-8 h-[520px] w-[94%] max-w-7xl overflow-hidden rounded-t-2xl border-x border-t border-white/40 md:h-[600px]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 pb-6 md:px-8">
+          <h2 className="font-display text-xl font-bold text-white">Project map</h2>
+          <div className="flex flex-wrap gap-x-6 gap-y-2 font-body text-sm text-white/90">
+            <span><strong className="mr-1 text-n-orange">{totalBusinesses}</strong> businesses</span>
+            <Link className="hover:underline" href="/partners"><strong className="mr-1 text-n-orange">{orgPartners}</strong> community organizations →</Link>
+          </div>
+        </div>
+        <div id="showcase-map" className="relative h-[460px] w-full overflow-hidden md:h-[580px]">
           <NeighborhoodMap projects={mapProjects} />
         </div>
       </section>

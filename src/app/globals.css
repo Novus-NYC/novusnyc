@@ -2925,3 +2925,27 @@ header.novus-glass[data-clear="true"] {
     background: linear-gradient(90deg, transparent 25%, #d9b8d7 44%, #ffc29b 56%, transparent 75%);
   }
 }
+
+/* Fade the film independently of its moving parallax layer. */
+.map-film .film-frame {
+  overflow: hidden;
+  z-index: -1;
+  mask-image: linear-gradient(black 45%, transparent 100%);
+}
+#introductions.blueprint-dark::before {
+  mask-image: linear-gradient(transparent, black 9rem, black 80%, transparent);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .impact-dots {
+      animation: reveal-dots linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+  }
+}
+@keyframes reveal-dots {
+  from { clip-path: inset(100% 0 0); }
+  to { clip-path: inset(0); }
+}

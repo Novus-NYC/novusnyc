@@ -312,31 +312,27 @@ async function CommunityPartnersSection() {
   );
 }
 
-async function TrackArtwork({ tech }: { tech: boolean }) {
-  const site = tech ? (await getHomeProjects()).find(project => project.imageUrl) : null;
+function TrackArtwork({ tech }: { tech: boolean }) {
   return (
     <div aria-hidden="true" className={`relative aspect-[16/10] overflow-hidden ${tech ? "bg-[#d9cce0]" : "bg-[#f6c69e]"}`}>
       {tech ? (
-        <div className="absolute inset-x-[9%] top-[14%] bottom-[-5%] overflow-hidden rounded-t-xl bg-white shadow-xl motion-safe:transition-transform motion-safe:duration-500 group-hover:-translate-y-1">
+        <div className="absolute inset-x-[6%] top-[16%] bottom-0 overflow-hidden rounded-t-xl bg-white shadow-xl motion-safe:transition-transform motion-safe:duration-500 group-hover:-translate-y-1">
           <div className="flex h-[10%] items-center gap-1 px-3">
             {["#eb957b", "#e9ce74", "#91b987"].map(color => <span key={color} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />)}
           </div>
           <div className="relative h-[90%]">
-            <Image fill src={site?.imageUrl || "/soho-streetscape.webp"} alt="" sizes="(min-width: 768px) 410px, 85vw" className="object-cover object-top" />
-            <div className="absolute inset-0 flex flex-col items-start justify-center gap-3 bg-gradient-to-r from-black/80 to-transparent px-[8%] text-white">
-              <span className="font-serif text-2xl italic sm:text-3xl">{site?.name || "Local eats"}</span>
-              <span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold text-n-ink">Explore →</span>
-            </div>
+            <Image fill src="/delcourt.webp" alt="" sizes="(min-width: 768px) 410px, 85vw" className="object-cover" />
           </div>
         </div>
       ) : (
         <>
           <div className="absolute left-[18%] top-[18%] aspect-square w-[44%] -rotate-12 border-[6px] border-white shadow-lg">
-            <Image fill src="/soho-streetscape.webp" alt="" sizes="240px" className="object-cover" />
+            <Image fill src="/breakfast-tacos.webp" alt="" sizes="240px" className="object-cover" />
           </div>
-          <div className="absolute right-[18%] top-[10%] w-[44%] rotate-[8deg] rounded-lg bg-white p-[1.5%] shadow-xl motion-safe:transition-transform motion-safe:duration-500 group-hover:rotate-[5deg]">
+          <div className="absolute right-[18%] top-[8%] w-[41%] rotate-[8deg] rounded-lg bg-white p-[1.5%] shadow-xl motion-safe:transition-transform motion-safe:duration-500 group-hover:rotate-[5deg]">
+            <p className="mb-1 text-center font-display text-[10px] font-bold uppercase tracking-widest text-n-ink">Sample post</p>
             <div className="relative aspect-square">
-              <Image fill src="/petite-dumpling-storefront.jpg" alt="" sizes="240px" className="object-cover" />
+              <Image fill src="/buttermilk-pancakes-deluxe.webp" alt="" sizes="240px" className="object-cover" />
             </div>
             <svg className="mt-[4%] w-full" viewBox="0 0 180 18" stroke="#302936" fill="none" strokeWidth="1.5" strokeLinejoin="round">
               <path d="M9 16 2 9C-2 3 5-1 9 4C13-1 20 3 16 9Z" fill="#ed9777" stroke="none" />
@@ -394,7 +390,7 @@ export default async function Home() {
       />
 
       {/* ── STUDENT TRACKS ─────────────────────────────────────── */}
-      <section className="home-depth-section home-tracks-depth py-16 bg-white">
+      <section id="student-tracks" className="home-depth-section home-tracks-depth py-16 bg-white">
         <div className="max-w-5xl mx-auto px-5 md:px-8">
           <AnimatedSection className="mb-8">
             <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Choose your <em className="editorial-accent">track</em></h2>

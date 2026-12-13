@@ -13,26 +13,24 @@
       <path d="M162 74h19m-20 15h20m-21 16h21m-21 17h21m-21 18h22m-22 18h22m-12-84v15m-5 16v17m10 18v18" stroke-width="1" opacity=".5"/>
     </g>
     <g id="cables" stroke="#634659">
-      <path d="M170 58Q130 154 16 186M170 65Q120 178 59 220" stroke-width="2"/>
-      <path d="M150 96v65m-16-46v54m-16-37v43m-16-31v35m-16-23v26m-16-18v20m-16-13v14M169 69l-37 134m37-134L99 201m70-132L74 211" opacity=".7"/>
+      <path d="M166 60Q124 155 6 183" stroke-width="1.8"/>
+      <path d="M158 76 28 290M164 68 80 248M164 71 115 216" opacity=".85"/>
+      <path d="M143 100v92m-15-75v91m-17-77v94m-20-80v102m-24-89v103m-25-93v110" opacity=".65"/>
     </g>
-    <g id="ramp" stroke="#553e4c" stroke-width="1.4">
-      <path d="M39 295h46m-31 5h16m48-39h32m-21 4h9" stroke="#b9a4b8" opacity=".55"/>
-      <path d="M150 161v32m-16-24v29m-16-23v27m-16-23v27m-16-24v28m-16-26v29m-16-28v30" stroke="#634659" stroke-width="1" opacity=".7"/>
-      <path fill="#aa8790" d="M55 248h16l-2 42H57zM130 217h11v40h-9z"/>
-      <path fill="#ffdab0" d="M50 246h25v10H50zM54 287h18v5H54zM127 222h17v6h-17zM130 254h13v4h-13z"/>
-      <path fill="#896579" d="M0 256C108 249 192 207 206 173v6C194 218 110 262 0 272Z"/>
-      <path fill="currentColor" d="M0 218C96 216 171 192 188 173H206C191 207 108 249 0 256Z"/>
-      <path d="M0 221C96 219 172 194 189 173M0 252C106 246 189 205 204 173" stroke="#ffedce" stroke-width="1.8"/>
-      <path d="M0 236C101 231 180 200 197 173" stroke="#fff4dd" stroke-width="1.6" stroke-dasharray="18 15 16 13 14 12 13 11 12 10 10 9 9 8 7 7 6 6 5 5 4 4 3 3 2 3 2 3" opacity=".85"/>
-      <path d="M0 262C111 254 193 211 206 176" stroke="#ffdab0"/>
+    <g id="deck" stroke="#553e4c" stroke-width="1.2">
+      <path d="M183 173 0 290v13l183-126Z" fill="#a58288"/>
+      <path d="M183 173 0 290h209l2-117Z" fill="#f5debe"/>
+      <path d="M189 173 21 290h147l39-117Z" fill="currentColor"/>
+      <path d="M198 175l-3 3m-3 3-5 6m-4 4-7 8m-6 6-10 11m-9 10-15 17m-12 14-23 25" stroke="#fff4dc" stroke-width="2"/>
+      <path d="M0 279 183 171M0 283 183 172M15 270v10m19-21v10m18-21v9m17-19v8m16-17v6m15-15v6m14-14v5m13-13v4m12-11v4m10-10v3m9-8v3m8-8v2"/>
+      <path d="M210 174 181 290m25-101h5m-9 15h8m-13 18h13m-19 21h18m-23 22h23" opacity=".6"/>
     </g>
     <linearGradient id="edges"><stop stop-color="white" stop-opacity="0"/><stop offset=".14" stop-color="white"/><stop offset=".86" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
     <mask id="fade"><path fill="url(#edges)" d="M0 0h440v330H0z"/></mask>
   </defs>
   <g mask="url(#fade)">
     <path d="M65 186a155 155 0 0 1 310 0" fill="url(#sky)"/>
-    <circle cx="307" cy="104" r="32" fill="#fffcdf"/>
+
     <path d="M66 99h48m-25-6h39m161-20h46m-9-6h28" stroke="#fff9ef" stroke-width="3"/>
     <path fill="#d6a499" d="M8 190v-40h35v-16h16v-19h14v37h14v-28h7v-11h9v11h7v41h20v-26h26v50h128v-46h20v-12h9v-22h4V96h4v13h5v22h8v26h8v-28h21v16h14v-29h20v30h32v44Z"/>
     <path fill="#92798c" d="M0 187v-17h24v-18h13v16h19v-12h18v8h25v-16h20v23h19v-10h20v18h121v-14h13v-14h17v17h23v-10h18v-9h21v25h16v-19h29v10h24v22Z"/>
@@ -44,9 +42,10 @@
     <path fill="#ffdab0" stroke="#553e4c" stroke-width="2" d="M157 57h126v10H157zM161 48h21v9h-21zm97 0h21v9h-21z"/>
     <path d="M183 73h74m-74 5h74m-71 17 11-12 12 12m22 0 12-12 11 12m-39 21h10m-10 15h10" stroke="#805749"/>
 
-    <path d="M183 174v-54q0-20 14-31 14 11 14 31v54zm46 0v-54q0-20 14-31 14 11 14 31v54z" fill="#755564"/>
+    <path d="M183 174v-54q0-20 14-31 14 11 14 31v54zm46 0v-54q0-20 14-31 14 11 14 31v54z" fill="#ad8783"/>
     <path fill="#f7b781" stroke="#553e4c" d="M210 115h20v71h-20zM208 174h24v13h-24zM161 117h23v57h-25zM256 117h23l2 57h-25z"/>
     <path d="M160 140h23m-23 18h23m74-18h23m-23 18h23M211 132h18m-18 17h18m-18 16h18" stroke="#805749"/>
-    <use href="#ramp" color="#86628b"/><use href="#ramp" color="#c75f32" transform="translate(440) scale(-1 1)"/>
+    <path fill="#f9e3c9" d="M211 180h18l2 110h-22Z"/>
+    <use href="#deck" color="#80647d"/><use href="#deck" color="#bc6645" transform="translate(440) scale(-1 1)"/>
   </g>
 </svg>

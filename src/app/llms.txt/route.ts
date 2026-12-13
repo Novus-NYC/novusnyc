@@ -125,7 +125,7 @@ Burgers (Bayside), Petite Dumpling (Park Slope), Juliette Floral Design (Park
 Slope), Phobar (Park Slope), Gift Man (Park Slope), Golden Rose Employment
 Agency (Crown Heights), Balabusta Brooklyn (Crown Heights), Safa Sanctuary
 (Cypress Hills), BroadPivot Consulting (East New York), NowThen (Sunset Park),
-Tangra Fusion (Sunnyside), Eggstravaganza (Sunnyside), Higher Learning
+Tangra Fusion (Sunnyside), Higher Learning
 (Chinatown), Ready Set 1600 (Flushing), Clay and Kiln (West New Brighton),
 Forest Avenue BID (Staten Island), and the Staten Island Business Outreach
 Center.

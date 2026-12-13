@@ -48,7 +48,7 @@ export default async function PartnersPage() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-n-dark pb-6 pt-32" data-home-dark-end="true">
+      <section className="map-film relative isolate overflow-hidden bg-n-dark pb-12 md:pb-16 pt-32" data-home-dark-end="true">
         <BackgroundFilm name="network" priority />
         <div className="mx-auto max-w-7xl px-4 sm:px-5 md:px-8">
           <AnimatedSection>
@@ -63,7 +63,7 @@ export default async function PartnersPage() {
         </div>
       </section>
 
-      <section id="introductions" className="blueprint-dark relative scroll-mt-20 bg-n-dark pb-8 pt-4">
+      <section id="introductions" className="blueprint-dark relative scroll-mt-20 bg-n-dark pb-8">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <a
             href="#student-pipeline"

@@ -25,6 +25,13 @@ export const metadata: Metadata = {
 
 export default async function About() {
   const { effectiveValues } = await getPublicStatSnapshot();
+  const impact = [
+    { value: effectiveValues.aboutBusinesses, label: "Businesses supported", ink: "#a14721" },
+    { value: effectiveValues.aboutWebsiteProjects, label: "Website projects", ink: "#784b75" },
+    { value: effectiveValues.aboutMarketingProjects, label: "Marketing projects", ink: "#b95828" },
+    { value: effectiveValues.communityOrganizations, label: "Community organizations", ink: "#67517e", href: "/partners" },
+  ].map(stat => ({ ...stat, count: parseInt(stat.value.replace(/,/g, ""), 10) || 0 }));
+  const rows = Math.max(1, ...impact.map(stat => Math.ceil(stat.count / 40)));
 
   return (
     <>
@@ -95,30 +102,40 @@ export default async function About() {
       </section>
 
       {/* ── IMPACT NUMBERS ───────────────────────────────────── */}
-      <section id="impact" className="public-surface public-surface-grid py-14 bg-white">
-        <div className="max-w-7xl mx-auto px-5 md:px-8">
-          <AnimatedSection>
-            <h2 className="page-section-heading text-n-ink mb-10">Our impact</h2>
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-n-border bg-n-border md:grid-cols-4 md:gap-0 md:divide-x md:divide-n-border">
-              {[
-                { value: effectiveValues.aboutBusinesses, label: "Total\nbusinesses", color: "text-n-orange-ink" },
-                { value: effectiveValues.aboutWebsiteProjects, label: "Website\nprojects", color: "text-n-purple-ink" },
-                { value: effectiveValues.aboutMarketingProjects, label: "Marketing\nprojects", color: "text-amber-700" },
-                { value: effectiveValues.communityOrganizations, label: "Community\norganizations", color: "text-amber-700", href: "/partners" },
-              ].map((s, i) => {
-                const inner = <><p className={`mb-2 font-display text-3xl font-bold leading-none sm:text-4xl md:mb-3 md:text-5xl ${s.color}`}>{s.value}</p><p className="whitespace-pre-line font-body text-[10px] uppercase leading-relaxed tracking-[0.12em] text-n-muted">{s.label}{s.href && <span aria-hidden="true"> →</span>}</p></>;
-                return (
-                  <AnimatedSection key={s.label} delay={i * 0.06} className="flex min-h-28 flex-col justify-center bg-white px-3 py-5 text-center sm:px-5 sm:py-7 md:min-h-0 md:px-6 md:py-8">
-                    {s.href ? (
-                      <Link href={s.href} className="block rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange/60">{inner}</Link>
-                    ) : (
-                      <div>{inner}</div>
-                    )}
+      <section id="impact" className="bg-[#fff9f1] py-16">
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
+          <h2 className="page-section-heading text-n-ink">Novus in numbers</h2>
+          <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+            {impact.map(({ value, label, ink, href, count }, i) => {
+              const top = (rows - Math.floor(count / 40)) * 5;
+              return (
+                <div key={label}>
+                  <div className="font-display text-4xl font-bold tracking-tight md:text-5xl" style={{ color: ink }}>{value}</div>
+                  <div className="mt-2 min-h-12 font-body text-sm font-semibold text-n-ink">
+                    {href ? <Link href={href} className="hover:underline">{label} →</Link> : label}
+                  </div>
+                  <AnimatedSection delay={i * 0.09} direction="none" duration={0.7}>
+                    <svg viewBox={`0 0 200 ${rows*5}`} aria-hidden="true" className="w-full">
+                      <defs>
+                        <pattern id={`dots-${i}`} width="5" height="5" patternUnits="userSpaceOnUse">
+                          <circle cx="2.5" cy="2.5" r="1.7" fill="white" />
+                        </pattern>
+                        <mask id={`matrix-${i}`}>
+                          <rect width="100%" height="100%" fill={`url(#dots-${i})`} />
+                        </mask>
+                      </defs>
+                      <g mask={`url(#matrix-${i})`}>
+                        <rect width="100%" height="100%" fill="#e5d9ce" />
+                        <path className="impact-dots" fill={ink}
+                          d={`M0 ${top-5}h${(count%40)*5}v5H200V${rows*5}H0Z`} />
+                      </g>
+                    </svg>
                   </AnimatedSection>
-                );
-              })}
-            </div>
-          </AnimatedSection>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-5 font-body text-xs text-n-muted">Each colored dot represents one business, project or organization.</p>
         </div>
       </section>
 
