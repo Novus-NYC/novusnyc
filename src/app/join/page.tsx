@@ -114,18 +114,14 @@ export default async function Join() {
               <CodeIcon className="h-6 w-6 shrink-0" />
               {TRACK_NAMES[0]}
             </h3>
-            <ul className="divide-y divide-n-border px-5 sm:px-8">
-              {[
-                ["Web Development", "Build mobile-friendly websites for local businesses. Turn a restaurant’s menu into a searchable page or connect a booking form to the owner’s calendar."],
-                ["SEO & Online Presence", "Help local customers find a business online. Write clear page titles and keep hours, contact details and services accurate across the website and business listings."],
-                ["Launch and Maintenance", "Review changes on GitHub, test the site on phones and computers, and publish it. After launch, fix bugs and help the owner keep the site up to date."],
-              ].map(([title, detail]) => (
-                <li key={title} className="grid gap-2 py-6 sm:grid-cols-[32%_1fr] sm:gap-6">
-                  <h4 className="font-display text-lg font-bold">{title}</h4>
-                  <p className="leading-relaxed text-n-ink/80">{detail}</p>
-                </li>
-              ))}
-            </ul>
+            <div className="grid gap-2 px-5 py-6 sm:grid-cols-[32%_1fr] sm:gap-6 sm:px-8">
+              <h4 className="font-display text-lg font-bold">Web Development</h4>
+              <ul className="list-disc space-y-2 pl-5 leading-relaxed text-n-ink/80 marker:text-n-purple">
+                <li>Build mobile-friendly websites with features like searchable menus and booking forms.</li>
+                <li>Improve SEO with clear page titles and keep business hours and contact details consistent across the site and online listings.</li>
+                <li>Test the site on phones and computers, launch it, and help the owner fix bugs and update content.</li>
+              </ul>
+            </div>
           </article>
           <article id="marketing" className="scroll-mt-28 overflow-hidden rounded-2xl bg-n-card">
             <h3 className="flex items-center gap-3 bg-n-orange/25 px-5 py-4 font-display text-xl font-bold sm:px-8">
