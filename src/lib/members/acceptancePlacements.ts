@@ -25,15 +25,6 @@ export interface AcceptancePlacement {
 
 export const ACCEPTANCE_PLACEMENTS: AcceptancePlacement[] = [
   {
-    id: "outreach",
-    label: "Small Business Outreach",
-    department: "Marketing",
-    templateKey: "acceptance_outreach",
-    interviewTemplateKey: "acceptance_interview_outreach",
-    needsWhatsapp: true,
-    subtrack: "Small Business Outreach",
-  },
-  {
     id: "social",
     label: "Social Media",
     department: "Marketing",

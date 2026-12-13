@@ -550,7 +550,7 @@ export default async function Home() {
             <div className="grid gap-6 md:grid-cols-2">
               {[
                 { name: "Tech", detail: "Build websites, mobile menus and booking forms for local businesses." },
-                { name: "Marketing", detail: "Create social content, reach business owners, write grants or recruit students." },
+                { name: "Marketing", detail: "Plan and design social posts, write grants or recruit students." },
               ].map(({ name, detail }) => (
                 <Link key={name} href={`/join#${name.toLowerCase()}`} className="group overflow-hidden rounded-2xl bg-[#252127] text-white">
                   <TrackArtwork tech={name === "Tech"} />

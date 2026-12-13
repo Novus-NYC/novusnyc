@@ -16,23 +16,12 @@ export type TrackName = (typeof TRACK_NAMES)[number];
 /** The track whose members pick a focus area. Matches TRACK_NAMES exactly. */
 export const MARKETING_TRACK: TrackName = "Marketing & Strategy";
 
-/**
- * Marketing's four focus areas. Applicants choose one; the same titles and
- * descriptions render on /join, so both surfaces read from here.
- */
-// `serves` is the distinction people kept having to ask about: some of this work
-// is for the businesses we take on as clients, and some of it keeps Novus itself
-// running. Shown on the join page so nobody has to infer it from the title.
+/** Shared by the student page and application. Applicants choose one focus. */
 export const MARKETING_SUBTRACKS = [
-  {
-    title: "Small Business Outreach",
-    serves: "For our clients",
-    desc: "Reach out to local business owners, learn what they need, and connect them with a Novus team.",
-  },
   {
     title: "Social Media",
     serves: "For our clients",
-    desc: "Work with a local business as a Project Lead, Designer, or Content Writer. Coordinate with the owner, design graphics, or write captions.",
+    desc: "The Project Lead works with the business owner. The Content Writer and Designer create each post together. The writer plans the calendar, writes the copy and schedules posts. The designer creates the visuals.",
   },
   {
     title: "Grant Writing",
@@ -428,7 +417,7 @@ export const joinTracks = [
     tagColor: "bg-n-orange/25 text-n-ink",
     iconColor: "text-n-orange-dark",
     iconBg: "bg-n-orange/25",
-    description: "Create social posts, connect with business owners, write grant proposals, or recruit students for Novus.",
+    description: "Create social posts, write grant proposals, or recruit students for Novus.",
     subdepartments: MARKETING_SUBTRACKS,
     skills: [
       "Experience with social media or content creation",
@@ -438,7 +427,7 @@ export const joinTracks = [
     doWhat: [
       "Plan social posts, design graphics and share drafts for feedback",
       "Research grants and draft proposals with your team",
-      "Follow up with business owners or student groups",
+      "Introduce Novus to students at schools and clubs",
     ],
   },
 ];
@@ -474,7 +463,7 @@ export const joinFaqs = [
   },
   {
     q: "How do I apply for Marketing?",
-    a: "Select Marketing & Strategy on the application. Then choose one focus area from Small Business Outreach, Social Media, Grant Writing, or Novus Ambassadors.",
+    a: "Select Marketing & Strategy on the application. Then choose Social Media, Grant Writing, or Novus Ambassadors.",
   },
   {
     q: "Can I choose my track?",

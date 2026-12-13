@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import AnimatedSection from "@/components/AnimatedSection";
 import ApplicationJourney from "@/components/ApplicationJourney";
@@ -6,7 +7,7 @@ import FaqAccordion from "@/components/FaqAccordion";
 import PageHeroContent from "@/components/PageHeroContent";
 import BackgroundFilm from "@/components/BackgroundFilm";
 import SectionProgressNav from "@/components/SectionProgressNav";
-import { CodeIcon, MegaphoneIcon } from "@/components/Icons";
+import { CodeIcon, InstagramIcon, MegaphoneIcon } from "@/components/Icons";
 import TracksParallax from "@/components/TracksParallax";
 import { joinFaqs, marqueeSchools, MARKETING_SUBTRACKS, MARKETING_TRACK, TRACK_NAMES } from "@/data";
 
@@ -24,15 +25,15 @@ export const metadata: Metadata = {
 const exampleTeam = [
   {
     role: "Project Lead",
-    task: "Ask the owner which pastries to feature, confirm prices, and send the draft back for approval.",
-  },
-  {
-    role: "Designer",
-    task: "Turn the bakery’s photos into a carousel with a clear menu and prices that are easy to read on a phone.",
+    task: "Confirm the price, order deadline and pickup times with the baker. Share both drafts with the owner and bring feedback to the team before anything goes live.",
   },
   {
     role: "Content Writer",
-    task: "Write a caption that introduces the weekend specials and tells customers how and when to order.",
+    task: "Plan the week’s posts with the Designer, write the copy and choose when to publish. Schedule the announcement for Wednesday evening and a Friday morning Story to catch last-minute orders before noon.",
+  },
+  {
+    role: "Designer",
+    task: "Choose photos with the Content Writer and lay out the announcement. For Friday’s Story, make the noon deadline easy to spot and leave room for the order link.",
   },
 ];
 
@@ -62,7 +63,7 @@ export default async function Join() {
     <>
       <SectionProgressNav accent="purple" sections={[
         { id: "tracks", label: "Tracks" },
-        { id: "team", label: "Team example" },
+        { id: "team", label: "Bakery example" },
         { id: "journey", label: "Your journey" },
         { id: "faq", label: "FAQ" },
       ]} />
@@ -78,7 +79,7 @@ export default async function Join() {
           <PageHeroContent
             eyebrow="For students"
             title={<>Help <span className="text-n-purple">small businesses</span> in your community.</>}
-            description="Volunteer with other high school and college students to build websites, create social posts, write grants, or bring new businesses and students to Novus."
+            description="Volunteer with other high school and college students to build websites, create social posts, write grants, or introduce other students to Novus."
             primaryAction={{ href: "/apply", label: "Start your application" }}
             secondaryAction={{ href: "#tracks", label: "Explore the tracks" }}
             accent="purple"
@@ -141,23 +142,38 @@ export default async function Join() {
       </TracksParallax>
 
       <section id="team" className="relative isolate overflow-hidden bg-n-purple/10 py-14 student-team">
-        <BrandTexture tone="lavender" />
-        <div className="relative z-10 mx-auto grid max-w-5xl gap-8 px-5 md:grid-cols-[2fr_3fr] md:gap-14 md:px-8">
-          <div>
-            <p className="mb-3 font-body text-xs font-bold uppercase tracking-widest text-n-purple-dark">Social Media · Example project</p>
-            <h2 className="page-section-heading text-n-ink">One post, three roles</h2>
-            <p className="mt-4 font-body leading-relaxed text-n-muted">
-              A neighborhood bakery wants to promote its weekend specials on Instagram. Here’s how a student team could split the work.
-            </p>
-          </div>
-          <dl className="divide-y divide-n-purple/40">
-            {exampleTeam.map(({ role, task }) => (
-              <div key={role} className="py-5 first:pt-0 last:pb-0">
-                <dt className="font-display text-lg font-bold text-n-ink">{role}</dt>
-                <dd className="mt-1 font-body leading-relaxed text-n-muted">{task}</dd>
+        <div className="mx-auto max-w-5xl px-5 md:px-8">
+          <p className="mb-3 font-body text-xs font-bold uppercase tracking-widest text-n-purple-dark">Social Media · Example project</p>
+          <h2 className="page-section-heading text-n-ink">A bakery’s week on Instagram</h2>
+          <p className="mt-3 max-w-2xl font-body leading-relaxed text-n-muted">
+            A neighborhood bakery wants to sell more croissant boxes for Saturday pickup.
+            The Content Writer and Designer create two posts together before orders close on Friday.
+          </p>
+          <div className="mt-8 grid items-center gap-8 md:grid-cols-[2fr_3fr] md:gap-14">
+            <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-n-border bg-white font-body text-n-ink">
+              <div className="flex items-center gap-2 px-4 py-3 text-sm">
+                <InstagramIcon className="h-5 w-5" />
+                <span className="font-semibold">Feed post</span>
+                <span className="ml-auto text-n-muted">Wednesday · 6 PM</span>
               </div>
-            ))}
-          </dl>
+              <div className="relative isolate flex aspect-square items-end overflow-hidden p-5">
+                <Image src="/bakery-croissants.jpg" alt="Fresh croissants cooling on a tray" fill sizes="(min-width: 768px) 360px, 90vw" className="-z-20 object-cover" />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#291109]/95 via-transparent to-transparent" />
+                <p className="font-serif text-4xl italic leading-none text-[#fff4dc]">Saturday’s<br />croissant box</p>
+              </div>
+              <figcaption className="px-4 py-4 text-sm leading-relaxed">
+                Four butter croissants for $16. Order through the link in our bio by noon Friday and pick up your box Saturday from 8 to 11 AM.
+              </figcaption>
+            </figure>
+            <dl className="divide-y divide-n-purple/40">
+              {exampleTeam.map(({ role, task }) => (
+                <div key={role} className="py-5 first:pt-0 last:pb-0">
+                  <dt className="font-display text-lg font-bold text-n-ink">{role}</dt>
+                  <dd className="mt-1 font-body leading-relaxed text-n-muted">{task}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 
