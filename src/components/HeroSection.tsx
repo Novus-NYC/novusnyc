@@ -54,7 +54,7 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
           priority
           fetchPriority="high"
           placeholder="blur"
-          quality={72}
+          quality={85}
           sizes="100vw"
           className="object-cover object-top"
         />
@@ -91,7 +91,7 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
         </motion.div>
 
         <motion.div
-          className="relative z-10 mt-7 flex w-full max-w-5xl flex-col items-center text-center sm:mt-8 md:mt-10"
+          className="hero-intro relative z-10 mt-7 flex w-full max-w-5xl flex-col items-center text-center sm:mt-8 md:mt-10"
           style={{
             y: statsParallaxEnabled ? contentY : 0,
             opacity: statsParallaxEnabled ? contentOpacity : 1,
@@ -119,6 +119,11 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
             </Link>
           </div>
         </motion.div>
+        <a href="#impact" aria-label="Scroll to Novus impact" className="hero-cue absolute bottom-3 grid h-11 w-11 place-items-center rounded-full text-white/90 hover:bg-white/10">
+          <svg width="22" height="28" viewBox="0 0 22 28" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <path d="M11 2v22M3 16l8 8 8-8" />
+          </svg>
+        </a>
       </div>
 
       <motion.div

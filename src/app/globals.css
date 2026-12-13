@@ -377,10 +377,6 @@ body {
     opacity: 0.35 !important;
   }
 
-  .home-scroll-bridge::after {
-    inset: 0.75rem;
-    opacity: 0.55;
-  }
 }
 
 main {
@@ -550,55 +546,13 @@ main {
   z-index: 0;
 }
 
-.home-partners-depth {
-  background-color: #fffdf9 !important;
-  background-image:
-    radial-gradient(circle at 7% 18%, rgba(246, 183, 141, 0.1) 0 11rem, transparent 27rem),
-    radial-gradient(circle at 93% 84%, rgba(190, 162, 186, 0.16) 0 13rem, transparent 30rem),
-    linear-gradient(120deg, rgba(255, 253, 249, 0.97), rgba(255, 255, 255, 0.9));
+.home-partners-depth, .home-tracks-depth { background: #fffaf2; }
+.home-showcase-depth { background: #ffeadc; }
+.public-site :is(.home-partners-depth, .home-tracks-depth, .home-showcase-depth)::before,
+.public-site :is(.home-partners-depth, .home-tracks-depth, .home-showcase-depth)::after {
+  content: none;
 }
 
-/*
- * Cable-fan anchored below center: twin fans spreading up and out, echoing a
- * bridge tower's cables reaching both sides of the span. Replaces the old
- * pair of arbitrary vertical hairlines.
- */
-.home-partners-depth::before {
-  inset: 0;
-  opacity: 0.55;
-  background: repeating-conic-gradient(from 0deg at 50% 140%, rgba(190, 162, 186, 0.18) 0deg 0.4deg, transparent 0.4deg 6deg);
-  --ray-direction: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.home-showcase-depth {
-  background-color: #fffdf9 !important;
-  background-image:
-    radial-gradient(ellipse 44rem 31rem at -6% 26%, rgba(243, 226, 141, 0.42), transparent 68%),
-    radial-gradient(ellipse 39rem 32rem at 104% 78%, rgba(190, 162, 186, 0.24), transparent 66%),
-    linear-gradient(180deg, #fffdf9 0%, #fffaf1 50%, #fffdf9 100%);
-}
-
-.home-showcase-depth::before {
-  inset: -10% -4%;
-  opacity: 0.6;
-  background: repeating-conic-gradient(from 70deg at 106% -14%, rgba(190, 162, 186, 0.2) 0deg 0.4deg, transparent 0.4deg 6.5deg);
-  --ray-direction: linear-gradient(250deg, transparent 0%, #000 26%, #000 58%, transparent 86%);
-}
-
-.home-tracks-depth {
-  background-color: #fffdf9 !important;
-  background-image:
-    radial-gradient(ellipse 35rem 26rem at 3% 87%, rgba(246, 183, 141, 0.28), transparent 68%),
-    radial-gradient(ellipse 30rem 24rem at 97% 10%, rgba(243, 226, 141, 0.34), transparent 67%),
-    linear-gradient(135deg, #fffdf9 0%, #fff8ef 52%, #fffdf9 100%);
-}
-
-.home-tracks-depth::before {
-  inset: 0;
-  opacity: 0.55;
-  background: repeating-conic-gradient(from 200deg at 108% 118%, rgba(246, 183, 141, 0.22) 0deg 0.4deg, transparent 0.4deg 6.5deg);
-  --ray-direction: linear-gradient(20deg, transparent 0%, #000 26%, #000 58%, transparent 86%);
-}
 
 .public-surface {
   position: relative;
@@ -867,7 +821,7 @@ main {
   position: relative;
   z-index: 1;
   display: grid;
-  min-height: clamp(26rem, 54vh, 40rem);
+  min-height: clamp(26rem, 62vh, 46rem);
   grid-template-columns: minmax(0, 72rem);
   justify-content: center;
   place-items: center;
@@ -882,8 +836,7 @@ main {
   background-size: cover;
 }
 
-.home-scroll-bridge::before,
-.home-scroll-bridge::after {
+.home-scroll-bridge::before {
   position: absolute;
   z-index: -1;
   content: "";
@@ -897,10 +850,6 @@ main {
     linear-gradient(0deg, rgba(20, 18, 22, 0.48), transparent 64%);
 }
 
-.home-scroll-bridge::after {
-  inset: 1.1rem;
-  border: 1px solid rgba(255, 253, 249, 0.18);
-}
 
 /* Tracks use the same fixed-image parallax treatment as homepage scenes. */
 .tracks-parallax {
@@ -964,16 +913,16 @@ body:has(.film-waterfront) {
 }
 
 .film-elevated {
-  --film-shade: linear-gradient(90deg, #17151a99, #17151a26);
+  --film-shade: linear-gradient(90deg, #17151a99, transparent);
 }
 
 .film-network {
   --film-shade: linear-gradient(0deg, rgb(var(--color-dark)), transparent 46%),
-    linear-gradient(90deg, #17151ae6, #17151aa6 50%, #17151a33);
+    linear-gradient(90deg, #17151ae6, #17151aa6 50%, #17151a0d);
 }
 
 .film-avenue {
-  --film-shade: linear-gradient(90deg, #17151ae6, #17151a7a 56%, #17151adb);
+  --film-shade: linear-gradient(90deg, #17151ae6, #17151a7a 56%, #17151a24);
 }
 
 .timeline-parallax {
@@ -1135,7 +1084,7 @@ body:has(.film-waterfront) {
 
 
 .home-scroll-bridge:has(.film-frame)::before {
-  background: linear-gradient(90deg, #100e17eb, #15121dc7 30%, #15121d26 64%, #15121d30);
+  background: linear-gradient(90deg, #100e17eb, #15121dc7 30%, #15121d21 64%, transparent);
 }
 
 .home-scroll-bridge:has(.film-frame) .home-scroll-bridge-copy {
@@ -1349,8 +1298,20 @@ body:has(.film-waterfront) {
   border-color: rgba(228, 210, 124, 0.9);
 }
 
-.partner-logo-image {
-  transform: scale(1.18);
+.home-partners-depth a img, .partner-mark {
+  filter: grayscale(1);
+  opacity: .74;
+  transition: filter .3s, opacity .3s;
+}
+.home-partners-depth a img {
+  max-width: 168px;
+  margin-inline: auto;
+}
+.home-partners-depth a:is(:hover, :focus-visible) img,
+:is(a, button):is(:hover, :focus-visible) .partner-mark,
+.partner-mark:hover {
+  filter: none;
+  opacity: 1;
 }
 
 .partner-logo-label {
@@ -1572,9 +1533,6 @@ body:has(.film-waterfront) {
     background-size: cover;
   }
 
-  .home-scroll-bridge::after {
-    inset: 0.7rem;
-  }
 
   .tracks-parallax::after {
     inset: 0.7rem;
@@ -2821,9 +2779,26 @@ summary:focus-visible {
   to { transform: scaleX(1); }
 }
 
-/* The tinted header stays readable across both photos and paper backgrounds. */
+
 .novus-glass {
-  background: linear-gradient(110deg, rgb(51 36 34 / 0.91), rgb(26 23 30 / 0.82) 48%, rgb(55 37 55 / 0.9));
+  background-color: rgb(32 29 35 / 86%);
+  transition: background-color .32s, backdrop-filter .32s, border-color .32s, box-shadow .32s;
+}
+header.novus-glass[data-clear="true"] {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.public-site :is(.public-initial-viewport, [data-home-dark-end]:has(> .film-frame))::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--public-nav-height) + 4rem);
+  background: linear-gradient(#120f19a6, transparent);
+  pointer-events: none;
+  z-index: 1;
 }
 
 @layer components {
@@ -2903,4 +2878,30 @@ summary:focus-visible {
 /* Allow for the 9% vertical drift of the homepage layers. */
 :is(.home-partners-depth, .home-showcase-depth, .home-tracks-depth)::before {
   --ray-fade: linear-gradient(to bottom, transparent 10%, #000 32% 62%, transparent 90%);
+}
+
+.editorial-accent {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -.035em;
+}
+.project-spread > * > :first-child { aspect-ratio: 16/9; }
+@media (min-width: 768px) {
+  .project-spread > :first-child > :first-child {
+    aspect-ratio: auto;
+    min-height: 22rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-intro > * { animation: intro-rise .65s ease-out backwards; }
+  .hero-intro > p { animation-delay: .1s; }
+  .hero-intro > div { animation-delay: .2s; }
+  .hero-cue svg { animation: cue-drift 1.9s ease-in-out infinite; }
+}
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes cue-drift {
+  50% { transform: translateY(5px); }
 }

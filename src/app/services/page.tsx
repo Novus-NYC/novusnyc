@@ -9,7 +9,6 @@ import BusinessProcessTimeline from "@/components/BusinessProcessTimeline";
 import ContactForm from "@/components/ContactForm";
 import FaqAccordion from "@/components/FaqAccordion";
 import AudienceHero from "@/components/AudienceHero";
-import FormLanguageChips from "@/components/FormLanguageChips";
 import { getPublicCommunityPartners } from "@/lib/server/publicPartners";
 import {
   GlobeIcon,
@@ -221,13 +220,12 @@ export default async function Partners() {
         <div className="relative mx-auto w-full max-w-7xl px-5 md:px-8">
           <AudienceHero
             eyebrow="For NYC small businesses"
-            title={<>Free websites, tools, and marketing for <span className="text-[#f6e692]">your small business.</span></>}
+            title={<>Free websites, tools, and marketing for <span className="editorial-accent text-[#f6e692]">your small business.</span></>}
             description="Novus is a student-run nonprofit helping small businesses across NYC. Tell us what you need, and we’ll connect you with a team that can help."
             primaryAction={{ href: "#contact", label: "Request free support" }}
             secondaryAction={{ href: "/showcase", label: "See our work" }}
             accent="yellow"
           />
-          <FormLanguageChips />
         </div>
       </ParallaxHero>
 

@@ -115,7 +115,7 @@ export default async function Join() {
           </p>
         </AnimatedSection>
         <div className="space-y-5 font-body text-n-ink">
-          <article className="overflow-hidden rounded-2xl bg-n-card">
+          <article id="tech" className="scroll-mt-28 overflow-hidden rounded-2xl bg-n-card">
             <h3 className="flex items-center gap-3 bg-n-purple/25 px-5 py-4 font-display text-xl font-bold sm:px-8">
               <CodeIcon className="h-6 w-6 shrink-0" />
               {TRACK_NAMES[0]}
@@ -127,7 +127,7 @@ export default async function Join() {
               </p>
             </div>
           </article>
-          <article className="overflow-hidden rounded-2xl bg-n-card">
+          <article id="marketing" className="scroll-mt-28 overflow-hidden rounded-2xl bg-n-card">
             <h3 className="flex items-center gap-3 bg-n-orange/25 px-5 py-4 font-display text-xl font-bold sm:px-8">
               <MegaphoneIcon className="h-6 w-6 shrink-0" />
               {MARKETING_TRACK}

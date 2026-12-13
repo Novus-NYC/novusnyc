@@ -27,6 +27,15 @@ const mobileGroups = [
 ];
 
 export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 32);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
   const [open, setOpen] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
   const mobileButtonRef = useRef<HTMLButtonElement>(null);
@@ -101,11 +110,13 @@ export default function Navbar() {
     return () => desktop.removeEventListener("change", close);
   }, [open]);
 
+  const overHero = ["/", "/services", "/about", "/join", "/showcase", "/partners"].includes(currentPathname);
   const isActive = (href: string) => currentPathname === href;
 
   return (
     <>
       <header
+        data-clear={overHero && !scrolled && !open}
         className="fixed left-0 right-0 z-[70] isolate border-b border-white/10 novus-glass text-white backdrop-blur-xl backdrop-saturate-150 shadow-[0_10px_30px_rgba(0,0,0,0.22)]"
         style={{ top: "var(--banner-h, 0px)" }}
       >

@@ -9,9 +9,6 @@ import HomeScrollBridge from "@/components/HomeScrollBridge";
 import HomeNetworkSection from "@/components/HomeNetworkSection";
 import { MapPinIcon } from "@/components/Icons";
 import { currentProjects as fallbackCurrentProjects, type CommunityPartner } from "@/data";
-import TracksTabbed from "@/components/TracksTabbed";
-import HomeProjectMobileCarousel from "@/components/HomeProjectMobileCarousel";
-import HomeProjectMasonry from "@/components/HomeProjectMasonry";
 import { getPublicShowcaseCards } from "@/lib/server/publicShowcase";
 import { getPublicStatSnapshot, PUBLISHED_IMPACT_TOTALS } from "@/lib/server/publicStats";
 import { getPublicCommunityPartners } from "@/lib/server/publicPartners";
@@ -89,20 +86,6 @@ function getPartnerLogoClass(partner: CommunityPartner, baseClass: string): stri
   return baseClass;
 }
 
-function getServiceTagClass(service: string): string {
-  const key = service.trim().toLowerCase();
-  if (key.includes("website") || key.includes("seo") || key.includes("google")) {
-    return "bg-n-purple/20 text-n-ink border-n-purple/40";
-  }
-  if (key.includes("social")) {
-    return "bg-n-orange/20 text-n-ink border-n-orange/40";
-  }
-  if (key.includes("finance") || key.includes("grant") || key.includes("payment")) {
-    return "bg-n-yellow/40 text-n-ink border-n-yellow";
-  }
-  return "bg-n-border text-n-muted border-n-border";
-}
-
 async function getHomeProjects(): Promise<HomeProject[]> {
   const publicShowcase = await getPublicShowcaseCards();
   const featuredHomeCards = publicShowcase
@@ -147,9 +130,9 @@ function CurrentProjectsFallback() {
       <div className="max-w-7xl mx-auto px-5 md:px-8">
         <AnimatedSection className="mb-10 flex items-end justify-between flex-wrap gap-4">
           <div>
-            <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Selected projects</h2>
+            <h2 className="font-display font-bold text-n-ink text-3xl md:text-5xl">Selected <em className="editorial-accent">projects</em></h2>
           </div>
-          <Link href="/showcase" className="font-body text-sm font-semibold text-n-purple hover:underline">
+          <Link href="/showcase" className="font-body text-sm font-semibold text-n-ink hover:underline">
             See all work →
           </Link>
         </AnimatedSection>
@@ -179,74 +162,32 @@ function HomeScrollProgress() {
   );
 }
 
-function HomeProjectDesktopCard({ project, index }: { project: HomeProject; index: number }) {
-  const card = (
-    <div className="home-project-card bg-n-bg border border-n-border rounded-2xl overflow-hidden project-card flex flex-col">
-      <div className={`${project.colorClass} home-project-card-accent h-2`} />
-      {project.imageUrl ? (
-        <div className="home-project-card-media showcase-card-media mx-4 sm:mx-7 mt-7 rounded-xl border border-n-border bg-white overflow-hidden">
-          <Image
-            src={project.imageUrl}
-            alt={`Preview of ${project.name}, a ${project.type.toLowerCase()} project in ${project.neighborhood}`}
-            width={1600}
-            height={1000}
-            sizes="(min-width: 1280px) 370px, (min-width: 1024px) 29vw, 44vw"
-            className="block w-full h-auto"
-            loading="lazy"
-          />
-        </div>
-      ) : (
-        <div className="home-project-card-media showcase-card-media mx-4 sm:mx-7 mt-7 rounded-xl border border-n-border bg-white h-40 flex items-center justify-center">
-          <span className="font-body text-xs text-n-muted uppercase tracking-wider">Project photo coming soon</span>
-        </div>
-      )}
-      <div className="home-project-card-content showcase-card-content p-7 flex flex-col">
-        <div className="flex items-start justify-between mb-4">
-          <div className="home-project-card-tags flex gap-2 flex-wrap">
-            {project.services.map((service) => (
-              <span key={`desktop-${project.name}-${service}`} className={`tag border ${getServiceTagClass(service)}`}>{service}</span>
-            ))}
-          </div>
-          <span className={`home-project-card-tags tag text-xs flex-shrink-0 ${project.status === "Completed" ? "bg-n-orange/25 text-n-ink" : project.status === "Ongoing" ? "bg-n-purple/25 text-n-ink" : "bg-n-yellow/35 text-n-ink"}`}>
-            {project.status}
-          </span>
-        </div>
-        <h3 className="home-project-card-title font-display font-bold text-n-ink text-2xl mb-4">{project.name}</h3>
-        {project.quote && (
-          <blockquote className="border-l-2 border-n-orange pl-3 font-body text-sm text-n-muted italic leading-relaxed">
-            &ldquo;{project.quote}&rdquo;
-          </blockquote>
-        )}
-        <div className="flex items-center justify-between mt-4">
-          <p className="font-body text-xs text-n-muted flex items-center gap-1.5">
-            <MapPinIcon className="w-3.5 h-3.5 flex-shrink-0" /> {project.neighborhood}
-          </p>
-          {project.url && (
-            <span className="font-body text-xs font-semibold text-n-purple">View live site →</span>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-
+function ProjectSpread({ projects }: { projects: HomeProject[] }) {
   return (
-    <div className={`scroll-reveal scroll-reveal-card scroll-reveal-${index % 3}`}>
-      {project.url ? (
-        <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.name} live site`} className="block">
-          {card}
-        </a>
-      ) : card}
+    <div className="project-spread grid gap-6 md:grid-cols-[1.85fr_1fr]">
+      {projects.slice(0, 3).map((project, index) => {
+        const content = (
+          <>
+            <div className={`relative grow overflow-hidden rounded-xl ${project.colorClass}`}>
+              {project.imageUrl ? (
+                <Image src={project.imageUrl} alt="" fill
+                  sizes={index ? "(min-width: 768px) 34vw, 100vw" : "(min-width: 768px) 64vw, 100vw"}
+                  className="object-cover object-top motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-[1.035] group-focus-visible:scale-[1.035]" />
+              ) : <p className="p-6 font-body text-n-ink">{project.desc || project.type}</p>}
+            </div>
+            <div className="flex items-center justify-between gap-3 pt-3">
+              <h3 className={`font-display font-bold text-n-ink ${index ? "text-xl" : "text-2xl lg:text-3xl"}`}>{project.name}</h3>
+              {project.url && <span aria-hidden="true" className="text-xl">↗</span>}
+            </div>
+            <p className="flex items-center gap-1.5 text-sm text-n-muted"><MapPinIcon className="h-4 w-4" />{project.neighborhood}</p>
+          </>
+        );
+        const style = "group flex min-w-0 flex-col " + (index ? "" : "md:row-span-2");
+        return project.url ? (
+          <a key={project.name} className={style} href={project.url} target="_blank" rel="noopener noreferrer">{content}</a>
+        ) : <article key={project.name} className={style}>{content}</article>;
+      })}
     </div>
-  );
-}
-
-function HomeProjectStack({ projects }: { projects: HomeProject[] }) {
-  return (
-    <HomeProjectMasonry>
-      {projects.map((project, index) => (
-        <HomeProjectDesktopCard key={`${project.name}-${index}`} project={project} index={index} />
-      ))}
-    </HomeProjectMasonry>
   );
 }
 
@@ -258,23 +199,19 @@ async function CurrentProjectsSection() {
       <div className="max-w-7xl mx-auto px-5 md:px-8">
         <AnimatedSection className="mb-10 flex items-end justify-between flex-wrap gap-4">
           <div>
-            <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Selected projects</h2>
+            <h2 className="font-display font-bold text-n-ink text-3xl md:text-5xl">Selected <em className="editorial-accent">projects</em></h2>
           </div>
-          <Link href="/showcase" className="font-body text-sm font-semibold text-n-purple hover:underline">
+          <Link href="/showcase" className="font-body text-sm font-semibold text-n-ink hover:underline">
             See all work →
           </Link>
         </AnimatedSection>
         {homeProjects.length > 0 ? (
-          <>
-            <HomeProjectMobileCarousel projects={homeProjects} />
-
-            <HomeProjectStack projects={homeProjects} />
-          </>
+          <ProjectSpread projects={homeProjects} />
         ) : (
           <div className="border border-n-border rounded-xl bg-white px-6 py-8 text-center">
             <p className="font-display text-lg font-bold text-n-ink">New work is on the way.</p>
             <p className="mx-auto mt-2 max-w-md font-body text-sm leading-relaxed text-n-muted">Our teams are preparing the next set of project stories. Explore the full body of work while we update this selection.</p>
-            <Link href="/showcase" className="mt-4 inline-flex font-body text-sm font-semibold text-n-purple hover:underline">Explore our work →</Link>
+            <Link href="/showcase" className="mt-4 inline-flex font-body text-sm font-semibold text-n-ink hover:underline">Explore our work →</Link>
           </div>
         )}
       </div>
@@ -526,7 +463,7 @@ export default async function Home() {
       <div aria-hidden="true" className="home-scroll-backdrop" />
       <HomeScrollProgress />
       <HeroSection>
-        <section aria-label="Novus impact at a glance" data-home-dark-end="true" className="relative pb-6 pt-10 sm:pb-8 sm:pt-12 z-20">
+        <section id="impact" aria-label="Novus impact at a glance" data-home-dark-end="true" className="relative pb-6 pt-10 sm:pb-8 sm:pt-12 z-20">
           <LiveHomeStats />
         </section>
       </HeroSection>
@@ -567,13 +504,28 @@ export default async function Home() {
       <section className="home-depth-section home-tracks-depth py-16 bg-white">
         <div className="max-w-5xl mx-auto px-5 md:px-8">
           <AnimatedSection className="mb-8">
-            <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Choose your track</h2>
+            <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Choose your <em className="editorial-accent">track</em></h2>
             <p className="font-body text-n-muted mt-3 max-w-xl">
               Explore Tech and Marketing to find the work that fits your skills and interests.
             </p>
           </AnimatedSection>
           <AnimatedSection>
-            <TracksTabbed />
+            <div className="grid gap-6 md:grid-cols-2">
+              {[
+                { name: "Tech", image: "/novus2.jpeg", detail: "Build websites, mobile menus and booking forms for local businesses." },
+                { name: "Marketing", image: "/novus1.jpg", detail: "Create social content, reach business owners, write grants or recruit students." },
+              ].map(({ name, image, detail }) => (
+                <Link key={name} href={`/join#${name.toLowerCase()}`} className="group overflow-hidden rounded-2xl bg-[#252127] text-white">
+                  <div className="relative aspect-[16/10] overflow-hidden">
+                    <Image fill src={image} alt="" sizes="(min-width: 768px) 490px, 100vw" className="object-cover object-[50%_36%] motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105" />
+                  </div>
+                  <div className="p-6 md:p-8">
+                    <h3 className="flex justify-between font-display text-3xl font-bold">{name}<span className="text-n-orange" aria-hidden="true">→</span></h3>
+                    <p className="mt-3 font-body leading-relaxed text-white/85">{detail}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </AnimatedSection>
         </div>
       </section>
