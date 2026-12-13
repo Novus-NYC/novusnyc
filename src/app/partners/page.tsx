@@ -86,7 +86,7 @@ export default async function PartnersPage() {
             {studentPipelinePartners.map((partner) => (
               <a key={partner.name} href={partner.website} target="_blank" rel="noopener noreferrer" className="group block rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange">
                 <span className="flex h-32 items-center justify-center transition-transform group-hover:-translate-y-1 sm:h-40">
-                  <Image src={partner.logo} alt="" width={320} height={220} className="partner-mark h-full w-full max-w-56 object-contain" />
+                  <Image src={partner.logo} alt="" width={320} height={220} className="h-full w-full max-w-56 object-contain" />
                 </span>
                 <span className="mt-4 block font-display text-base font-bold leading-snug text-white group-hover:text-n-orange sm:text-xl">{partner.name}</span>
               </a>

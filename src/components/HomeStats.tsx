@@ -17,7 +17,7 @@ export default function HomeStats({ stats }: { stats: Stat[] }) {
           const number = s.value.match(/^([0-9,]+)([+]?)$/);
           const content = (
             <>
-              <div className="mb-1.5 font-display text-[clamp(2.8rem,6vw,5.25rem)] leading-none font-bold tracking-tight text-n-orange">
+              <div className="mb-1.5 font-display text-[clamp(2.25rem,4.4vw,3.5rem)] leading-none font-bold tracking-tight text-n-orange">
                 {number ? <CountUp end={Number(number[1].replaceAll(",", ""))} suffix={number[2]} duration={1050} /> : s.value}
               </div>
               <div className="font-body text-[9px] uppercase tracking-[0.12em] text-white/90 md:text-[11px]">

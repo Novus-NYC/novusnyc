@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import AnimatedSection from "@/components/AnimatedSection";
 import HomeStats from "@/components/HomeStats";
 import HeroSection from "@/components/HeroSection";
@@ -86,7 +86,7 @@ function getPartnerLogoClass(partner: CommunityPartner, baseClass: string): stri
   return baseClass;
 }
 
-async function getHomeProjects(): Promise<HomeProject[]> {
+const getHomeProjects = cache(async (): Promise<HomeProject[]> => {
   const publicShowcase = await getPublicShowcaseCards();
   const featuredHomeCards = publicShowcase
     .filter((card) => card.featuredOnHome)
@@ -122,7 +122,7 @@ async function getHomeProjects(): Promise<HomeProject[]> {
       : []);
 
   return homeProjects;
-}
+});
 
 function CurrentProjectsFallback() {
   return (
@@ -456,6 +456,39 @@ async function CommunityPartnersSection() {
   );
 }
 
+async function TrackArtwork({ tech }: { tech: boolean }) {
+  const site = tech ? (await getHomeProjects()).find(project => project.imageUrl) : null;
+  return (
+    <div aria-hidden="true" className={`relative aspect-[16/10] overflow-hidden ${tech ? "bg-[#d9cce0]" : "bg-[#f6c69e]"}`}>
+      {tech ? (
+        <div className="absolute inset-x-[9%] top-[14%] bottom-[-5%] overflow-hidden rounded-t-xl bg-white shadow-xl motion-safe:transition-transform motion-safe:duration-500 group-hover:-translate-y-1">
+          <div className="flex h-[10%] items-center gap-1 px-3">
+            {["#eb957b", "#e9ce74", "#91b987"].map(color => <span key={color} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />)}
+          </div>
+          <div className="relative h-[90%]">
+            <Image fill src={site?.imageUrl || "/soho-streetscape.webp"} alt="" sizes="(min-width: 768px) 410px, 85vw" className="object-cover object-top" />
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="absolute left-[18%] top-[18%] aspect-square w-[44%] -rotate-12 border-[6px] border-white shadow-lg">
+            <Image fill src="/soho-streetscape.webp" alt="" sizes="240px" className="object-cover" />
+          </div>
+          <div className="absolute right-[18%] top-[10%] w-[44%] rotate-[8deg] rounded-lg bg-white p-[1.5%] shadow-xl motion-safe:transition-transform motion-safe:duration-500 group-hover:rotate-[5deg]">
+            <div className="relative aspect-square">
+              <Image fill src="/petite-dumpling-storefront.jpg" alt="" sizes="240px" className="object-cover" />
+            </div>
+            <svg className="mt-[4%] w-full" viewBox="0 0 180 18" stroke="#302936" fill="none" strokeWidth="1.5" strokeLinejoin="round">
+              <path d="M9 16 2 9C-2 3 5-1 9 4C13-1 20 3 16 9Z" fill="#ed9777" stroke="none" />
+              <path d="M26 12a7 7 0 1 1 4 3l-5 1Z M46 6l15-4-5 14-3-6Z M53 10l8-8 M165 2h11v14l-5.5-4-5.5 4Z" />
+            </svg>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default async function Home() {
 
   return (
@@ -512,15 +545,13 @@ export default async function Home() {
           <AnimatedSection>
             <div className="grid gap-6 md:grid-cols-2">
               {[
-                { name: "Tech", image: "/novus2.jpeg", detail: "Build websites, mobile menus and booking forms for local businesses." },
-                { name: "Marketing", image: "/novus1.jpg", detail: "Create social content, reach business owners, write grants or recruit students." },
-              ].map(({ name, image, detail }) => (
+                { name: "Tech", detail: "Build websites, mobile menus and booking forms for local businesses." },
+                { name: "Marketing", detail: "Create social content, reach business owners, write grants or recruit students." },
+              ].map(({ name, detail }) => (
                 <Link key={name} href={`/join#${name.toLowerCase()}`} className="group overflow-hidden rounded-2xl bg-[#252127] text-white">
-                  <div className="relative aspect-[16/10] overflow-hidden">
-                    <Image fill src={image} alt="" sizes="(min-width: 768px) 490px, 100vw" className="object-cover object-[50%_36%] motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105" />
-                  </div>
+                  <TrackArtwork tech={name === "Tech"} />
                   <div className="p-6 md:p-8">
-                    <h3 className="flex justify-between font-display text-3xl font-bold">{name}<span className="text-n-orange" aria-hidden="true">→</span></h3>
+                    <h3 className="flex justify-between font-display text-3xl font-bold">{name}<span className="text-[#f6b78d]" aria-hidden="true">→</span></h3>
                     <p className="mt-3 font-body leading-relaxed text-white/85">{detail}</p>
                   </div>
                 </Link>

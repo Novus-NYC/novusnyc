@@ -39,7 +39,7 @@ export function PartnerLogo({ partner, size = 84 }: { partner: PublicPartnership
       style={{ width: size, height: size }}
     >
       {partner.logo ? (
-        <Image src={partner.logo} alt="" width={size} height={size} loading="eager" className="partner-mark h-full w-full object-contain" />
+        <Image src={partner.logo} alt="" width={size} height={size} loading="eager" className="h-full w-full object-contain" />
       ) : (
         <span aria-hidden="true" className="font-display text-sm font-bold text-n-ink">{partner.monogram}</span>
       )}

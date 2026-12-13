@@ -912,6 +912,8 @@ body:has(.film-waterfront) {
   background: var(--film-shade, transparent);
 }
 
+.film-elevated .film-media :is(img, video) { object-position: 18% center; }
+
 .film-elevated {
   --film-shade: linear-gradient(90deg, #17151a99, transparent);
 }
@@ -952,7 +954,7 @@ body:has(.film-waterfront) {
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .film-frame:not(.film-waterfront) .film-media {
+    .film-frame:not(.film-waterfront, .film-elevated) .film-media {
       inset-block: -8%;
       animation: film-scroll linear both;
       animation-timeline: view();
@@ -1298,22 +1300,10 @@ body:has(.film-waterfront) {
   border-color: rgba(228, 210, 124, 0.9);
 }
 
-.home-partners-depth a img, .partner-mark {
-  filter: grayscale(1);
-  opacity: .74;
-  transition: filter .3s, opacity .3s;
-}
 .home-partners-depth a img {
   max-width: 168px;
   margin-inline: auto;
 }
-.home-partners-depth a:is(:hover, :focus-visible) img,
-:is(a, button):is(:hover, :focus-visible) .partner-mark,
-.partner-mark:hover {
-  filter: none;
-  opacity: 1;
-}
-
 .partner-logo-label {
   display: -webkit-box;
   min-height: 2.35em;
