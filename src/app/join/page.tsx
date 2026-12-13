@@ -117,7 +117,7 @@ export default async function Join() {
             <ul className="divide-y divide-n-border px-5 sm:px-8">
               {[
                 ["Web Development", "Build mobile-friendly websites for local businesses. Turn a restaurant’s menu into a searchable page or connect a booking form to the owner’s calendar."],
-                ["SEO & GEO", "Help customers find accurate information in search results and AI-generated answers. Update business listings, add structured data and write clear answers to common customer questions."],
+                ["SEO & Online Presence", "Help local customers find a business online. Write clear page titles and keep hours, contact details and services accurate across the website and business listings."],
                 ["Launch and Maintenance", "Review changes on GitHub, test the site on phones and computers, and publish it. After launch, fix bugs and help the owner keep the site up to date."],
               ].map(([title, detail]) => (
                 <li key={title} className="grid gap-2 py-6 sm:grid-cols-[32%_1fr] sm:gap-6">
