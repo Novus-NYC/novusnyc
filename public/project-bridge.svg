@@ -43,7 +43,6 @@
     <use href="#pier"/><use href="#pier" transform="translate(440) scale(-1 1)"/>
     <path fill="#ffdab0" stroke="#553e4c" stroke-width="2" d="M157 57h126v10H157zM161 48h21v9h-21zm97 0h21v9h-21z"/>
     <path d="M183 73h74m-74 5h74m-71 17 11-12 12 12m22 0 12-12 11 12m-39 21h10m-10 15h10" stroke="#805749"/>
-    <path d="M220 48V16l23 5-23 6" fill="#bd5930" stroke="#553e4c" stroke-width="2"/>
 
     <path d="M183 174v-54q0-20 14-31 14 11 14 31v54zm46 0v-54q0-20 14-31 14 11 14 31v54z" fill="#755564"/>
     <path fill="#f7b781" stroke="#553e4c" d="M210 115h20v71h-20zM208 174h24v13h-24zM161 117h23v57h-25zM256 117h23l2 57h-25z"/>
