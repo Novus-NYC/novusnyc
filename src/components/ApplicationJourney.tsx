@@ -71,7 +71,6 @@ export default function ApplicationJourney() {
               <Crossing index={index} />
               <div className="mt-5 md:pr-7">
                 <h3 className="font-display text-xl font-bold text-n-ink lg:text-2xl">
-                  <span aria-hidden="true" className="mr-3 align-middle font-mono text-sm text-n-orange-ink">0{index + 1}</span>
                   {title}
                 </h3>
                 <p className="mt-3 font-body leading-relaxed text-n-muted">{detail}</p>

@@ -10,7 +10,7 @@ interface HomeScrollBridgeProps {
   title: string;
   detail: string;
   imageSrc?: string;
-  film?: "crossing" | "sidewalk";
+  film?: "crossing" | "cafe";
   index: number;
 }
 

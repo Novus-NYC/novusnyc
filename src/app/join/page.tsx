@@ -120,12 +120,19 @@ export default async function Join() {
               <CodeIcon className="h-6 w-6 shrink-0" />
               {TRACK_NAMES[0]}
             </h3>
-            <div className="grid gap-2 px-5 py-6 sm:grid-cols-[32%_1fr] sm:gap-6 sm:px-8">
-              <h4 className="font-display text-lg font-bold">Web Development</h4>
-              <p className="leading-relaxed text-n-ink/80">
-                Build and maintain websites for local businesses. You might turn a restaurant’s PDF menu into a mobile page, connect a booking form, or make the site easier to use with a keyboard.
-              </p>
-            </div>
+            <ul className="divide-y divide-n-border px-5 sm:px-8">
+              {[
+                ["Web development", "Build a responsive site in React or TypeScript. Turn a restaurant’s PDF menu into a page customers can read on a phone."],
+                ["Forms and tools", "Connect a booking form to a database, check the details customers enter and route requests to the owner."],
+                ["Search and accessibility", "Help customers find the business in local searches. Check that they can navigate the site with a keyboard and read it on a small screen."],
+                ["Launch and maintenance", "Review changes with teammates on GitHub, deploy the site and fix issues the owner spots after launch."],
+              ].map(([title, detail]) => (
+                <li key={title} className="grid gap-2 py-6 sm:grid-cols-[32%_1fr] sm:gap-6">
+                  <h4 className="font-display text-lg font-bold">{title}</h4>
+                  <p className="leading-relaxed text-n-ink/80">{detail}</p>
+                </li>
+              ))}
+            </ul>
           </article>
           <article id="marketing" className="scroll-mt-28 overflow-hidden rounded-2xl bg-n-card">
             <h3 className="flex items-center gap-3 bg-n-orange/25 px-5 py-4 font-display text-xl font-bold sm:px-8">

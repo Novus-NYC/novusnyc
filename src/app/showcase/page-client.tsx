@@ -345,9 +345,9 @@ export default function ShowcaseClient({
       <ShowcaseScrollProgress />
       {/* ── INTRO ─────────────────────────────────────────────── */}
       <section id="showcase-overview" className="section-flush-bottom bg-n-dark pb-0 relative overflow-hidden">
-        <div className="relative isolate overflow-hidden pt-32">
+        <div className="relative isolate flex min-h-[62svh] items-end overflow-hidden pt-32">
           <BackgroundFilm name="avenue" priority />
-          <div className="max-w-7xl mx-auto px-5 md:px-8 pb-10 md:pb-14">
+          <div className="w-full max-w-7xl mx-auto px-5 md:px-8 pb-16 md:pb-20">
             <AnimatedSection>
               <p className="font-body text-sm font-semibold text-n-orange uppercase tracking-widest mb-4">
                 Our Work
@@ -360,17 +360,17 @@ export default function ShowcaseClient({
                   Projects across<br />
                   <span className="text-n-orange">New York City</span>
                 </h1>
-                <div className="flex gap-8 md:pb-2">
+                <div className="flex gap-6 rounded-xl bg-[#17151a]/75 px-5 py-4 backdrop-blur-sm md:gap-9">
                   <div className="text-center">
                     <p className="font-display font-bold text-n-orange text-3xl leading-none">{totalBusinesses}</p>
-                    <p className="font-body text-xs text-white/60 uppercase tracking-widest mt-1">Businesses</p>
+                    <p className="font-body text-xs text-white uppercase tracking-wider mt-2">Businesses</p>
                   </div>
                   <Link
                     href="/partners"
                     className="group rounded-md text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange"
                   >
                     <p className="font-display font-bold text-n-orange text-3xl leading-none">{orgPartners}</p>
-                    <p className="font-body text-xs text-white/60 uppercase tracking-widest mt-1 transition-colors group-hover:text-white">
+                    <p className="font-body text-xs text-white uppercase tracking-wider mt-2 transition-colors group-hover:text-white">
                       Community organizations <span aria-hidden="true">→</span>
                     </p>
                   </Link>
@@ -381,7 +381,7 @@ export default function ShowcaseClient({
         </div>
 
         {/* ── MAP ───────────────────────────────────────────────── */}
-        <div id="showcase-map" className="w-full h-[520px] md:h-[600px] relative z-0">
+        <div id="showcase-map" className="relative z-10 mx-auto -mt-8 h-[520px] w-[94%] max-w-7xl overflow-hidden rounded-t-2xl border-x border-t border-white/40 md:h-[600px]">
           <NeighborhoodMap projects={mapProjects} />
         </div>
       </section>

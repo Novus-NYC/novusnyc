@@ -888,7 +888,7 @@ main {
 }
 
 /* A scroll container on body traps the sticky films above the fold. */
-body:has(.film-waterfront) {
+body:has(.film-midtown) {
   overflow-x: clip;
 }
 
@@ -912,6 +912,20 @@ body:has(.film-waterfront) {
   background: var(--film-shade, transparent);
 }
 
+.film-cafe .film-media :is(img, video) { object-position: left 74%; }
+@media (orientation: portrait) {
+  .home-scroll-bridge .film-cafe .film-media {
+    inset-block: 0 28%;
+    animation: none;
+    mask-image: linear-gradient(black 72%, transparent);
+  }
+  .film-cafe .film-media :is(img, video) { object-position: center 65%; }
+}
+#application-details.public-surface::before { content: none; }
+#application-details.public-surface::after {
+  mask-image: linear-gradient(to bottom, #000 75%, transparent);
+  background-size: 144px 144px, 144px 144px, 36px 36px, 36px 36px;
+}
 .film-elevated .film-media :is(img, video) { object-position: 18% center; }
 
 .film-elevated {
@@ -924,18 +938,18 @@ body:has(.film-waterfront) {
 }
 
 .film-avenue {
-  --film-shade: linear-gradient(90deg, #17151ae6, #17151a7a 56%, #17151a24);
+  --film-shade: linear-gradient(0deg, #211e24 0%, #15121cbf 24%, transparent 70%), linear-gradient(90deg, #17151a91, transparent 85%);
 }
 
 .timeline-parallax {
   background-color: #10171a;
 }
 
-.film-waterfront {
-  --film-shade: linear-gradient(180deg, #070f174d, #070f1799);
+.film-midtown {
+  --film-shade: linear-gradient(180deg, #070f1780, #070f17b3);
 }
 
-.film-waterfront .film-media {
+.film-midtown .film-media {
   position: sticky;
   top: 0;
   bottom: auto;
@@ -947,14 +961,14 @@ body:has(.film-waterfront) {
 }
 
 @media (max-width: 767px) {
-  .film-network, .film-avenue {
+  .film-network {
     --film-shade: linear-gradient(0deg, #17151ae6, #17151a99);
   }
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .film-frame:not(.film-waterfront, .film-elevated) .film-media {
+    .film-frame:not(.film-midtown, .film-elevated) .film-media {
       inset-block: -8%;
       animation: film-scroll linear both;
       animation-timeline: view();
@@ -2834,7 +2848,7 @@ header.novus-glass[data-clear="true"] {
   --ray-direction: linear-gradient(235deg, transparent 0%, #000 24%, transparent 74%);
 }
 /* Keep the grid separate so only the rays dissolve at section edges. */
-:is(#showcase-overview, #showcase-cta, .public-site > section.bg-n-dark.text-center, .blueprint-dark[data-home-dark-end]) {
+:is(#showcase-cta, .public-site > section.bg-n-dark.text-center, .blueprint-dark[data-home-dark-end]) {
   position: relative;
   isolation: isolate;
   background-image:
@@ -2847,7 +2861,7 @@ header.novus-glass[data-clear="true"] {
   background-size: 160px 160px;
 }
 
-:is(#showcase-overview, #showcase-cta, .public-site > section.bg-n-dark.text-center, .blueprint-dark[data-home-dark-end])::after {
+:is(#showcase-cta, .public-site > section.bg-n-dark.text-center, .blueprint-dark[data-home-dark-end])::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -2857,7 +2871,7 @@ header.novus-glass[data-clear="true"] {
 }
 
 :is(.home-partners-depth, .home-showcase-depth, .home-tracks-depth, .public-surface-peach, .public-surface-lavender, .public-surface-sand, .public-site .public-surface-grid)::before,
-:is(#showcase-overview, #showcase-cta, .public-site > section.bg-n-dark.text-center, .blueprint-dark[data-home-dark-end])::after {
+:is(#showcase-cta, .public-site > section.bg-n-dark.text-center, .blueprint-dark[data-home-dark-end])::after {
   inset: 0;
   --ray-fade: linear-gradient(to bottom, transparent, #0003 7%, #000 24% 58%, #0009 73%, #0002 89%, transparent 98%);
   mask-image: var(--ray-fade), var(--ray-direction, linear-gradient(black, black));

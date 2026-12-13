@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-type Film = "crossing" | "sidewalk" | "elevated" | "waterfront" | "network" | "avenue";
+type Film = "crossing" | "cafe" | "elevated" | "midtown" | "network" | "avenue";
 
 export default function BackgroundFilm({ name, priority = false }: { name: Film; priority?: boolean }) {
   const media = useRef<HTMLVideoElement>(null);

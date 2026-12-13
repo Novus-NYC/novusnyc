@@ -89,7 +89,7 @@ function getPartnerLogoClass(partner: CommunityPartner, baseClass: string): stri
 const getHomeProjects = cache(async (): Promise<HomeProject[]> => {
   const publicShowcase = await getPublicShowcaseCards();
   const featuredHomeCards = publicShowcase
-    .filter((card) => card.featuredOnHome)
+    .filter((card) => card.featuredOnHome && !["Petite Dumpling", "Clay and Kiln", "Clay & Kiln"].includes(card.name))
     .sort((a, b) => (a.homeSortIndex ?? Number.MAX_SAFE_INTEGER) - (b.homeSortIndex ?? Number.MAX_SAFE_INTEGER)
       || a.name.localeCompare(b.name));
 
@@ -467,6 +467,10 @@ async function TrackArtwork({ tech }: { tech: boolean }) {
           </div>
           <div className="relative h-[90%]">
             <Image fill src={site?.imageUrl || "/soho-streetscape.webp"} alt="" sizes="(min-width: 768px) 410px, 85vw" className="object-cover object-top" />
+            <div className="absolute inset-0 flex flex-col items-start justify-center gap-3 bg-gradient-to-r from-black/80 to-transparent px-[8%] text-white">
+              <span className="font-serif text-2xl italic sm:text-3xl">{site?.name || "Local eats"}</span>
+              <span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold text-n-ink">Explore →</span>
+            </div>
           </div>
         </div>
       ) : (
@@ -516,9 +520,9 @@ export default async function Home() {
       <HomeScrollBridge
         index={1}
         eyebrow="SUPPORT WITH A PURPOSE"
-        title="One small business stronger. One city moving forward."
-        detail="We turn a business owner’s priorities into websites, marketing, and other practical work they can use."
-        film="sidewalk"
+        title="Behind every storefront"
+        detail="Our students help local owners put menus online, take bookings and make opening hours easy to find."
+        film="cafe"
       />
 
       <Suspense fallback={<CurrentProjectsFallback />}>

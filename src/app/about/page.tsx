@@ -149,7 +149,7 @@ export default async function About() {
 
       {/* ── HISTORY ─────────────────────────────────────────── */}
       <section id="history" className="timeline-parallax relative isolate overflow-clip py-16">
-        <BackgroundFilm name="waterfront" />
+        <BackgroundFilm name="midtown" />
         <div className="relative z-10 max-w-5xl mx-auto px-5 md:px-8">
           <AnimatedSection className="timeline-heading mb-10">
             <p className="font-body text-sm font-semibold text-n-orange uppercase tracking-widest mb-4">Our history</p>

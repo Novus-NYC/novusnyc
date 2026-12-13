@@ -48,7 +48,7 @@ export default async function PartnersPage() {
 
   return (
     <>
-      <section className="blueprint-dark relative overflow-hidden bg-n-dark pb-6 pt-32" data-home-dark-end="true">
+      <section className="relative isolate overflow-hidden bg-n-dark pb-6 pt-32" data-home-dark-end="true">
         <BackgroundFilm name="network" priority />
         <div className="mx-auto max-w-7xl px-4 sm:px-5 md:px-8">
           <AnimatedSection>
