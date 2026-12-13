@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import MembersLayout from "@/components/members/MembersLayout";
 import { Badge, Btn, Empty, LoadError, PageHeader, SearchBar, Select, SkeletonRows, StatCard, TableToolbar } from "@/components/members/ui";
@@ -9,6 +9,7 @@ import {
   CLOSED_STATUSES, isOverdue, lastTouch, loadTracker, projectAlerts, TrackerError, writeTracker,
   type TrackerData, type TrackerProject, type TrackerWrite,
 } from "@/lib/members/tracker";
+import AddProject from "./AddProject";
 import ProjectEditor from "./ProjectEditor";
 
 type View = "attention" | "open" | "closed";
@@ -18,6 +19,8 @@ const VIEWS: { key: View; label: string }[] = [
   { key: "open", label: "All open" },
   { key: "closed", label: "Closed or paused" },
 ];
+
+const REFRESH_MS = 15_000;
 
 const projectKey = (project: TrackerProject) => `${project.tab}/${project.business}/${project.row}`;
 
@@ -33,6 +36,10 @@ export default function MarketingProjectsPage() {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [showChanges, setShowChanges] = useState(false);
   const [undoNote, setUndoNote] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [loadedAt, setLoadedAt] = useState<Date | null>(null);
+  const turn = useRef(0);
+  const waiting = useRef(false);
 
   const allowed = authRole === "owner" || authRole === "admin";
 
@@ -40,18 +47,43 @@ export default function MarketingProjectsPage() {
     if (!loading && !allowed) router.replace("/members/me");
   }, [allowed, loading, router]);
 
+  // Only the newest request counts, so a slow background check can't put back
+  // what a save has just replaced.
   const refresh = useCallback(async () => {
+    const mine = ++turn.current;
+    waiting.current = true;
     try {
-      setData(await loadTracker());
+      const loaded = await loadTracker();
+      if (mine !== turn.current) return;
+      setData(loaded);
+      setLoadedAt(new Date());
       setError(null);
     } catch (caught) {
-      setError(caught instanceof TrackerError ? caught : new TrackerError("failed"));
+      if (mine === turn.current) setError(caught instanceof TrackerError ? caught : new TrackerError("failed"));
+    } finally {
+      if (mine === turn.current) waiting.current = false;
     }
   }, []);
 
   useEffect(() => {
     if (allowed) void refresh();
   }, [allowed, refresh]);
+
+  // Paused while a form is open: the row's version has to stay the one the
+  // person is looking at, or the sheet can't tell their edit is out of date.
+  const paused = !allowed || adding || openKey !== null;
+  useEffect(() => {
+    if (paused) return;
+    const check = () => {
+      if (document.visibilityState === "visible" && !waiting.current) void refresh();
+    };
+    const timer = setInterval(check, REFRESH_MS);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [paused, refresh]);
 
   // A refused edit still reloads, so whoever gets "someone changed this" is
   // looking at the version that beat them.
@@ -105,9 +137,11 @@ export default function MarketingProjectsPage() {
     <MembersLayout>
       <PageHeader
         title="Marketing Projects"
-        subtitle="Live from the team's tracker sheet. Changes here are saved to the sheet."
+        subtitle={data?.canWrite ? "Live from the team's tracker sheet. Changes here are saved to the sheet." : "Live from the team's tracker sheet."}
         action={data && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {loadedAt && <span className="text-[11px] text-white/45">Checked {loadedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</span>}
+            {data.canWrite && data.ready && <Btn size="sm" variant="primary" onClick={() => setAdding(true)}>Add project</Btn>}
             <Btn size="sm" onClick={() => setShowChanges((shown) => !shown)} aria-expanded={showChanges}>Recent changes</Btn>
             <a href={data.sheetUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center rounded-lg border border-white/10 bg-white/8 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/14">
               Open the sheet
@@ -216,6 +250,7 @@ export default function MarketingProjectsPage() {
             </div>
           )}
 
+          {adding && <AddProject options={data.options} onSave={save} onClose={() => setAdding(false)} />}
           {selected && (
             <ProjectEditor
               key={openKey}

@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Btn, Field, Input, Modal, Select, TextArea } from "@/components/members/ui";
-import { isOverdue, type ProjectChanges, type TrackerDeliverable, type TrackerProject, type TrackerWrite } from "@/lib/members/tracker";
+import { loadDetails, type ProjectChanges, type ProjectDetails, type TrackerDeliverable, type TrackerOptions, type TrackerProject, type TrackerWrite } from "@/lib/members/tracker";
+import DeliverableRow from "./DeliverableRow";
+import DetailFields from "./DetailFields";
 
 const BLANK_DELIVERABLE = { title: "", assignedTo: "", due: "" };
 
 export default function ProjectEditor({ project, deliverables, options, deliverableStatuses, canEdit, onSave, onClose }: {
   project: TrackerProject;
   deliverables: TrackerDeliverable[];
-  options: { status: string[]; overseer: string[] };
+  options: TrackerOptions;
   deliverableStatuses: string[];
   canEdit: boolean;
   onSave: (write: TrackerWrite) => Promise<void>;
@@ -20,9 +22,26 @@ export default function ProjectEditor({ project, deliverables, options, delivera
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null);
 
+  const [showDetails, setShowDetails] = useState(false);
+  const [details, setDetails] = useState<ProjectDetails | null>(null);
+  const [detailsFailed, setDetailsFailed] = useState(false);
+  const { tab, business, version } = project;
+
+  useEffect(() => {
+    if (!showDetails) return;
+    let current = true;
+    setDetailsFailed(false);
+    loadDetails(tab, business).then(
+      (loaded) => { if (current) setDetails(loaded.fields); },
+      () => { if (current) setDetailsFailed(true); },
+    );
+    return () => { current = false; };
+  }, [showDetails, tab, business, version]);
+
+  const saved: ProjectChanges = { ...details, status: project.status, overseer: project.overseer, nextStep: project.nextStep };
   const set = (field: keyof ProjectChanges, value: string) => setEdits((current) => ({ ...current, [field]: value }));
   const changes = Object.fromEntries(Object.entries(edits).filter(([field, value]) =>
-    field === "note" || field === "checkIn" ? value.trim() : value !== project[field as "status" | "overseer" | "nextStep"],
+    field === "note" || field === "checkIn" ? value.trim() : value !== saved[field as keyof ProjectChanges],
   )) as ProjectChanges;
 
   const run = async (write: TrackerWrite, done: string, after: () => void) => {
@@ -82,7 +101,11 @@ export default function ProjectEditor({ project, deliverables, options, delivera
                 <TextArea rows={2} maxLength={2000} placeholder={project.checkIn || "How is it going this week?"} value={edits.checkIn ?? ""} onChange={(event) => set("checkIn", event.target.value)} />
               </Field>
             )}
-            <Btn type="submit" variant="primary" disabled={Object.keys(changes).length === 0}>{busy ? "Saving…" : "Save"}</Btn>
+            <Btn type="button" size="sm" aria-expanded={showDetails} onClick={() => setShowDetails((shown) => !shown)}>Contacts and details</Btn>
+            {showDetails && (details
+              ? <DetailFields keys={options.details} values={{ ...details, ...edits }} onChange={set} />
+              : <p role={detailsFailed ? "alert" : "status"} className="text-xs text-white/60">{detailsFailed ? "The details didn't load. Close this section and open it again." : "Loading…"}</p>)}
+            <div><Btn type="submit" variant="primary" disabled={Object.keys(changes).length === 0}>{busy ? "Saving…" : "Save"}</Btn></div>
           </fieldset>
         </form>
 
@@ -91,24 +114,14 @@ export default function ProjectEditor({ project, deliverables, options, delivera
           {deliverables.length === 0 && <p className="text-xs text-white/45">None yet.</p>}
           <ul className="space-y-2">
             {deliverables.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3">
-                <div className="min-w-0 text-xs text-white/80">
-                  {item.link ? <a href={item.link} target="_blank" rel="noopener noreferrer" className="underline">{item.title}</a> : item.title}
-                  <p className={`text-[11px] ${isOverdue(item, new Date()) ? "text-red-400" : "text-white/45"}`}>
-                    {[item.assignedTo, item.due && `due ${item.due}`].filter(Boolean).join(" · ") || "Unassigned"}
-                  </p>
-                </div>
-                <div className="w-36 shrink-0">
-                  <Select
-                    aria-label={`Status of ${item.title}`}
-                    disabled={!canEdit || busy}
-                    value={item.status}
-                    onChange={(event) => void run({ action: "updateDeliverable", id: item.id, status: event.target.value, expected: { status: item.status } }, "Deliverable updated.", () => undefined)}
-                  >
-                    {deliverableStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
-                  </Select>
-                </div>
-              </li>
+              <DeliverableRow
+                key={Object.values(item).join("|")}
+                item={item}
+                students={project.students}
+                statuses={deliverableStatuses}
+                disabled={!canEdit || busy}
+                onSave={(next, expected, after) => void run({ action: "updateDeliverable", id: item.id, ...next, expected }, "Deliverable updated.", after)}
+              />
             ))}
           </ul>
           {canEdit && (

@@ -27,17 +27,21 @@ function create(){
   const sheetOf=name=>({
     getDataRange:()=>({getDisplayValues:()=>tabs[name].map(r=>r.map(v=>String(v)))}),
     getMaxRows:()=>1000,setFrozenRows(){},
-    appendRow:row=>tabs[name].push(row.map(store)),
+    getLastRow:()=>tabs[name].length,
+    insertRowBefore(r){tabs[name].splice(r-1,0,tabs[name][0].map(()=>''))},insertRowAfter(){},
+    insertColumnAfter(c){tabs[name].forEach(row=>row.splice(c,0,''))},
     getRange:(r,c,rn,cn)=>({
       setValues(v){tabs[name][r-1]=v[0].slice();return this},setFontWeight(){return this},setNumberFormat(){return this},
       setValue(v){delete links[[name,r,c]];tabs[name][r-1][c-1]=store(v);return this},
+      clearContent(){delete links[[name,r,c]];tabs[name][r-1][c-1]='';return this},
+      setRichTextValues(v){const row=tabs[name][r-1]||(tabs[name][r-1]=tabs[name][0].map(()=>''));v[0].forEach((x,i)=>{row[c-1+i]=x.text});return this},
       getRichTextValue:()=>rich(String(tabs[name][r-1][c-1]),links[[name,r,c]]||[]),
       setRichTextValue(v){tabs[name][r-1][c-1]=v.text;links[[name,r,c]]=v.runs;return this},
       getDataValidation:()=>{const h=tabs[name][0][c-1];const l=h==='Status'?statuses:h==='Overseer'?['Ethan','Ellie','Morgan']:null;return l&&{getCriteriaValues:()=>[l,true]}},
     }),
   })
-  // Sheets drops one leading apostrophe and evaluates a leading equals sign.
-  const store=v=>{const s=String(v);if(s[0]==="'")return s.slice(1);if(s[0]==='=')return '#FORMULA!';return s}
+  // A plain value is read the way Sheets reads typing; rich text is kept as is.
+  const store=v=>{const s=String(v);if(s[0]==='=')return '#FORMULA!';if(/^([A-Z][a-z]{2} )?[\d+()-][\d ()-]*$/.test(s))return '#CONVERTED!';return s}
   const book={getUrl:()=>'https://docs.google.com/spreadsheets/d/fixture/edit',getSheetByName:n=>tabs[n]?sheetOf(n):null,getNumSheets:()=>Object.keys(tabs).length,insertSheet:n=>{tabs[n]=[[]];return sheetOf(n)}}
   const builder=()=>{const b={runs:[],setText(t){b.text=t;return b},setTextStyle(){return b},setLinkUrl(s,e,link){b.runs.push({s,e,link});return b},build:()=>({text:b.text,runs:b.runs})};return b}
   const ctx={console,
@@ -48,7 +52,7 @@ function create(){
     Utilities:{Charset:{UTF_8:'utf8'},DigestAlgorithm:{SHA_256:'sha256'},getUuid:()=>crypto.randomUUID(),
       base64Encode:b=>Buffer.from(b).toString('base64'),base64EncodeWebSafe:b=>Buffer.from(b).toString('base64url'),
       computeDigest:(a,t)=>crypto.createHash(a).update(t).digest(),computeHmacSha256Signature:(t,k)=>crypto.createHmac('sha256',k).update(t).digest(),
-      formatDate:(d,z,f)=>f==='MMM d'?md(d):iso(d)+(f.includes('HH')?' '+d.toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'}):'')}}
+      formatDate:(d,z,f)=>f==='MMM d'?md(d):f==='EEE MMM d'?d.toLocaleDateString('en-US',{weekday:'short',timeZone:z})+' '+md(d):iso(d)+(f.includes('HH')?' '+d.toLocaleTimeString('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'}):'')}}
   vm.runInNewContext(fs.readFileSync(__dirname+'/Tracker.gs','utf8'),ctx)
   const post=contents=>ctx.doPost({postData:{contents}}).text
   return {tabs,links,props,ctx,post}

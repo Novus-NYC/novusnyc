@@ -37,23 +37,40 @@ export interface TrackerChange {
   undone: boolean;
 }
 
+export const DETAIL_LABELS = {
+  wants: "What they want", track: "Track", owner: "Owner", ownerEmail: "Owner email", ownerPhone: "Owner phone",
+  neighborhood: "Neighborhood", referredBy: "Referred by", students: "Students", studentEmails: "Student emails",
+  studentWhatsApp: "Student WhatsApp", whatsappGroup: "Project WhatsApp group",
+} as const;
+
+export type DetailKey = keyof typeof DETAIL_LABELS;
+export type ProjectDetails = Partial<Record<DetailKey, string>>;
+
+export interface TrackerOptions {
+  status: string[];
+  overseer: string[];
+  details: DetailKey[];
+}
+
 export interface TrackerData {
   sheetUrl: string;
   canWrite: boolean;
   ready: boolean;
-  options: Record<string, { status: string[]; overseer: string[] }>;
+  options: Record<string, TrackerOptions>;
   deliverableStatuses: string[];
   projects: TrackerProject[];
   deliverables: TrackerDeliverable[];
   changes: TrackerChange[];
 }
 
-export type ProjectChanges = Partial<Record<"status" | "overseer" | "nextStep" | "note" | "checkIn", string>>;
+export type ProjectChanges = Partial<Record<"status" | "overseer" | "nextStep" | "note" | "checkIn" | DetailKey, string>>;
+export type DeliverableFields = Pick<TrackerDeliverable, "title" | "assignedTo" | "due" | "status" | "link">;
 
 export type TrackerWrite =
   | { action: "update"; tab: string; business: string; version: string; changes: ProjectChanges }
+  | { action: "addProject"; tab: string; business: string; fields: Omit<ProjectChanges, "checkIn"> }
   | { action: "addDeliverable"; business: string; title: string; assignedTo: string; due: string }
-  | { action: "updateDeliverable"; id: string; status: string; expected: { status: string } }
+  | { action: "updateDeliverable"; id: string; expected: DeliverableFields } & DeliverableFields
   | { action: "undo"; id: string };
 
 const MESSAGES: Record<string, string> = {
@@ -64,6 +81,7 @@ const MESSAGES: Record<string, string> = {
   changed: "Someone changed this in the sheet since you opened it. The latest version is loaded; check it and try again.",
   ambiguous: "Two rows in the sheet have this name. Make the names different, then try again.",
   not_found: "This row isn't in the sheet anymore.",
+  duplicate: "The tracker already has a project with this name.",
   already_undone: "That change was already undone.",
   busy: "The tracker is busy. Try again in a moment.",
   invalid: "The sheet didn't accept that value. Check it and try again.",
@@ -89,6 +107,9 @@ async function request<T>(init?: RequestInit): Promise<T> {
 export const loadTracker = () => request<TrackerData>();
 export const writeTracker = (write: TrackerWrite) =>
   request<{ changed?: number; id?: string }>({ method: "POST", body: JSON.stringify(write) });
+
+export const loadDetails = (tab: string, business: string) =>
+  request<{ version: string; fields: ProjectDetails }>({ method: "POST", body: JSON.stringify({ action: "details", tab, business }) });
 
 const DAY = 24 * 60 * 60 * 1000;
 

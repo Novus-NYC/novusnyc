@@ -71,5 +71,34 @@ assert.equal(call('updateDeliverable',{id:d,status:'Done',expected:{status:'To d
 assert.equal(call('list').data.deliverables[0].status,'In review')
 const at=(h,d)=>fake.ctx.checkInHeader_(h,new Date(d))
 const H=['Sat Dec 26 check-in','Sat Jan 2 check-in','Sat Jan 9 check-in']
-assert.equal(at(H,'2026-12-27T12:00'),H[0]);assert.equal(at(H,'2027-01-03T12:00'),H[1]);assert.equal(at(H,'2026-12-20T12:00'),H[0]);assert.equal(at(['Notes'],'2026-12-20'),'')
+assert.equal(at(H,'2026-12-27T12:00'),H[0]);assert.equal(at(H,'2027-01-15T12:00'),H[2]);assert.equal(at(H,'2027-01-16T12:00'),'Sat Jan 16 check-in');assert.equal(at(H,'2027-01-31T12:00'),'Sat Jan 30 check-in');assert.equal(at(H,'2027-01-03T12:00'),H[1]);assert.equal(at(H,'2026-12-20T12:00'),H[0]);assert.equal(at(['Notes'],'2026-12-20'),'')
+
+const details=b=>call('details',{tab:find(b).tab,business:b}).data
+assert.equal(details('Test Florist').fields.ownerEmail,'owner@example.invalid');assert.equal(details('Test Florist').version,find('Test Florist').version)
+assert.equal('track' in details('Test Florist').fields,false);assert.equal(details('Example Drinks').fields.referredBy,'Example Chamber')
+assert.equal(call('details',{tab:'People',business:'x'}).error,'invalid')
+fake.props.MODE='READ';assert(call('details',{tab:M,business:'Test Florist'}).data);fake.props.MODE='WRITE'
+assert.equal(edit('Test Florist',{ownerPhone:'+1 555 0199',students:'Max Test\nNew Student',nextStep:'Dec 12',referredBy:''}).data.changed,4)
+assert.equal(get(M,'Test Florist','Owner phone'),'+1 555 0199');assert.equal(get(M,'Test Florist','Next step'),'Dec 12')
+assert.equal(get(M,'Test Florist','Students'),'Max Test\nNew Student');assert.equal(get(M,'Test Florist','Referred by (cc on intros)'),'')
+const old=find('Test Florist').version;fake.tabs[M].find(x=>x[0]==='Test Florist')[col(M,'Owner phone')]='555-0000'
+assert.equal(call('update',{tab:M,business:'Test Florist',version:old,changes:{nextStep:'x'}}).error,'changed')
+assert.equal(undoNext('Students')[1].data.changed,1);assert.equal(get(M,'Test Florist','Students'),'Max Test')
+
+const add=(business,fields,tab=M)=>call('addProject',{tab,business,fields}),count=fake.tabs[M].length,lastName=fake.tabs[M].at(-1)[0]
+assert.equal(add('New Shop',{status:'Offered to student',owner:'Test Owner',ownerPhone:'5550123',note:'Came in by email'}).data.changed,1)
+assert.equal(fake.tabs[M].length,count+1);assert.equal(fake.tabs[M].at(-1)[0],lastName);assert.equal(fake.tabs[M].at(-2)[0],'New Shop')
+assert.equal(get(M,'New Shop','Owner phone'),'5550123');assert(get(M,'New Shop','Notes').endsWith(': Came in by email'))
+assert.equal(add(' new shop ',{status:'Active'},F).error,'duplicate');assert.equal(add('Other',{}).error,'invalid');assert.equal(add('Other',{status:'Nope'}).error,'invalid')
+assert.equal(add('Other',{status:'Active',track:'Grants'}).error,'invalid');assert.equal(fake.tabs[M].length,count+1)
+assert.equal(add('Other',{status:'Active',track:'Grants'},F).data.changed,1);assert.equal(find('Other').focus,'Grants')
+
+const weekly=create();weekly.ctx.setUpTracker()
+weekly.tabs[M].forEach(x=>x.splice(-2));weekly.tabs[M][0].push(`Sat ${new Date(Date.now()-8*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'})} check-in`);weekly.tabs[M].slice(1).forEach(x=>x.push('Old answer'))
+const ask=(action,data={})=>JSON.parse(weekly.post(sign(JSON.stringify({action,who:'Tester',...data})))).data
+const shop=ask('list').projects[0],width=weekly.tabs[M][0].length
+assert(weekly.tabs[M][0].indexOf(shop.checkInLabel)<0);assert.equal(shop.checkIn,'')
+assert.equal(ask('update',{tab:M,business:shop.business,version:shop.version,changes:{checkIn:'Fine',note:'Both'}}).changed,2)
+assert.equal(weekly.tabs[M][0].length,width+1);assert.equal(weekly.tabs[M][0].at(-1),shop.checkInLabel)
+assert(weekly.tabs[M][1].at(-1).endsWith(': Fine'));assert.equal(weekly.tabs[M][1].at(-2),'Old answer');assert.equal(weekly.tabs[M][2].at(-1),'')
 console.log('Tracker bridge checks passed')

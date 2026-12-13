@@ -1,5 +1,5 @@
-// Lets the members portal read the marketing tracker and make small, checked
-// edits to it. The sheet stays the only record; nothing is copied elsewhere.
+// Lets the members portal read the marketing tracker and make checked edits to
+// it. The sheet stays the only record; nothing is copied elsewhere.
 //
 // Script properties: SHEET_ID, SECRET (shared with the portal), MODE.
 // MODE is OFF, READ or WRITE. Anything else counts as OFF.
@@ -11,7 +11,17 @@ const DELIVERABLE_STATUSES = ['To do', 'In progress', 'In review', 'Done'];
 const LOG = 'Change log';
 const LOG_HEADERS = ['ID', 'When', 'Who', 'Tab', 'Record', 'Field', 'Before', 'After', 'Undone'];
 const ZONE = 'America/New_York';
-const FIELDS = {status: 'Status', nextStep: 'Next step', overseer: 'Overseer'};
+// The two project tabs name one column differently, so each field lists the
+// headers it can have.
+const FIELDS = {
+  status: ['Status'], overseer: ['Overseer'], nextStep: ['Next step'], track: ['Track'],
+  wants: ['What they want'], owner: ['Owner'], ownerEmail: ['Owner email'], ownerPhone: ['Owner phone'],
+  neighborhood: ['Neighborhood'], referredBy: ['Referred by (cc on intros)', 'Referred by'],
+  students: ['Students'], studentEmails: ['Student emails'], studentWhatsApp: ['Student WhatsApp'],
+  whatsappGroup: ['Project WhatsApp group'],
+};
+const DROPDOWNS = ['status', 'overseer'];
+const DETAILS = Object.keys(FIELDS).filter(function (key) { return ['status', 'overseer', 'nextStep'].indexOf(key) < 0; });
 
 function doPost(event) {
   let result;
@@ -25,6 +35,8 @@ function doPost(event) {
     const book = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
     if (request.action === 'list') {
       result = {data: Object.assign(list_(book), {canWrite: mode === 'WRITE'})};
+    } else if (request.action === 'details') {
+      result = {data: details_(book, request)};
     } else {
       if (mode !== 'WRITE') throw Error('read_only');
       const lock = LockService.getScriptLock();
@@ -37,7 +49,7 @@ function doPost(event) {
       }
     }
   } catch (error) {
-    const known = ['unauthorized', 'expired', 'off', 'read_only', 'busy', 'not_found', 'ambiguous', 'changed', 'invalid', 'not_set_up', 'already_undone'];
+    const known = ['unauthorized', 'expired', 'off', 'read_only', 'busy', 'not_found', 'ambiguous', 'changed', 'invalid', 'duplicate', 'not_set_up', 'already_undone'];
     const code = String(error && error.message);
     result = {error: known.indexOf(code) >= 0 ? code : 'failed'};
     if (result.error === 'failed') console.error(error);
@@ -67,8 +79,14 @@ function cell_(table, row, header) {
   return index < 0 ? '' : String(row[index]).trim();
 }
 
+function header_(table, key) {
+  return FIELDS[key].filter(function (name) { return table.headers.indexOf(name) >= 0; })[0] || '';
+}
+
 // Check-in headers look like "Sat Dec 12 check-in" and carry no year. The
-// current one is the latest that has started, or the first if none has.
+// current one is the latest that has started, or the first if none has. Once
+// the newest is a week old this names the next one, which the first check-in
+// saved that week adds to the sheet.
 function checkInHeader_(headers, today) {
   const dated = headers.map(function (header) {
     const match = /([A-Z][a-z]{2}) (\d{1,2}) check-in$/.exec(header);
@@ -80,13 +98,30 @@ function checkInHeader_(headers, today) {
     return {header: header, date: options[0]};
   }).filter(Boolean).sort(function (a, b) { return a.date - b.date; });
   const started = dated.filter(function (item) { return item.date <= today; });
-  const current = started.length ? started[started.length - 1] : dated[0];
-  return current ? current.header : '';
+  if (!started.length) return dated.length ? dated[0].header : '';
+  const current = started[started.length - 1];
+  const next = new Date(current.date);
+  while (true) {
+    const after = new Date(next);
+    after.setDate(after.getDate() + 7);
+    if (after > today) break;
+    next.setTime(after.getTime());
+  }
+  return next.getTime() === current.date.getTime() ? current.header : Utilities.formatDate(next, ZONE, 'EEE MMM d') + ' check-in';
 }
 
-function version_(table, row, checkIn) {
-  const text = JSON.stringify(['Business', 'Status', 'Notes', 'Next step', 'Overseer', checkIn].map(function (h) { return cell_(table, row, h); }));
-  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8)).slice(0, 16);
+function addCheckInColumn_(table, header) {
+  let last = -1;
+  table.headers.forEach(function (name, index) { if (/ check-in$/.test(name)) last = index; });
+  table.sheet.insertColumnAfter(last + 1);
+  put_(table.sheet.getRange(1, last + 2), header);
+  table.headers.splice(last + 1, 0, header);
+  table.rows.forEach(function (row) { row.splice(last + 1, 0, ''); });
+}
+
+// Covers the whole row, so an edit is refused if any cell in it has changed.
+function version_(row) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(row), Utilities.Charset.UTF_8)).slice(0, 16);
 }
 
 function lines_(text) {
@@ -101,8 +136,8 @@ function options_(table, header) {
   return Array.isArray(values) ? values.map(String) : [];
 }
 
-// Owner and student phone numbers and emails are left out on purpose. Anyone
-// who needs to contact someone opens the sheet.
+// Phone and email columns are left out on purpose. They load for one project at
+// a time, when someone opens its details.
 function list_(book) {
   const today = new Date();
   const projects = [];
@@ -111,12 +146,15 @@ function list_(book) {
     const table = table_(book, name);
     if (!table) return;
     const checkIn = checkInHeader_(table.headers, today);
-    options[name] = {status: options_(table, 'Status'), overseer: options_(table, 'Overseer')};
+    options[name] = {
+      status: options_(table, 'Status'), overseer: options_(table, 'Overseer'),
+      details: DETAILS.filter(function (key) { return header_(table, key); }),
+    };
     table.rows.forEach(function (row, index) {
       const business = cell_(table, row, 'Business');
       if (!business) return;
       projects.push({
-        tab: name, business: business, row: index + 2, version: version_(table, row, checkIn),
+        tab: name, business: business, row: index + 2, version: version_(row),
         focus: name === TABS[0] ? 'Social & content' : (cell_(table, row, 'Track') || 'Finance & grants'),
         wants: cell_(table, row, 'What they want'), owner: cell_(table, row, 'Owner'),
         students: lines_(cell_(table, row, 'Students')), overseer: cell_(table, row, 'Overseer'),
@@ -144,11 +182,25 @@ function list_(book) {
   };
 }
 
+function details_(book, request) {
+  if (TABS.indexOf(request.tab) < 0) throw Error('invalid');
+  const table = table_(book, request.tab);
+  if (!table) throw Error('not_found');
+  const row = table.rows[findRow_(table, 'Business', clean_(request.business, 300, true))];
+  const fields = {};
+  DETAILS.forEach(function (key) {
+    const header = header_(table, key);
+    if (header) fields[key] = cell_(table, row, header);
+  });
+  return {version: version_(row), fields: fields};
+}
+
 function write_(book, request) {
   const log = table_(book, LOG);
   if (!log || !table_(book, DELIVERABLES)) throw Error('not_set_up');
   const who = clean_(request.who, 120, true);
   if (request.action === 'update') return update_(book, log, who, request);
+  if (request.action === 'addProject') return addProject_(book, log, who, request);
   if (request.action === 'addDeliverable') return addDeliverable_(book, log, who, request);
   if (request.action === 'updateDeliverable') return updateDeliverable_(book, log, who, request);
   if (request.action === 'undo') return undo_(book, log, who, request);
@@ -162,9 +214,36 @@ function clean_(value, max, required) {
   return text;
 }
 
-// A leading apostrophe makes Sheets keep the rest as text instead of a formula.
-function literal_(text) {
-  return /^[=+\-@']/.test(text) ? "'" + text : text;
+// Rich text is stored exactly as given, so Sheets can't turn "=1+1" into a
+// formula, "Dec 12" into a date or a phone number into a sum. Dropdown cells
+// take a plain value, which has already been checked against the list.
+function text_(value) {
+  return SpreadsheetApp.newRichTextValue().setText(value).build();
+}
+
+function put_(range, value, dropdown) {
+  if (!value) range.clearContent();
+  else if (dropdown) range.setValue(value);
+  else range.setRichTextValue(text_(value));
+}
+
+function appendText_(sheet, values) {
+  const row = sheet.getLastRow() + 1;
+  if (row > sheet.getMaxRows()) sheet.insertRowAfter(row - 1);
+  sheet.getRange(row, 1, 1, values.length).setRichTextValues([values.map(function (value) { return text_(String(value)); })]);
+}
+
+function field_(table, key, value) {
+  const header = header_(table, key);
+  if (!header) throw Error('invalid');
+  const next = clean_(value, DETAILS.indexOf(key) < 0 ? 500 : 2000, key === 'status');
+  if (DROPDOWNS.indexOf(key) >= 0 && next && options_(table, header).indexOf(next) < 0) throw Error('invalid');
+  return {header: header, value: next, dropdown: DROPDOWNS.indexOf(key) >= 0};
+}
+
+function stamped_(value) {
+  const text = clean_(value, 2000, false).replace(/\n+/g, ' ');
+  return text && Utilities.formatDate(new Date(), ZONE, 'MMM d') + ': ' + text;
 }
 
 function findRow_(table, header, value) {
@@ -182,26 +261,22 @@ function update_(book, log, who, request) {
   const index = findRow_(table, 'Business', clean_(request.business, 300, true));
   const row = table.rows[index];
   const checkIn = checkInHeader_(table.headers, new Date());
-  if (version_(table, row, checkIn) !== request.version) throw Error('changed');
+  if (version_(row) !== request.version) throw Error('changed');
   const changes = request.changes || {};
   const edits = [];
   Object.keys(FIELDS).forEach(function (key) {
     if (changes[key] === undefined) return;
-    const header = FIELDS[key];
-    if (table.headers.indexOf(header) < 0) throw Error('invalid');
-    const next = clean_(changes[key], 500, key === 'status');
-    const allowed = key === 'nextStep' ? null : options_(table, header);
-    if (allowed && next && allowed.indexOf(next) < 0) throw Error('invalid');
-    if (next !== cell_(table, row, header)) edits.push({header: header, value: next});
+    const edit = field_(table, key, changes[key]);
+    if (edit.value !== cell_(table, row, edit.header)) edits.push(edit);
   });
-  const stamp = Utilities.formatDate(new Date(), ZONE, 'MMM d');
   [['note', 'Notes'], ['checkIn', checkIn]].forEach(function (pair) {
-    const text = clean_(changes[pair[0]], 2000, false).replace(/\n+/g, ' ');
-    if (!text) return;
-    if (!pair[1] || table.headers.indexOf(pair[1]) < 0) throw Error('invalid');
-    edits.push({header: pair[1], append: stamp + ': ' + text});
+    const line = stamped_(changes[pair[0]]);
+    if (!line) return;
+    if (!pair[1]) throw Error('invalid');
+    edits.push({header: pair[1], append: line});
   });
   if (!edits.length) throw Error('invalid');
+  if (edits.some(function (edit) { return edit.header === checkIn; }) && table.headers.indexOf(checkIn) < 0) addCheckInColumn_(table, checkIn);
   edits.forEach(function (edit) {
     const range = table.sheet.getRange(index + 2, table.headers.indexOf(edit.header) + 1);
     const before = cell_(table, row, edit.header);
@@ -210,18 +285,44 @@ function update_(book, log, who, request) {
       after = before ? before + '\n' + edit.append : edit.append;
       append_(range, after, edit.append);
     } else {
-      range.setValue(literal_(after));
+      put_(range, after, edit.dropdown);
     }
     record_(log, who, table.name, request.business, edit.header, before, after);
   });
   return {changed: edits.length};
 }
 
+// The row goes in just above the last one, so the sheet's filter, colors and
+// dropdowns stretch to cover it.
+function addProject_(book, log, who, request) {
+  if (TABS.indexOf(request.tab) < 0) throw Error('invalid');
+  const table = table_(book, request.tab);
+  if (!table) throw Error('not_found');
+  const business = clean_(request.business, 300, true);
+  if (TABS.some(function (name) {
+    const other = table_(book, name);
+    return other && other.rows.some(function (row) { return cell_(other, row, 'Business').toLowerCase() === business.toLowerCase(); });
+  })) throw Error('duplicate');
+  const given = request.fields || {};
+  const cells = [{header: 'Business', value: business}, field_(table, 'status', given.status)];
+  Object.keys(FIELDS).forEach(function (key) {
+    if (key !== 'status' && given[key]) cells.push(field_(table, key, given[key]));
+  });
+  cells.push({header: 'Notes', value: stamped_(given.note)});
+  const target = Math.max(table.rows.length + 1, 2);
+  if (table.rows.length) table.sheet.insertRowBefore(target);
+  cells.forEach(function (cell) {
+    if (cell.value) put_(table.sheet.getRange(target, table.headers.indexOf(cell.header) + 1), cell.value, cell.dropdown);
+  });
+  record_(log, who, table.name, business, 'Added', '', business);
+  return {changed: 1};
+}
+
 // Rebuilding the rich text keeps links people added inside a notes cell.
 function append_(range, after, addition) {
   const old = range.getRichTextValue();
   const oldText = old ? old.getText() : '';
-  if (!oldText) { range.setValue(after); return; }
+  if (!oldText) { put_(range, after); return; }
   const builder = SpreadsheetApp.newRichTextValue().setText(oldText + '\n' + addition);
   old.getRuns().forEach(function (run) {
     if (run.getStartIndex() === run.getEndIndex()) return;
@@ -232,9 +333,7 @@ function append_(range, after, addition) {
 }
 
 function record_(log, who, tab, record, field, before, after) {
-  log.sheet.appendRow([Utilities.getUuid(), Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH:mm'), who, tab, record, field, before, after, ''].map(function (value) {
-    return literal_(String(value));
-  }));
+  appendText_(log.sheet, [Utilities.getUuid(), Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH:mm'), who, tab, record, field, before, after, '']);
 }
 
 function deliverable_(book, input, partial) {
@@ -268,7 +367,7 @@ function addDeliverable_(book, log, who, request) {
   values.ID = Utilities.getUuid().slice(0, 8);
   values.Business = business;
   values.Updated = Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd');
-  work.sheet.appendRow(work.headers.map(function (header) { return literal_(String(values[header] || '')); }));
+  appendText_(work.sheet, work.headers.map(function (header) { return values[header] || ''; }));
   record_(log, who, DELIVERABLES, values.ID, 'Added', '', values.Deliverable);
   return {id: values.ID};
 }
@@ -285,10 +384,10 @@ function updateDeliverable_(book, log, who, request) {
     if (String(expected[names[header]] || '') !== cell_(work, work.rows[index], header)) throw Error('changed');
   });
   edits.forEach(function (header) {
-    work.sheet.getRange(index + 2, work.headers.indexOf(header) + 1).setValue(literal_(values[header]));
+    put_(work.sheet.getRange(index + 2, work.headers.indexOf(header) + 1), values[header]);
     record_(log, who, DELIVERABLES, id, header, cell_(work, work.rows[index], header), values[header]);
   });
-  work.sheet.getRange(index + 2, work.headers.indexOf('Updated') + 1).setValue(Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd'));
+  work.sheet.getRange(index + 2, work.headers.indexOf('Updated') + 1).setRichTextValue(text_(Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd')));
   return {changed: edits.length};
 }
 
@@ -310,9 +409,9 @@ function undo_(book, log, who, request) {
   if (before && rich && rich.getText().trim() === after && after.indexOf(before + '\n') === 0) {
     trim_(range, rich, before.length + rich.getText().indexOf(before));
   } else {
-    range.setValue(literal_(before));
+    put_(range, before, tab !== DELIVERABLES && DROPDOWNS.some(function (key) { return FIELDS[key][0] === field; }));
   }
-  log.sheet.getRange(logIndex + 2, log.headers.indexOf('Undone') + 1).setValue(Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH:mm') + ' ' + who);
+  log.sheet.getRange(logIndex + 2, log.headers.indexOf('Undone') + 1).setRichTextValue(text_(Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH:mm') + ' ' + who));
   return {changed: 1};
 }
 
