@@ -1,5 +1,4 @@
 import {
-  BarChartIcon,
   CodeIcon,
   MegaphoneIcon,
 } from "@/components/Icons";
@@ -18,7 +17,7 @@ export type TrackName = (typeof TRACK_NAMES)[number];
 export const MARKETING_TRACK: TrackName = "Marketing & Strategy";
 
 /**
- * Marketing's five focus areas. Applicants choose one; the same titles and
+ * Marketing's four focus areas. Applicants choose one; the same titles and
  * descriptions render on /join, so both surfaces read from here.
  */
 // `serves` is the distinction people kept having to ask about: some of this work
@@ -44,11 +43,6 @@ export const MARKETING_SUBTRACKS = [
     title: "Novus Ambassadors",
     serves: "For Novus itself",
     desc: "Build relationships with schools, student organizations, pipeline programs, and community partners to recruit future Novus members.",
-  },
-  {
-    title: "Finance & Operations",
-    serves: "For Novus itself",
-    desc: "Help manage the budget, nonprofit filings and financial reporting that keep Novus running.",
   },
 ] as const;
 
@@ -405,24 +399,6 @@ export const teamMembers: LeadershipMember[] = [
 ];
 
 // ─── Join page ────────────────────────────────────────────────────────────────
-const financeFocus = {
-  icon: BarChartIcon,
-  name: "Finance & Operations",
-  description: "Help manage the budget, filings and reporting that keep Novus running. On the application, select Marketing & Strategy, then Finance & Operations.",
-  skills: [
-    "Comfort reading financial documents and working in spreadsheets",
-    "Some background in structured analysis or research",
-    "Interest in grant research and writing",
-    "Interest in nonprofit finance, accounting, or operations",
-  ],
-  doWhat: [
-    "Research and write grants that fund Novus's own work",
-    "Track the operating budget and keep spending records clean",
-    "Prepare nonprofit filings and compliance paperwork",
-    "Plan and run fundraising campaigns",
-    "Build the financial reporting partners and funders ask for",
-  ],
-};
 export const joinTracks = [
   {
     icon: CodeIcon,
@@ -452,9 +428,8 @@ export const joinTracks = [
     tagColor: "bg-n-orange/25 text-n-ink",
     iconColor: "text-n-orange-dark",
     iconBg: "bg-n-orange/25",
-    description: "Create content for local businesses or help run Novus through outreach, recruiting, grants and finance.",
+    description: "Create social posts, connect with business owners, write grant proposals, or recruit students for Novus.",
     subdepartments: MARKETING_SUBTRACKS,
-    finance: financeFocus,
     skills: [
       "Experience with social media or content creation",
       "Design skills in Canva, Adobe, or Figma",
@@ -475,7 +450,7 @@ export const joinFaqs = [
   },
   {
     q: "What skills are helpful?",
-    a: "It depends on the track. Coding experience helps in Tech. Marketing includes writing, design, outreach and finance roles.",
+    a: "It depends on the track. Coding experience helps in Tech. Writing, design, research, and outreach skills all come in handy in Marketing.",
   },
   {
     q: "Is it remote?",
@@ -498,8 +473,8 @@ export const joinFaqs = [
     a: "Projects can include website development, social media and branding, grant and funding research, ambassador work, small business outreach, financial analysis, and neighborhood work. Your track and interests help guide your assignment.",
   },
   {
-    q: "How do I apply for Marketing or finance?",
-    a: "Both are part of Marketing. Select Marketing & Strategy, then pick one focus area: outreach, social media, grants, ambassadors, or Finance & Operations for budgeting and reporting.",
+    q: "How do I apply for Marketing?",
+    a: "Select Marketing & Strategy on the application. Then choose one focus area from Small Business Outreach, Social Media, Grant Writing, or Novus Ambassadors.",
   },
   {
     q: "Can I choose my track?",

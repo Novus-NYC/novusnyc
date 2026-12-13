@@ -23,15 +23,6 @@ const TRACK_PREVIEWS = {
     border: "border-n-orange/30",
     text: "text-n-orange-dark",
   },
-  "Finance & Operations": {
-    label: "Sample project",
-    title: "Make a budget a team can use",
-    detail: "Group expenses by project and explain where spending differs from the plan.",
-    accent: "bg-amber-400",
-    mutedAccent: "bg-amber-100",
-    border: "border-amber-300",
-    text: "text-amber-700",
-  },
 } as const;
 
 function ProjectPreview({ trackName }: { trackName: keyof typeof TRACK_PREVIEWS }) {
@@ -81,17 +72,6 @@ function ProjectPreview({ trackName }: { trackName: keyof typeof TRACK_PREVIEWS 
                 <span className="font-body text-[10px] font-semibold text-n-ink">{label}</span>
               </div>
             ))}
-          </div>
-        </div>
-      ) : null}
-
-      {trackName === "Finance & Operations" ? (
-        <div className="border border-amber-300 bg-amber-50 rounded-lg overflow-hidden">
-          <div className="grid grid-cols-[1.2fr_0.8fr] gap-px bg-amber-200/70">
-            {[["Grant application", "Ready"], ["Quarterly budget", "Review"], ["Donor report", "Draft"]].flatMap(([label, status]) => [
-              <div key={label} className="bg-white px-3 py-2.5 font-body text-xs text-n-ink">{label}</div>,
-              <div key={status} className="bg-amber-50 px-3 py-2.5 font-body text-xs font-semibold text-amber-700">{status}</div>,
-            ])}
           </div>
         </div>
       ) : null}
@@ -244,25 +224,6 @@ export default function TracksTabbed() {
 
               <div className="space-y-6">
                 <ProjectPreview trackName={track.name as keyof typeof TRACK_PREVIEWS} />
-                {track.finance && (
-                  <section className="rounded-lg border border-amber-300 bg-amber-50 p-5 md:p-6">
-                    <h4 className="flex items-center gap-2 font-display text-xl font-bold text-n-ink">
-                      <track.finance.icon className="h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
-                      {track.finance.name}
-                    </h4>
-                    <p className="mt-3 font-body text-sm leading-relaxed text-n-ink/80">{track.finance.description}</p>
-                    <ul className="my-4 list-disc space-y-2 pl-4 text-sm leading-relaxed text-n-ink/80">
-                      {track.finance.doWhat.map((item) => <li key={item}>{item}</li>)}
-                    </ul>
-                    <details className="mb-5 text-sm text-n-ink">
-                      <summary className="cursor-pointer font-semibold">Useful finance skills</summary>
-                      <ul className="mt-2 list-disc space-y-2 pl-4">
-                        {track.finance.skills.map((item) => <li key={item}>{item}</li>)}
-                      </ul>
-                    </details>
-                    <ProjectPreview trackName="Finance & Operations" />
-                  </section>
-                )}
               </div>
             </div>
           </motion.div>

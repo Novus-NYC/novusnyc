@@ -168,9 +168,9 @@ Colors for all status values are defined in `BADGE_COLORS` in `src/components/me
 ### Two tracks
 
 Novus has exactly two tracks, `Tech` and `Marketing` (`src/lib/tracks.ts`).
-Finance, grants, outreach and ambassadors are Marketing focus areas, never a
-third track. Rows from before `20261212230000_two_tracks.sql` still say
-`Finance`; read them through `normalizeTrack` / `normalizeDivisions`.
+Grants, outreach, social media and ambassadors are the Marketing focus areas
+students pick from. Finance is not a track or a focus they can choose. Rows
+from before `20261212230000_two_tracks.sql` still say `Finance`; read them through `normalizeTrack` / `normalizeDivisions`.
 
 ### Marketing pods
 

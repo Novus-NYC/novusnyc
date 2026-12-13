@@ -558,8 +558,8 @@ export default async function Home() {
       <HomeScrollBridge
         index={2}
         eyebrow="FIND YOUR PLACE"
-        title="Two ways to work with local businesses."
-        detail="Choose Tech or Marketing, which includes finance and operations, and help deliver work that businesses can use."
+        title="Work with local businesses."
+        detail="Join Tech or Marketing to build websites, create social content, or write grant proposals."
         imageSrc="/student-collaboration-wide.webp"
       />
 
@@ -569,7 +569,7 @@ export default async function Home() {
           <AnimatedSection className="mb-8">
             <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Choose your track</h2>
             <p className="font-body text-n-muted mt-3 max-w-xl">
-              Explore Tech and Marketing, including finance and operations. Pick the work that fits your skills and interests.
+              Explore Tech and Marketing to find the work that fits your skills and interests.
             </p>
           </AnimatedSection>
           <AnimatedSection>
