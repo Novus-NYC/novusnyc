@@ -231,34 +231,35 @@ async function LiveHomeStats() {
   return <HomeStats stats={liveHomeStats} />;
 }
 
-function PartnerLine({ partners, label, line }: {
-  partners: CommunityPartner[];
-  label: string;
-  line: "flagship" | "key" | "local";
-}) {
+function PartnerGroup({ partners, label }: { partners: CommunityPartner[]; label: string }) {
   if (!partners.length) return null;
   return (
-    <div className={`partner-line partner-line-${line}`}>
-      <h3 className="font-display text-lg font-bold text-n-ink">{label}</h3>
-      <div className="partner-marquee">
-        <div className={`partner-marquee-track flex ${line === "key" ? "" : "partner-marquee-track-reverse"}`}>
-          {[0, 1].map(copy => (
-            <div key={copy} className="flex" aria-hidden={copy === 1}>
-              {partners.map(partner => (
-                <a key={partner.name} className="partner-stop" href={partner.website}
-                  target="_blank" rel="noreferrer" tabIndex={copy ? -1 : undefined}>
-                  <span className="relative block h-16 w-4/5">
-                    <Image src={partner.logo} alt="" fill sizes="160px"
-                      className={getPartnerLogoClass(partner, "object-contain p-1")} />
-                  </span>
-                  <span className="px-3 font-display text-sm font-bold leading-tight">{partner.name}</span>
-                </a>
-              ))}
-            </div>
+    <details className="partner-group group border-t border-n-ink/20">
+      <summary className="flex cursor-pointer list-none items-center gap-3 py-5 font-display font-bold text-n-ink">
+        <h3 className="text-lg sm:text-2xl">{label}</h3>
+        <span className="font-body text-sm font-medium text-n-muted">{partners.length}</span>
+        <span aria-hidden="true" className="ml-auto hidden items-center gap-7 mix-blend-multiply group-open:invisible sm:flex">
+          {partners.slice(0, 4).map(partner => (
+            <Image key={partner.name} src={partner.logo} alt="" width={64} height={38} className="h-9 w-16 object-contain" />
           ))}
-        </div>
-      </div>
-    </div>
+        </span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="ml-auto size-6 text-n-orange-ink sm:ml-8" stroke="currentColor" strokeWidth="1.8">
+          <path d="M3 12h18" /><path d="M12 3v18" className="group-open:hidden" />
+        </svg>
+      </summary>
+      <ul className="grid gap-x-8 pb-6 sm:grid-cols-2 lg:grid-cols-3">
+        {partners.map(partner => (
+          <li key={partner.name}>
+            <a href={partner.website} target="_blank" rel="noreferrer"
+              className="flex items-center gap-4 py-4 font-body text-sm font-semibold text-n-ink hover:underline">
+              <Image src={partner.logo} alt="" width={80} height={48} className="h-12 w-20 shrink-0 object-contain mix-blend-multiply" />
+              {partner.name}
+              {partner.website && <span aria-hidden="true" className="ml-auto text-n-orange-ink">↗</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -268,44 +269,48 @@ async function CommunityPartnersSection() {
   const flagshipPartners = FLAGSHIP_PARTNER_ORDER
     .map((name) => partnerByName.get(name))
     .filter((partner): partner is CommunityPartner => Boolean(partner));
-  const scrollingPartners = partners.filter((partner) => !FLAGSHIP_PARTNER_NAMES.has(partner.name));
-  const importantPartners = scrollingPartners.filter((partner) => partner.important);
-  const neighborhoodPartners = scrollingPartners.filter((partner) => !partner.important);
+  const otherPartners = partners.filter((partner) => !FLAGSHIP_PARTNER_NAMES.has(partner.name));
+  const importantPartners = otherPartners.filter((partner) => partner.important);
+  const neighborhoodPartners = otherPartners.filter((partner) => !partner.important);
 
   return (
     <section id="community-partners" className="home-depth-section home-partners-depth py-16 md:py-20 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-5 md:px-8">
-        <div className="mb-8 md:mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+        <div className="mb-9 grid items-end gap-5 md:grid-cols-[1.25fr_1fr]">
           <div>
-            <p className="font-body text-xs uppercase tracking-[0.22em] text-n-orange font-bold mb-3">
-              Community partners
-            </p>
-            <h2 className="font-display font-bold text-n-ink text-3xl md:text-5xl max-w-3xl leading-tight">
-              Working with the organizations trusted by NYC small businesses.
+            <p className="mb-3 font-body text-xs font-bold uppercase tracking-[0.22em] text-n-orange-ink">Community network</p>
+            <h2 className="font-display text-4xl font-bold leading-none tracking-tight text-n-ink lg:text-6xl">
+              Flagship <em className="editorial-accent text-n-orange-ink">partners</em>
             </h2>
           </div>
-          <div className="max-w-md">
-            <p className="font-body text-n-muted text-sm md:text-base leading-relaxed">
-              Chambers, BIDs, local development corporations, and merchant groups connect Novus teams directly with the businesses that need support.
+          <div className="max-w-lg md:justify-self-end">
+            <p className="font-body leading-relaxed text-n-muted">
+              City agencies and chambers of commerce introduce Novus student teams to small business owners across New York City.
             </p>
-            <Link
-              href="/partners"
-              className="mt-3 inline-flex items-center font-display text-sm font-bold text-n-orange-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange/50"
-            >
-              See what each partnership involves
-              <span aria-hidden="true" className="ml-1.5">→</span>
+            <Link href="/partners" className="mt-3 inline-block font-display text-sm font-bold text-n-orange-ink underline-offset-4 hover:underline">
+              Explore the partner network →
             </Link>
           </div>
         </div>
-        <div className="partner-network relative">
-          <label className="absolute right-0 top-0 z-10 cursor-pointer text-sm font-semibold text-n-muted motion-reduce:hidden">
-            <input type="checkbox" className="peer sr-only" aria-label="Pause partner scrolling" />
-            <span className="peer-checked:hidden peer-focus-visible:outline">Ⅱ  Pause</span>
-            <span className="hidden peer-checked:inline peer-focus-visible:outline">▷  Resume</span>
-          </label>
-          <PartnerLine partners={flagshipPartners} label="Flagship partners" line="flagship" />
-          <PartnerLine partners={importantPartners} label="Key partners" line="key" />
-          <PartnerLine partners={neighborhoodPartners} label="Neighborhood partners" line="local" />
+        <ul className="flagship-wall mb-8 bg-white">
+          {flagshipPartners.map(partner => (
+            <li key={partner.name}>
+              <a href={partner.website} target="_blank" rel="noreferrer" className="group flex h-full items-center gap-5 px-4 py-5 md:flex-col md:py-10 md:text-center">
+                <span className="relative block h-16 w-24 shrink-0 md:h-24 md:w-full">
+                  <Image src={partner.logo} alt="" fill sizes="(min-width: 768px) 220px, 108px"
+                    className={getPartnerLogoClass(partner, "object-contain p-1")} />
+                </span>
+                <span className="font-display text-base font-bold leading-tight text-n-ink underline-offset-4 group-hover:underline md:text-sm lg:text-base">
+                  {partner.name}
+                </span>
+                <span aria-hidden="true" className="ml-auto text-n-orange-ink md:hidden">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="border-b border-n-ink/20">
+          <PartnerGroup partners={importantPartners} label="Key partners" />
+          <PartnerGroup partners={neighborhoodPartners} label="Neighborhood partners" />
         </div>
       </div>
     </section>
