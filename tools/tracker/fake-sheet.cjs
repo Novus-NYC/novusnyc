@@ -22,13 +22,26 @@ function create(){
       f('Sample Therapy Group','Grants','Al Example','Noor Test\nVal Test','Introduced',`${md(day(-12))}: Introduced`,'Book the first call'),
       f('Example Drinks','Sales & finance','Om Example','Gia Test','Active',`${md(day(-3))}: Sent first analysis`,'Review pricing sheet','Going well')],
   }
+  Object.assign(tabs,{
+    'Open Leads':[['Business','What they want','Owner','Owner email','Owner phone','Neighborhood','Referred by','Form date','Priority','Student','Next step','Notes'],
+      ['Sample Deli','A website','Bo Example','lead@example.invalid','555-0110','Queens','Example Chamber','2026-12-01','High','','Email the owner',`${md(day(-3))}: Filled in the form`],
+      ['Example Gym','Posts','Cy Example','gym@example.invalid','555-0111','Brooklyn','','2026-12-05','Low','','','']],
+    'People':[['Name','Role','Division','Email','WhatsApp','School','Grade','Status','Current project','Hours / week','Notes','Preferred role'],
+      ['Riley Test','Member','Marketing','riley@example.invalid','555-0120','Example High','2027','Active','Sample Bakery','3','','Designer'],
+      ['Noor Test','Member','Finance','noor@example.invalid','','Example High','2028','','','','','Designer, Content writer']],
+    'Chicago Ambassadors':[['Name','Email','Division','School','Said yes','WhatsApp','Notes'],['Chi Test','chi@example.invalid','Tech','Example Prep','Yes','','']],
+    'WhatsApp Groups':[['Group','Type','Who goes in','Old members','New invite link','Redo status'],['Sample group','Project','Riley Test','4','https://example.invalid/g','New group made']],
+    'WhatsApp Numbers':[['Number','WhatsApp name','Matched to','Division','Groups','Notes'],['+1 555 0120','riley','Riley Test','Marketing','Sample group','']],
+  })
+  const lists={Priority:['High','Medium','Low'],'Said yes':['Yes','No'],'New invite link':['Yes','No'],'Preferred role':['Designer','Content writer']}
   const links={}
   const props={MODE:'WRITE',SHEET_ID:'fixture',SECRET}
+  const rule=(h,name)=>{const l=h==='Status'?(name==='People'?['Active','Available','Inactive','Left Novus']:statuses):h==='Overseer'?['Ethan','Ellie','Morgan']:lists[h];return l?{getCriteriaValues:()=>[l,true]}:null}
   const sheetOf=name=>({
     getDataRange:()=>({getDisplayValues:()=>tabs[name].map(r=>r.map(v=>String(v)))}),
     getMaxRows:()=>1000,setFrozenRows(){},
     getLastRow:()=>tabs[name].length,
-    insertRowBefore(r){tabs[name].splice(r-1,0,tabs[name][0].map(()=>''))},insertRowsAfter(){},
+    insertRowBefore(r){tabs[name].splice(r-1,0,tabs[name][0].map(()=>''))},insertRowsAfter(){},deleteRow(r){tabs[name].splice(r-1,1)},
     insertColumnAfter(c){tabs[name].forEach(row=>row.splice(c,0,''))},
     getRange:(r,c,rn,cn)=>({
       setValues(v){v.forEach((x,i)=>{tabs[name][r-1+i]=x.map(store)});return this},setFontWeight(){return this},setNumberFormat(){return this},
@@ -36,12 +49,12 @@ function create(){
       clearContent(){delete links[[name,r,c]];tabs[name][r-1][c-1]='';return this},
       getRichTextValue:()=>rich(String(tabs[name][r-1][c-1]),links[[name,r,c]]||[]),
       setRichTextValue(v){tabs[name][r-1][c-1]=store(v.text);links[[name,r,c]]=v.runs;return this},
-      getDataValidation:()=>{const h=tabs[name][0][c-1];const l=h==='Status'?statuses:h==='Overseer'?['Ethan','Ellie','Morgan']:null;return l&&{getCriteriaValues:()=>[l,true]}},
+      getDataValidation:()=>rule(tabs[name][0][c-1],name),getDataValidations:()=>[tabs[name][0].map(h=>rule(h,name))],
     }),
   })
   // A value is read the way Sheets reads typing, rich text included. One
   // leading apostrophe marks text and is dropped.
-  const store=v=>{const s=String(v);if(s[0]==="'")return s.slice(1);if(s[0]==='=')return '#FORMULA!';if(/^([A-Z][a-z]{2} )?[\d+()-][\d ()-]*$/.test(s))return '#CONVERTED!';return s}
+  const store=v=>{const s=String(v);if(s[0]==="'")return s.slice(1);if(s[0]==='=')return '#FORMULA!';if(/^(0|[1-9]\d{0,5}|\d{4}-\d\d-\d\d)$/.test(s))return s;if(/^([A-Z][a-z]{2} )?[\d+()-][\d ()-]*$/.test(s))return '#CONVERTED!';return s}
   const book={getUrl:()=>'https://docs.google.com/spreadsheets/d/fixture/edit',getSheetByName:n=>tabs[n]?sheetOf(n):null,getNumSheets:()=>Object.keys(tabs).length,insertSheet:n=>{tabs[n]=[[]];return sheetOf(n)}}
   const builder=()=>{const b={runs:[],setText(t){b.text=t;return b},setTextStyle(){return b},setLinkUrl(s,e,link){b.runs.push({s,e,link});return b},build:()=>({text:b.text,runs:b.runs})};return b}
   const ctx={console,

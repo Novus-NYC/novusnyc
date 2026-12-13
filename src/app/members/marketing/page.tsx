@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import MembersLayout from "@/components/members/MembersLayout";
-import { Badge, Btn, Empty, LoadError, PageHeader, SearchBar, Select, SkeletonRows, StatCard, TableToolbar } from "@/components/members/ui";
-import { useAuth } from "@/lib/members/authContext";
+import { Badge, Btn, Empty, SearchBar, Select, StatCard, TableToolbar } from "@/components/members/ui";
 import {
-  CLOSED_STATUSES, isOverdue, lastTouch, loadTracker, projectAlerts, TrackerError, writeTracker,
-  type TrackerData, type TrackerProject, type TrackerWrite,
+  CLOSED_STATUSES, isOverdue, lastTouch, loadTracker, projectAlerts, type TrackerProject,
 } from "@/lib/members/tracker";
 import AddProject from "./AddProject";
 import ProjectEditor from "./ProjectEditor";
+import RecentChanges from "./RecentChanges";
+import SheetHeader from "./SheetHeader";
+import { useSheetFeed } from "./useSheetFeed";
 
 type View = "attention" | "open" | "closed";
 
@@ -20,80 +20,18 @@ const VIEWS: { key: View; label: string }[] = [
   { key: "closed", label: "Closed or paused" },
 ];
 
-const REFRESH_MS = 15_000;
-
+const load = () => loadTracker();
 const projectKey = (project: TrackerProject) => `${project.tab}/${project.business}/${project.row}`;
 
 export default function MarketingProjectsPage() {
-  const { authRole, loading } = useAuth();
-  const router = useRouter();
-  const [data, setData] = useState<TrackerData | null>(null);
-  const [error, setError] = useState<TrackerError | null>(null);
   const [view, setView] = useState<View>("attention");
   const [overseer, setOverseer] = useState("");
   const [focus, setFocus] = useState("");
   const [search, setSearch] = useState("");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [showChanges, setShowChanges] = useState(false);
-  const [undoNote, setUndoNote] = useState("");
   const [adding, setAdding] = useState(false);
-  const [loadedAt, setLoadedAt] = useState<Date | null>(null);
-  const turn = useRef(0);
-  const waiting = useRef(false);
-
-  const allowed = authRole === "owner" || authRole === "admin";
-
-  useEffect(() => {
-    if (!loading && !allowed) router.replace("/members/me");
-  }, [allowed, loading, router]);
-
-  // Only the newest request counts, so a slow background check can't put back
-  // what a save has just replaced.
-  const refresh = useCallback(async () => {
-    const mine = ++turn.current;
-    waiting.current = true;
-    try {
-      const loaded = await loadTracker();
-      if (mine !== turn.current) return;
-      setData(loaded);
-      setLoadedAt(new Date());
-      setError(null);
-    } catch (caught) {
-      if (mine === turn.current) setError(caught instanceof TrackerError ? caught : new TrackerError("failed"));
-    } finally {
-      if (mine === turn.current) waiting.current = false;
-    }
-  }, []);
-
-  useEffect(() => {
-    if (allowed) void refresh();
-  }, [allowed, refresh]);
-
-  // Paused while a form is open: the row's version has to stay the one the
-  // person is looking at, or the sheet can't tell their edit is out of date.
-  const paused = !allowed || adding || openKey !== null;
-  useEffect(() => {
-    if (paused) return;
-    const check = () => {
-      if (document.visibilityState === "visible" && !waiting.current) void refresh();
-    };
-    const timer = setInterval(check, REFRESH_MS);
-    document.addEventListener("visibilitychange", check);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
-    };
-  }, [paused, refresh]);
-
-  // A refused edit still reloads, so whoever gets "someone changed this" is
-  // looking at the version that beat them.
-  const save = useCallback(async (write: TrackerWrite) => {
-    try {
-      await writeTracker(write);
-    } finally {
-      await refresh();
-    }
-  }, [refresh]);
+  const { allowed, data, error, loadedAt, refresh, save } = useSheetFeed(load, adding || openKey !== null);
 
   const rows = useMemo(() => {
     const today = new Date();
@@ -121,49 +59,17 @@ export default function MarketingProjectsPage() {
   const overdue = (data?.deliverables ?? []).filter((item) => isOverdue(item, new Date())).length;
   const selected = rows.find((row) => projectKey(row.project) === openKey) ?? null;
 
-  const undo = async (id: string) => {
-    setUndoNote("");
-    try {
-      await save({ action: "undo", id });
-      setUndoNote("Change undone.");
-    } catch (caught) {
-      setUndoNote(caught instanceof Error ? caught.message : "That change wasn't undone.");
-    }
-  };
-
-  if (loading || !allowed) return null;
+  if (!allowed) return null;
 
   return (
     <MembersLayout>
-      <PageHeader
-        title="Marketing Projects"
-        subtitle={data?.canWrite ? "Live from the team's tracker sheet. Changes here are saved to the sheet." : "Live from the team's tracker sheet."}
-        action={data && (
-          <div className="flex flex-wrap items-center gap-2">
-            {loadedAt && <span className="text-[11px] text-white/45">Checked {loadedAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" })}</span>}
-            {data.canWrite && data.ready && <Btn size="sm" variant="primary" onClick={() => setAdding(true)}>Add project</Btn>}
-            <Btn size="sm" onClick={() => setShowChanges((shown) => !shown)} aria-expanded={showChanges}>Recent changes</Btn>
-            <a href={data.sheetUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center rounded-lg border border-white/10 bg-white/8 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/14">
-              Open the sheet
-            </a>
-          </div>
-        )}
+      <SheetHeader
+        title="Marketing Projects" data={data} error={error} loadedAt={loadedAt} addLabel="Add project" showChanges={showChanges}
+        onAdd={() => setAdding(true)} onToggleChanges={() => setShowChanges((shown) => !shown)} onRetry={() => void refresh()}
       />
-
-      {error && !data && (error.code === "not_connected" ? (
-        <Empty message="The tracker isn't connected to the portal yet. Setup steps are in tools/tracker/README.md." />
-      ) : <LoadError message={error.message} onRetry={() => void refresh()} />)}
-      {error && data && <p role="alert" className="mb-3 text-xs text-red-400">{error.message} You&apos;re looking at an older copy.</p>}
-      {!error && !data && <SkeletonRows rows={6} cols={5} />}
 
       {data && (
         <>
-          {(!data.canWrite || !data.ready) && (
-            <p className="mb-4 rounded-lg border border-yellow-500/30 bg-yellow-500/5 px-3 py-2 text-xs text-white/70">
-              {data.canWrite ? "Editing starts once the Deliverables and Change log tabs are added to the sheet." : "View only for now. Make changes in the sheet."}
-            </p>
-          )}
-
           <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard label="Open projects" value={open.length} color="text-[#8B5E48]" />
             <StatCard label="Needs attention" value={open.filter((row) => row.alerts.length > 0).length} color="text-amber-700" />
@@ -172,21 +78,10 @@ export default function MarketingProjectsPage() {
           </div>
 
           {showChanges && (
-            <section aria-label="Recent changes" className="mb-5 rounded-xl border border-white/10 bg-[#13161D] p-4">
-              {undoNote && <p role="status" className="mb-2 text-xs text-white/70">{undoNote}</p>}
-              {data.changes.length === 0 ? <p className="text-xs text-white/45">No changes from the portal yet.</p> : (
-                <ul className="space-y-1.5">
-                  {data.changes.map((change) => (
-                    <li key={change.id} className="flex flex-wrap items-center gap-x-3 text-xs text-white/70">
-                      <span className="text-white/45">{change.when}</span>
-                      <span>{change.who} · {change.field} · {data.deliverables.find((item) => item.id === change.record)?.title ?? change.record}</span>
-                      {change.undone ? <span className="text-white/40">Undone</span>
-                        : data.canWrite && change.field !== "Added" && <Btn size="sm" variant="ghost" onClick={() => void undo(change.id)}>Undo</Btn>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            <RecentChanges
+              changes={data.changes} canUndo={data.canWrite} onSave={save}
+              nameOf={(record) => data.deliverables.find((item) => item.id === record)?.title ?? record}
+            />
           )}
 
           <TableToolbar>

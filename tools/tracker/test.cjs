@@ -19,8 +19,8 @@ fake.props.MODE='WRITE'
 
 assert.equal(edit('Sample Bakery',{note:'x'}).error,'not_set_up')
 const before=JSON.stringify(fake.tabs);fake.ctx.setUpTracker()
-assert.equal(JSON.stringify({[M]:fake.tabs[M],[F]:fake.tabs[F]}),before)
-fake.ctx.setUpTracker();assert.equal(Object.keys(fake.tabs).length,4)
+assert.equal(JSON.stringify(Object.fromEntries(Object.entries(fake.tabs).slice(0,-2))),before)
+fake.ctx.setUpTracker();assert.equal(Object.keys(fake.tabs).length,9)
 
 const listed=JSON.stringify(call('list'))
 for(const secret of ['owner@example.invalid','student@example.invalid','555-01'])assert(!listed.includes(secret))
@@ -92,6 +92,35 @@ assert.equal(get(M,'New Shop','Owner phone'),'5550123');assert(get(M,'New Shop',
 assert.equal(add(' new shop ',{status:'Active'},F).error,'duplicate');assert.equal(add('Other',{}).error,'invalid');assert.equal(add('Other',{status:'Nope'}).error,'invalid')
 assert.equal(add('Other',{status:'Active',track:'Grants'}).error,'invalid');assert.equal(fake.tabs[M].length,count+1)
 assert.equal(add('Other',{status:'Active',track:'Grants'},F).data.changed,1);assert.equal(find('Other').focus,'Grants')
+
+
+const L='Open Leads',P='People',table=tab=>call('table',{tab}).data,row=(tab,key)=>call('row',{tab,key}).data
+for(const tab of [L,P,'Chicago Ambassadors','WhatsApp Groups']){const text=JSON.stringify(table(tab));for(const secret of ['@example.invalid','555-01','https://example'])assert(!text.includes(secret),tab)}
+for(const action of ['table','row'])for(const tab of [M,'Change log','README'])assert.equal(call(action,{tab,key:'x'}).error,'invalid')
+assert.equal(table(P).rows[0].WhatsApp,'On file');assert.equal(table(P).rows[1].WhatsApp,undefined);assert.equal(row(P,'Riley Test').cells.WhatsApp,'555-0120')
+const column=(tab,n)=>table(tab).columns.find(c=>c.name===n)
+assert.equal(column(P,'Status').fixed,true);assert.equal(column(P,'Preferred role').fixed,false);assert.equal(column(P,'Preferred role').options.length,2);assert.equal(column('WhatsApp Groups','New invite link').options.length,0)
+const change=(tab,key,cells,note)=>call('updateRow',{tab,key,version:row(tab,key).version,cells,note})
+const at2=(tab,key,h)=>fake.tabs[tab].find(x=>x[0]===key)[fake.tabs[tab][0].indexOf(h)]
+assert.equal(change(P,'Noor Test',{WhatsApp:'+1 555 0130','Hours / week':'4',Status:'Available'},'Replied').data.changed,4)
+assert.equal(at2(P,'Noor Test','WhatsApp'),'+1 555 0130');assert(at2(P,'Noor Test','Notes').endsWith(': Replied'))
+assert.equal(change(P,'Noor Test',{Status:'Sleeping'}).error,'invalid');assert.equal(change(P,'Noor Test',{Notes:'x'}).error,'invalid');assert.equal(change(P,'Noor Test',{Nope:'x'}).error,'invalid')
+assert.equal(change(P,'Noor Test',{Name:''}).error,'invalid');assert.equal(change(P,'Noor Test',{Name:'riley test'}).error,'duplicate');assert.equal(change(P,'Noor Test',{}).error,'invalid')
+const v=row(P,'Noor Test').version;fake.tabs[P][2][6]='2029';assert.equal(call('updateRow',{tab:P,key:'Noor Test',version:v,cells:{Grade:'2027'}}).error,'changed')
+assert.equal(change(P,'Noor Test',{Name:'Nour Test',Grade:'2028'}).data.changed,2)
+const undoIn=(tab,field)=>call('undo',{id:table(tab).changes.find(c=>c.field===field&&!c.undone).id})
+assert.equal(undoIn(P,'Grade').data.changed,1);assert.equal(undoIn(P,'Name').data.changed,1);assert.equal(at2(P,'Noor Test','Grade'),'2029')
+assert.equal(call('addRow',{tab:P,cells:{Name:'Zed Test',Status:'Active'},note:'Joined'}).data.changed,1);assert.equal(call('addRow',{tab:P,cells:{Name:'zed test'}}).error,'duplicate');assert.equal(call('addRow',{tab:P,cells:{Role:'Member'}}).error,'invalid')
+const kept=JSON.stringify(fake.tabs[P].find(x=>x[0]==='Zed Test'))
+assert.equal(call('removeRow',{tab:P,key:'Zed Test',version:'old'}).error,'changed');assert.equal(call('removeRow',{tab:P,key:'Zed Test',version:row(P,'Zed Test').version}).data.changed,1)
+assert(!fake.tabs[P].some(x=>x[0]==='Zed Test'));assert.equal(undoIn(P,'Removed').data.changed,1);assert.equal(JSON.stringify(fake.tabs[P].find(x=>x[0]==='Zed Test')),kept)
+assert.equal(undoIn(P,'Added').error,'invalid');assert.equal(call('removeRow',{tab:M,key:'New Shop',version:'x'}).error,'invalid')
+const lead=row(L,'Sample Deli'),start=(version,business='Sample Deli')=>call('addProject',{tab:M,business,fields:{status:'Student confirmed',owner:'Bo Example',note:'Riley said yes'},lead:{key:'Sample Deli',version}})
+assert.equal(start('old').error,'changed');assert(!fake.tabs[M].some(x=>x[0]==='Sample Deli'))
+assert.equal(start(lead.version).data.changed,1);assert(!fake.tabs[L].some(x=>x[0]==='Sample Deli'))
+assert(/Filled in the form\n.*: From Open Leads\. Form date: 2026-12-01\. Priority: High\n.*: Riley said yes$/.test(get(M,'Sample Deli','Notes')))
+assert.equal(call('addProject',{tab:F,business:'Example Gym',fields:{status:'Active'},lead:{key:'Example Gym',version:row(L,'Example Gym').version}}).data.changed,1);assert(get(F,'Example Gym','Notes').includes('What they want: Posts. Neighborhood: Brooklyn. Form date: 2026-12-05'));assert(call('list').data.changes.every(c=>c.field!=='Removed'))
+fake.props.MODE='READ';assert.equal(table(L).canWrite,false);for(const a of ['updateRow','addRow','removeRow'])assert.equal(call(a,{tab:P}).error,'read_only');fake.props.MODE='WRITE'
 
 const weekly=create();weekly.ctx.setUpTracker()
 weekly.tabs[M].forEach(x=>x.splice(-2));weekly.tabs[M][0].push(`Sat ${new Date(Date.now()-8*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'})} check-in`);weekly.tabs[M].slice(1).forEach(x=>x.push('Old answer'))

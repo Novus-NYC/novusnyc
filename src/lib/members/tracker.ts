@@ -63,12 +63,53 @@ export interface TrackerData {
   changes: TrackerChange[];
 }
 
+export const SHEET_LISTS = [
+  { slug: "leads", tab: "Open Leads", title: "Open Leads", one: "lead",
+    columns: ["What they want", "Owner", "Neighborhood", "Priority", "Student", "Next step"], filters: ["Priority"] },
+  { slug: "people", tab: "People", title: "People", one: "person",
+    columns: ["Role", "Division", "School", "Grade", "Status", "Current project", "Hours / week", "WhatsApp"], filters: ["Status", "Division"] },
+  { slug: "chicago-ambassadors", tab: "Chicago Ambassadors", title: "Chicago Ambassadors", one: "ambassador",
+    columns: ["Division", "School", "Said yes", "Hours / week", "Counselors / teachers / clubs", "Students recruited", "WhatsApp"], filters: [] },
+  { slug: "whatsapp-groups", tab: "WhatsApp Groups", title: "WhatsApp Groups", one: "group",
+    columns: ["Type", "Who goes in", "Old members", "New invite link", "Redo status"], filters: ["Type"] },
+  { slug: "whatsapp-numbers", tab: "WhatsApp Numbers", title: "WhatsApp Numbers", one: "number",
+    columns: ["WhatsApp name", "Matched to", "Division", "Groups", "Notes"], filters: ["Division"] },
+] as const;
+
+export type SheetList = (typeof SHEET_LISTS)[number];
+
+export interface SheetColumn {
+  name: string;
+  options: string[];
+  fixed: boolean;
+  hidden: boolean;
+}
+
+export type SheetCells = Record<string, string>;
+
+export interface SheetTable {
+  sheetUrl: string;
+  canWrite: boolean;
+  ready: boolean;
+  columns: SheetColumn[];
+  rows: SheetCells[];
+  changes: TrackerChange[];
+}
+
+export interface Lead {
+  key: string;
+  version: string;
+}
+
 export type ProjectChanges = Partial<Record<"status" | "overseer" | "nextStep" | "note" | "checkIn" | DetailKey, string>>;
 export type DeliverableFields = Pick<TrackerDeliverable, "title" | "assignedTo" | "due" | "status" | "link">;
 
 export type TrackerWrite =
   | { action: "update"; tab: string; business: string; version: string; changes: ProjectChanges }
-  | { action: "addProject"; tab: string; business: string; fields: Omit<ProjectChanges, "checkIn"> }
+  | { action: "addProject"; tab: string; business: string; fields: Omit<ProjectChanges, "checkIn">; lead?: Lead }
+  | { action: "updateRow"; tab: string; key: string; version: string; cells: SheetCells; note: string }
+  | { action: "addRow"; tab: string; cells: SheetCells; note: string }
+  | { action: "removeRow"; tab: string; key: string; version: string }
   | { action: "addDeliverable"; business: string; title: string; assignedTo: string; due: string }
   | { action: "updateDeliverable"; id: string; expected: DeliverableFields } & DeliverableFields
   | { action: "undo"; id: string };
@@ -81,7 +122,7 @@ const MESSAGES: Record<string, string> = {
   changed: "Someone changed this in the sheet since you opened it. The latest version is loaded; check it and try again.",
   ambiguous: "Two rows in the sheet have this name. Make the names different, then try again.",
   not_found: "This row isn't in the sheet anymore.",
-  duplicate: "The tracker already has a project with this name.",
+  duplicate: "The tracker already has a row with this name.",
   already_undone: "That change was already undone.",
   busy: "The tracker is busy. Try again in a moment.",
   invalid: "The sheet didn't accept that value. Check it and try again.",
@@ -110,6 +151,11 @@ export const writeTracker = (write: TrackerWrite) =>
 
 export const loadDetails = (tab: string, business: string) =>
   request<{ version: string; fields: ProjectDetails }>({ method: "POST", body: JSON.stringify({ action: "details", tab, business }) });
+
+export const loadTable = (tab: string) =>
+  request<SheetTable>({ method: "POST", body: JSON.stringify({ action: "table", tab }) });
+export const loadRow = (tab: string, key: string) =>
+  request<{ version: string; cells: SheetCells }>({ method: "POST", body: JSON.stringify({ action: "row", tab, key }) });
 
 const DAY = 24 * 60 * 60 * 1000;
 

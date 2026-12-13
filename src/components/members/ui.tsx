@@ -94,6 +94,7 @@ const BADGE_COLORS: Record<string, string> = {
   Associate:   "bg-purple-500/15 text-purple-400 border-purple-500/20",
   Alumni:      "bg-gray-500/15 text-gray-400 border-gray-500/20",
   Inactive:    "bg-gray-700/40 text-gray-500 border-gray-700/20",
+  "Left Novus": "bg-gray-700/40 text-gray-500 border-gray-700/20",
 };
 
 export function Badge({ label }: { label: string }) {

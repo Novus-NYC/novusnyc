@@ -5,6 +5,10 @@
 // MODE is OFF, READ or WRITE. Anything else counts as OFF.
 
 const TABS = ['Marketing Projects', 'Finance & Grants Projects'];
+const LEADS = 'Open Leads';
+// Plain lists. The first column names the row.
+const LISTS = [LEADS, 'People', 'Chicago Ambassadors', 'WhatsApp Groups', 'WhatsApp Numbers'];
+const PRIVATE = ['Email', 'Owner email', 'Owner phone', 'WhatsApp', 'Old invite link', 'New invite link'];
 const DELIVERABLES = 'Deliverables';
 const DELIVERABLE_HEADERS = ['ID', 'Business', 'Deliverable', 'Assigned to', 'Due', 'Status', 'Link', 'Updated'];
 const DELIVERABLE_STATUSES = ['To do', 'In progress', 'In review', 'Done'];
@@ -35,6 +39,10 @@ function doPost(event) {
     const book = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
     if (request.action === 'list') {
       result = {data: Object.assign(list_(book), {canWrite: mode === 'WRITE'})};
+    } else if (request.action === 'table') {
+      result = {data: Object.assign(listTable_(book, request), {canWrite: mode === 'WRITE'})};
+    } else if (request.action === 'row') {
+      result = {data: row_(book, request)};
     } else if (request.action === 'details') {
       result = {data: details_(book, request)};
     } else {
@@ -175,11 +183,65 @@ function list_(book) {
         assignedTo: cell_(work, row, 'Assigned to'), due: cell_(work, row, 'Due'), status: cell_(work, row, 'Status'),
         link: cell_(work, row, 'Link')};
     }) : [],
-    changes: log ? log.rows.slice(-40).reverse().map(function (row) {
-      return {id: cell_(log, row, 'ID'), when: cell_(log, row, 'When'), who: cell_(log, row, 'Who'),
-        record: cell_(log, row, 'Record'), field: cell_(log, row, 'Field'), undone: !!cell_(log, row, 'Undone')};
-    }) : [],
+    changes: changes_(log, TABS.concat(DELIVERABLES)),
   };
+}
+
+function changes_(log, tabs) {
+  if (!log) return [];
+  return log.rows.filter(function (row) { return tabs.indexOf(cell_(log, row, 'Tab')) >= 0; }).slice(-40).reverse().map(function (row) {
+    return {id: cell_(log, row, 'ID'), when: cell_(log, row, 'When'), who: cell_(log, row, 'Who'),
+      record: cell_(log, row, 'Record'), field: cell_(log, row, 'Field'), undone: !!cell_(log, row, 'Undone')};
+  });
+}
+
+function listed_(book, request) {
+  if (LISTS.indexOf(request.tab) < 0) throw Error('invalid');
+  const table = table_(book, request.tab);
+  if (!table) throw Error('not_found');
+  return table;
+}
+
+// Some dropdowns only suggest, and one sits on the wrong column. A list is
+// "fixed" when everything already in the column is on it, and ignored when
+// nothing is.
+function columns_(table) {
+  const rules = table.sheet.getRange(2, 1, 1, table.headers.length).getDataValidations()[0];
+  return table.headers.map(function (name, index) {
+    const given = rules[index] ? rules[index].getCriteriaValues()[0] : [];
+    const options = Array.isArray(given) ? given.map(String) : [];
+    const used = table.rows.map(function (row) { return String(row[index]).trim(); }).filter(Boolean);
+    const known = used.filter(function (value) { return options.indexOf(value) >= 0; }).length;
+    const useful = options.length > 0 && (known > 0 || !used.length);
+    return {name: name, options: useful ? options : [], fixed: useful && known === used.length, hidden: PRIVATE.indexOf(name) >= 0};
+  }).filter(function (column) { return column.name; });
+}
+
+// Private columns say only whether they are filled in. The values load with
+// row_, one row at a time.
+function listTable_(book, request) {
+  const table = listed_(book, request);
+  const columns = columns_(table);
+  const log = table_(book, LOG);
+  return {
+    sheetUrl: book.getUrl(), ready: !!log, columns: columns, changes: changes_(log, [table.name]),
+    rows: table.rows.filter(function (row) { return String(row[0]).trim(); }).map(function (row) {
+      const cells = {};
+      columns.forEach(function (column) {
+        const value = cell_(table, row, column.name);
+        if (value) cells[column.name] = column.hidden ? 'On file' : value;
+      });
+      return cells;
+    }),
+  };
+}
+
+function row_(book, request) {
+  const table = listed_(book, request);
+  const row = table.rows[findRow_(table, table.headers[0], clean_(request.key, 300, true))];
+  const cells = {};
+  table.headers.forEach(function (name) { if (name) cells[name] = cell_(table, row, name); });
+  return {version: version_(row), cells: cells};
 }
 
 function details_(book, request) {
@@ -201,6 +263,9 @@ function write_(book, request) {
   const who = clean_(request.who, 120, true);
   if (request.action === 'update') return update_(book, log, who, request);
   if (request.action === 'addProject') return addProject_(book, log, who, request);
+  if (request.action === 'updateRow') return updateRow_(book, log, who, request);
+  if (request.action === 'addRow') return addRow_(book, log, who, request);
+  if (request.action === 'removeRow') return removeRow_(book, log, who, request);
   if (request.action === 'addDeliverable') return addDeliverable_(book, log, who, request);
   if (request.action === 'updateDeliverable') return updateDeliverable_(book, log, who, request);
   if (request.action === 'undo') return undo_(book, log, who, request);
@@ -217,8 +282,11 @@ function clean_(value, max, required) {
 // The leading apostrophe is Sheets' own mark for text and isn't part of the
 // value. Without it "=1+1" becomes a formula, "Dec 12" a date and a phone
 // number a sum. Setting plain rich text doesn't prevent that.
+//
+// Short whole numbers and ISO dates go in as they are, so Hours / week and Form
+// date still sort with the ones people typed.
 function text_(value) {
-  return value ? "'" + value : '';
+  return !value || /^(0|[1-9]\d{0,5}|\d{4}-\d{2}-\d{2})$/.test(value) ? value : "'" + value;
 }
 
 function put_(range, value) {
@@ -277,9 +345,14 @@ function update_(book, log, who, request) {
   });
   if (!edits.length) throw Error('invalid');
   if (edits.some(function (edit) { return edit.header === checkIn; }) && table.headers.indexOf(checkIn) < 0) addCheckInColumn_(table, checkIn);
-  const done = edits.map(function (edit) {
+  record_(log, who, table.name, request.business, apply_(table, index, edits));
+  return {changed: edits.length};
+}
+
+function apply_(table, index, edits) {
+  return edits.map(function (edit) {
     const range = table.sheet.getRange(index + 2, table.headers.indexOf(edit.header) + 1);
-    const before = cell_(table, row, edit.header);
+    const before = cell_(table, table.rows[index], edit.header);
     let after = edit.value;
     if (edit.append) {
       after = before ? before + '\n' + edit.append : edit.append;
@@ -289,8 +362,80 @@ function update_(book, log, who, request) {
     }
     return {field: edit.header, before: before, after: after};
   });
-  record_(log, who, table.name, request.business, done);
+}
+
+function insert_(table, cells) {
+  const target = Math.max(table.rows.length + 1, 2);
+  if (table.rows.length) table.sheet.insertRowBefore(target);
+  table.sheet.getRange(target, 1, 1, table.headers.length).setValues([table.headers.map(function (name) { return text_(cells[name] || ''); })]);
+}
+
+function hasKey_(table, key) {
+  return table.rows.some(function (row) { return String(row[0]).trim().toLowerCase() === key.toLowerCase(); });
+}
+
+// Notes is a running log, so it is only ever added to.
+function cells_(table, given) {
+  const columns = columns_(table);
+  return Object.keys(given || {}).map(function (name) {
+    const column = columns.filter(function (item) { return item.name === name; })[0];
+    if (!column || name === 'Notes') throw Error('invalid');
+    const isKey = name === table.headers[0];
+    const value = clean_(given[name], isKey ? 300 : 2000, isKey);
+    return {header: name, value: value, column: column};
+  });
+}
+
+function allowed_(edit) {
+  if (edit.value && edit.column.fixed && edit.column.options.indexOf(edit.value) < 0) throw Error('invalid');
+}
+
+function updateRow_(book, log, who, request) {
+  const table = listed_(book, request);
+  const key = clean_(request.key, 300, true);
+  const index = findRow_(table, table.headers[0], key);
+  const row = table.rows[index];
+  if (version_(row) !== request.version) throw Error('changed');
+  const edits = cells_(table, request.cells).filter(function (edit) { return edit.value !== cell_(table, row, edit.header); });
+  edits.forEach(allowed_);
+  const renamed = edits.filter(function (edit) { return edit.header === table.headers[0]; })[0];
+  if (renamed && renamed.value.toLowerCase() !== key.toLowerCase() && hasKey_(table, renamed.value)) throw Error('duplicate');
+  const line = stamped_(request.note);
+  if (line) {
+    if (table.headers.indexOf('Notes') < 0) throw Error('invalid');
+    edits.push({header: 'Notes', append: line});
+  }
+  if (!edits.length) throw Error('invalid');
+  // Logged under the new name, which is the one undo has to find.
+  record_(log, who, table.name, renamed ? renamed.value : key, apply_(table, index, edits));
   return {changed: edits.length};
+}
+
+function addRow_(book, log, who, request) {
+  const table = listed_(book, request);
+  const values = {};
+  cells_(table, request.cells).forEach(function (edit) { allowed_(edit); values[edit.header] = edit.value; });
+  const key = clean_(values[table.headers[0]], 300, true);
+  if (hasKey_(table, key)) throw Error('duplicate');
+  const line = stamped_(request.note);
+  if (line && table.headers.indexOf('Notes') < 0) throw Error('invalid');
+  if (line) values.Notes = line;
+  insert_(table, values);
+  record_(log, who, table.name, key, [{field: 'Added', before: '', after: key}]);
+  return {changed: 1};
+}
+
+// The whole row goes into the Change log, which is what undo puts back.
+function removeRow_(book, log, who, request) {
+  const table = listed_(book, request);
+  const key = clean_(request.key, 300, true);
+  const index = findRow_(table, table.headers[0], key);
+  if (version_(table.rows[index]) !== request.version) throw Error('changed');
+  const cells = {};
+  table.headers.forEach(function (name) { if (name && cell_(table, table.rows[index], name)) cells[name] = cell_(table, table.rows[index], name); });
+  record_(log, who, table.name, key, [{field: 'Removed', before: JSON.stringify(cells), after: ''}]);
+  table.sheet.deleteRow(index + 2);
+  return {changed: 1};
 }
 
 // The row goes in just above the last one, so the sheet's filter, colors and
@@ -309,13 +454,20 @@ function addProject_(book, log, who, request) {
   Object.keys(FIELDS).forEach(function (key) {
     if (key !== 'status' && given[key]) cells.push(field_(table, key, given[key]));
   });
-  cells.push({header: 'Notes', value: stamped_(given.note)});
-  const target = Math.max(table.rows.length + 1, 2);
-  if (table.rows.length) table.sheet.insertRowBefore(target);
-  const values = table.headers.map(function () { return ''; });
-  cells.forEach(function (cell) { values[table.headers.indexOf(cell.header)] = text_(cell.value); });
-  table.sheet.getRange(target, 1, 1, values.length).setValues([values]);
+  // A lead that becomes a project brings its notes and leaves Open Leads. Cells
+  // with no column on the project tab are kept as a note.
+  const leads = request.lead && table_(book, LEADS);
+  const lead = leads && leads.rows[findRow_(leads, 'Business', clean_(request.lead.key, 300, true))];
+  if (lead && version_(lead) !== request.lead.version) throw Error('changed');
+  const extra = !lead ? [] : ['What they want', 'Neighborhood', 'Form date', 'Priority'].filter(function (name) {
+    return table.headers.indexOf(name) < 0 && cell_(leads, lead, name);
+  }).map(function (name) { return name + ': ' + cell_(leads, lead, name); });
+  cells.push({header: 'Notes', value: [lead ? cell_(leads, lead, 'Notes') : '', stamped_(extra.length ? 'From Open Leads. ' + extra.join('. ') : ''), stamped_(given.note)].filter(Boolean).join('\n')});
+  const values = {};
+  cells.forEach(function (cell) { values[cell.header] = cell.value; });
+  insert_(table, values);
   record_(log, who, table.name, business, [{field: 'Added', before: '', after: business}]);
+  if (lead) removeRow_(book, log, who, {tab: LEADS, key: request.lead.key, version: request.lead.version});
   return {changed: 1};
 }
 
@@ -406,8 +558,14 @@ function undo_(book, log, who, request) {
   const field = cell_(log, entry, 'Field');
   if (field === 'Added') throw Error('invalid');
   const table = table_(book, tab);
+  if (table && field === 'Removed') {
+    if (hasKey_(table, cell_(log, entry, 'Record'))) throw Error('duplicate');
+    insert_(table, JSON.parse(cell_(log, entry, 'Before')));
+    undone_(log, logIndex, who);
+    return {changed: 1};
+  }
   if (!table || table.headers.indexOf(field) < 0) throw Error('not_found');
-  const index = findRow_(table, tab === DELIVERABLES ? 'ID' : 'Business', cell_(log, entry, 'Record'));
+  const index = findRow_(table, table.headers[0], cell_(log, entry, 'Record'));
   const before = cell_(log, entry, 'Before');
   const after = cell_(log, entry, 'After');
   if (cell_(table, table.rows[index], field) !== after) throw Error('changed');
@@ -418,8 +576,12 @@ function undo_(book, log, who, request) {
   } else {
     put_(range, before);
   }
-  log.sheet.getRange(logIndex + 2, log.headers.indexOf('Undone') + 1).setValue(text_(Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH:mm') + ' ' + who));
+  undone_(log, logIndex, who);
   return {changed: 1};
+}
+
+function undone_(log, logIndex, who) {
+  put_(log.sheet.getRange(logIndex + 2, log.headers.indexOf('Undone') + 1), Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH:mm') + ' ' + who);
 }
 
 function trim_(range, rich, length) {

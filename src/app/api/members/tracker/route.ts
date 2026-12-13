@@ -13,6 +13,11 @@ const FIELDS_BY_ACTION: Record<string, readonly string[]> = {
   update: ["tab", "business", "version", "changes"],
   details: ["tab", "business"],
   addProject: ["tab", "business", "fields"],
+  table: ["tab"],
+  row: ["tab", "key"],
+  updateRow: ["tab", "key", "version", "cells", "note"],
+  addRow: ["tab", "cells", "note"],
+  removeRow: ["tab", "key", "version"],
   addDeliverable: ["business", "title", "assignedTo", "due"],
   updateDeliverable: ["id", "title", "assignedTo", "due", "status", "link", "expected"],
   undo: ["id"],
@@ -45,5 +50,6 @@ export async function POST(req: NextRequest) {
     if (body[field] === undefined) return NextResponse.json({ error: "invalid" }, { status: 400 });
     request[field] = body[field];
   }
+  if (action === "addProject" && body.lead !== undefined) request.lead = body.lead;
   return respond(await callTracker(request));
 }
