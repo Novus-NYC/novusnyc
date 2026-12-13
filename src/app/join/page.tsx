@@ -72,7 +72,7 @@ export default async function Join() {
       />
 
       {/* ── HERO + MARQUEE ─────────────────────────────────── */}
-      <section className="public-initial-viewport campus-hero relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-n-dark pt-32" data-home-dark-end="true">
+      <section className="public-initial-viewport relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-n-dark pt-32" data-home-dark-end="true">
         <BackgroundFilm name="campus" priority />
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-16 md:px-8">
           <PageHeroContent
@@ -177,10 +177,6 @@ export default async function Join() {
           <AnimatedSection>
             <FaqAccordion categories={JOIN_FAQ_CATEGORIES} />
           </AnimatedSection>
-          <p className="mt-10 border-t border-n-border pt-4 font-body text-xs leading-relaxed text-n-muted">
-            <a className="underline underline-offset-2" href="https://www.dvidshub.net/video/742945/united-states-military-academy-west-point-b-roll-2020">Campus footage by Carmine Cocchia via DVIDS</a>.
-            {" "}The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.
-          </p>
         </div>
       </section>
     </>

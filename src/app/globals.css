@@ -2911,14 +2911,12 @@ header.novus-glass[data-clear="true"] {
 }
 
 .film-campus {
-  --film-shade: linear-gradient(0deg, #17151af2, #17151a80 72%, #17151a22);
+  --film-shade: linear-gradient(0deg, #17151aec, #17151a99 72%, #17151a55);
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .film-campus {
-    --film-shade: linear-gradient(90deg, transparent 14%, #121522ad 59%, #121522d4),
-      linear-gradient(0deg, #121522bc, transparent 25%);
+    --film-shade: linear-gradient(90deg, #16121ce0, #16121caa 42%, transparent 88%),
+      linear-gradient(0deg, #16121cbf, transparent 32% 80%, #16121c80);
   }
-  .film-campus :is(img, video) { object-position: 30% center; }
-  .campus-hero h1 { font-size: clamp(3.5rem, 5.2vw, 4.75rem); }
-  .campus-hero .max-w-7xl > div { margin-left: 45%; }
+  .film-campus :is(img, video) { object-position: 68% 22%; }
 }

@@ -7,4 +7,4 @@ Both clips were listed under the [Mixkit Stock Video Free License](https://mixki
 
 ## For Students
 
-[West Point aerial by Carmine Cocchia via DVIDS](https://www.dvidshub.net/video/742945/united-states-military-academy-west-point-b-roll-2020). Public domain. The silent opening aerial reverses to loop. Keep the [non-endorsement disclaimer](https://www.dvidshub.net/about/copyright) on the page when using this footage.
+[University of Wisconsin aerial by Chris Flaten](https://www.pexels.com/video/3288308/) · [Pexels license](https://www.pexels.com/license/). The opening five seconds are slowed, color graded and reversed for a continuous loop. The desktop cut is mirrored to frame the tower beside the headline. Mobile uses a portrait crop of the original.
