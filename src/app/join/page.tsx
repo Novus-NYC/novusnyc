@@ -4,12 +4,11 @@ import ApplicationJourney from "@/components/ApplicationJourney";
 import BrandTexture from "@/components/BrandTexture";
 import FaqAccordion from "@/components/FaqAccordion";
 import PageHeroContent from "@/components/PageHeroContent";
-import ParallaxHero from "@/components/ParallaxHero";
+import BackgroundFilm from "@/components/BackgroundFilm";
 import SectionProgressNav from "@/components/SectionProgressNav";
 import { CodeIcon, MegaphoneIcon } from "@/components/Icons";
 import TracksParallax from "@/components/TracksParallax";
 import { joinFaqs, marqueeSchools, MARKETING_SUBTRACKS, MARKETING_TRACK, TRACK_NAMES } from "@/data";
-import cornellPhoto from "../../../public/cornell-campus-photo.jpg";
 
 export const metadata: Metadata = {
   title: "Volunteer and Internship Opportunities for NYC Students",
@@ -73,13 +72,8 @@ export default async function Join() {
       />
 
       {/* ── HERO + MARQUEE ─────────────────────────────────── */}
-      <ParallaxHero
-        image={cornellPhoto}
-        alt="Cornell University campus, one of the schools represented in Novus"
-        className="relative flex min-h-[100svh] flex-col overflow-hidden pt-32"
-        imageClassName="object-cover object-[54%_center] md:object-center"
-        parallaxRange={[0, 290]}
-      >
+      <section className="public-initial-viewport campus-hero relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-n-dark pt-32" data-home-dark-end="true">
+        <BackgroundFilm name="campus" priority />
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-16 md:px-8">
           <PageHeroContent
             eyebrow="For students"
@@ -90,7 +84,7 @@ export default async function Join() {
             accent="purple"
           />
         </div>
-        {/* Marquee sits over photo, separated by a subtle top border */}
+        {/* Marquee sits over footage, separated by a subtle top border */}
         <div className="relative border-t border-white/10 overflow-hidden py-3">
           <div className="marquee-track">
             {[...marqueeSchools, ...marqueeSchools].map((school, i) => (
@@ -104,7 +98,7 @@ export default async function Join() {
             ))}
           </div>
         </div>
-      </ParallaxHero>
+      </section>
 
       {/* ── TRACKS ─────────────────────────────────────────── */}
       <TracksParallax>
@@ -122,10 +116,9 @@ export default async function Join() {
             </h3>
             <ul className="divide-y divide-n-border px-5 sm:px-8">
               {[
-                ["Web development", "Build a responsive site in React or TypeScript. Turn a restaurant’s PDF menu into a page customers can read on a phone."],
-                ["Forms and tools", "Connect a booking form to a database, check the details customers enter and route requests to the owner."],
-                ["Search and accessibility", "Help customers find the business in local searches. Check that they can navigate the site with a keyboard and read it on a small screen."],
-                ["Launch and maintenance", "Review changes with teammates on GitHub, deploy the site and fix issues the owner spots after launch."],
+                ["Web Development", "Build mobile-friendly websites for local businesses. Turn a restaurant’s menu into a searchable page or connect a booking form to the owner’s calendar."],
+                ["SEO & GEO", "Help customers find accurate information in search results and AI-generated answers. Update business listings, add structured data and write clear answers to common customer questions."],
+                ["Launch and Maintenance", "Review changes on GitHub, test the site on phones and computers, and publish it. After launch, fix bugs and help the owner keep the site up to date."],
               ].map(([title, detail]) => (
                 <li key={title} className="grid gap-2 py-6 sm:grid-cols-[32%_1fr] sm:gap-6">
                   <h4 className="font-display text-lg font-bold">{title}</h4>
@@ -184,6 +177,10 @@ export default async function Join() {
           <AnimatedSection>
             <FaqAccordion categories={JOIN_FAQ_CATEGORIES} />
           </AnimatedSection>
+          <p className="mt-10 border-t border-n-border pt-4 font-body text-xs leading-relaxed text-n-muted">
+            <a className="underline underline-offset-2" href="https://www.dvidshub.net/video/742945/united-states-military-academy-west-point-b-roll-2020">Campus footage by Carmine Cocchia via DVIDS</a>.
+            {" "}The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.
+          </p>
         </div>
       </section>
     </>

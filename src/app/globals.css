@@ -968,7 +968,7 @@ body:has(.film-midtown) {
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .film-frame:not(.film-midtown, .film-elevated) .film-media {
+    .film-frame:not(.film-midtown, .film-elevated, .film-campus) .film-media {
       inset-block: -8%;
       animation: film-scroll linear both;
       animation-timeline: view();
@@ -2908,4 +2908,17 @@ header.novus-glass[data-clear="true"] {
 }
 @keyframes cue-drift {
   50% { transform: translateY(5px); }
+}
+
+.film-campus {
+  --film-shade: linear-gradient(0deg, #17151af2, #17151a80 72%, #17151a22);
+}
+@media (min-width: 1024px) {
+  .film-campus {
+    --film-shade: linear-gradient(90deg, transparent 14%, #121522ad 59%, #121522d4),
+      linear-gradient(0deg, #121522bc, transparent 25%);
+  }
+  .film-campus :is(img, video) { object-position: 30% center; }
+  .campus-hero h1 { font-size: clamp(3.5rem, 5.2vw, 4.75rem); }
+  .campus-hero .max-w-7xl > div { margin-left: 45%; }
 }
