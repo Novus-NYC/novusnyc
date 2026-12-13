@@ -7,4 +7,4 @@ Both clips were listed under the [Mixkit Stock Video Free License](https://mixki
 
 ## For Students
 
-[University of Wisconsin aerial by Chris Flaten](https://www.pexels.com/video/3288308/) · [Pexels license](https://www.pexels.com/license/). The opening five seconds are slowed, color graded and reversed for a continuous loop. The desktop cut is mirrored to frame the tower beside the headline. Mobile uses a portrait crop of the original.
+[Two Students Meeting Outside](https://www.pexels.com/video/two-students-meeting-outside-6145665/) · [Pexels license](https://www.pexels.com/license/). Silent loop with a half-second crossfade. The portrait cut follows the seated student on the right.
