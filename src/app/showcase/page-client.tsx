@@ -345,7 +345,7 @@ export default function ShowcaseClient({
       <ShowcaseScrollProgress />
       {/* ── INTRO ─────────────────────────────────────────────── */}
       <section id="showcase-overview" className="section-flush-bottom bg-n-dark pb-0 relative overflow-hidden">
-        <div className="relative isolate flex min-h-[62svh] items-end overflow-hidden pt-32">
+        <div className="relative isolate overflow-hidden pt-[calc(var(--public-nav-height)+2.5rem)] md:pt-[calc(var(--public-nav-height)+3.5rem)]">
           <BackgroundFilm name="avenue" priority />
           <div className="w-full max-w-7xl mx-auto px-5 md:px-8 pb-16 md:pb-20">
             <AnimatedSection>
@@ -358,7 +358,7 @@ export default function ShowcaseClient({
                   style={{ fontSize: "clamp(2.5rem, 7vw, 5rem)" }}
                 >
                   Projects across<br />
-                  <span className="text-n-orange">New York City</span>
+                  <span className="editorial-accent text-n-orange">New York City</span>
                 </h1>
                 <div className="flex gap-6 rounded-xl bg-[#17151a]/75 px-5 py-4 backdrop-blur-sm md:gap-9">
                   <div className="text-center">

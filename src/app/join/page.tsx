@@ -78,7 +78,7 @@ export default async function Join() {
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-16 md:px-8">
           <PageHeroContent
             eyebrow="For students"
-            title={<>Help <span className="text-n-purple">small businesses</span> in your community.</>}
+            title={<>Help <span className="editorial-accent text-[#e2c6de]">small businesses</span> in your community.</>}
             description="Volunteer with other high school and college students to build websites, create social posts, write grants, or introduce other students to Novus."
             primaryAction={{ href: "/apply", label: "Start your application" }}
             secondaryAction={{ href: "#tracks", label: "Explore the tracks" }}

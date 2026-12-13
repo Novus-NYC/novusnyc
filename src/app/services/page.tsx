@@ -219,9 +219,9 @@ export default async function Partners() {
       >
         <div className="relative mx-auto w-full max-w-7xl px-5 md:px-8">
           <AudienceHero
-            eyebrow="For NYC small businesses"
+            eyebrow="Student-led support"
             title={<>Free websites, tools, and marketing for <span className="editorial-accent text-[#f6e692]">your small business.</span></>}
-            description="Novus is a student-run nonprofit helping small businesses across NYC. Tell us what you need, and we’ll connect you with a team that can help."
+            description="Tell us what you’d like to improve. We’ll talk through your goals and see how a Novus student team can help."
             primaryAction={{ href: "#contact", label: "Request free support" }}
             secondaryAction={{ href: "/showcase", label: "See our work" }}
             accent="yellow"

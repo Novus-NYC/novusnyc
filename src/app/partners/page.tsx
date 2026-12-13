@@ -54,7 +54,7 @@ export default async function PartnersPage() {
           <AnimatedSection>
             <p className="mb-4 font-body text-sm font-semibold uppercase tracking-widest text-n-orange">Partners</p>
             <h1 className="max-w-4xl font-display font-bold leading-[1.02] tracking-tight text-white" style={{ fontSize: "clamp(2.3rem, 5.4vw, 4.2rem)" }}>
-              The organizations behind our work.
+              The organizations behind <span className="editorial-accent text-n-orange">our work.</span>
             </h1>
             <p className="mt-6 max-w-2xl font-body text-lg leading-relaxed text-white/80">
               Community partners help us reach local businesses, while student programs connect young people with work they can own. Our network began in New York and now reaches Chicago.

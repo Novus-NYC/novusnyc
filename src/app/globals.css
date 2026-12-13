@@ -2829,7 +2829,7 @@ header.novus-glass[data-clear="true"] {
   position: relative;
   isolation: isolate;
 }
-.public-site :is(.home-depth-section, .public-surface, .student-team, #process, #faq, #community)::after {
+.public-site :is(.home-depth-section, .public-surface, .student-team, #faq, #community)::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -2885,10 +2885,10 @@ header.novus-glass[data-clear="true"] {
 }
 
 .editorial-accent {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 400;
+  font-family: var(--font-dm-sans), sans-serif;
+  font-weight: 700;
   font-style: italic;
-  letter-spacing: -.035em;
+  letter-spacing: -.045em;
 }
 .project-spread > * > :first-child { aspect-ratio: 16/9; }
 @media (min-width: 768px) {
@@ -2919,4 +2919,21 @@ header.novus-glass[data-clear="true"] {
       linear-gradient(0deg, #16121cbf, transparent 32% 80%, #16121c80);
   }
   .film-campus :is(img, video) { object-position: 88% 45%; }
+}
+
+.public-site h1 { text-wrap: balance; }
+
+/* Let the bridge deck meet the footer rule. Keep the cables in their own space. */
+.footer-span {
+  height: clamp(5rem, 10vw, 8.5rem);
+  margin: 1.25rem -2rem 0;
+  background: linear-gradient(90deg, transparent, #d9b8d7 30%, #ffc29b 55%, transparent);
+  mask: url('/footer-bridge.svg') center top / auto 150% no-repeat;
+  opacity: .42;
+}
+@media (min-width: 1152px) {
+  .footer-span {
+    margin-top: -3.5rem;
+    background: linear-gradient(90deg, transparent 25%, #d9b8d7 44%, #ffc29b 56%, transparent 75%);
+  }
 }

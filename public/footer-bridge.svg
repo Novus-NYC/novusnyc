@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1600 0 3200 440" fill="none" stroke="white" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="fade" x2="0" y2="1">
+      <stop stop-color="white"/>
+      <stop offset=".47" stop-color="white" stop-opacity=".95"/>
+      <stop offset=".72" stop-color="white" stop-opacity=".35"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="mist">
+      <rect x="-1600" width="3200" height="440" fill="url(#fade)" stroke="none"/>
+    </mask>
+    <g id="half">
+      <!-- Main suspension cables and vertical hangers -->
+      <path d="M95 55 Q390 251 900 272 T1700 250" stroke-width="3"/>
+      <path d="M95 63 Q390 259 900 280 T1700 258" stroke-width="1.4"/>
+      <path d="M136 80.8V286 M178 104.4V286 M222 126.6V286 M268 147.2V286 M316 166.4V286
+               M366 184.0V286 M418 200.1V286 M472 214.6V286 M528 227.5V286 M586 238.9V286
+               M646 248.8V286 M708 257.0V286 M772 263.7V286 M838 268.7V286" opacity=".6"/>
+      <!-- Diagonal stays -->
+      <path d="M98 69 162 286 M98 69 205 286 M98 69 254 286 M98 69 310 286
+               M98 69 375 286 M98 69 452 286 M98 69 544 286 M98 69 656 286
+               M98 69 796 286 M98 69 976 286" opacity=".64" stroke-width="1.3"/>
+      <path d="M0 286H1600 M0 298H1600" stroke-width="2"/>
+      <!-- One pointed arch and its stepped stone pier -->
+      <path d="M0 57H99L105 300H75V163Q75 123 45 99Q15 123 15 163V300H0" fill="white" fill-opacity=".17" stroke-width="2"/>
+      <path d="M9 285V163Q9 119 45 91Q81 119 81 163V285 M0 80H99 M0 85H99 M93 86 98 285"/>
+      <path d="M0 57H105V47H0 M0 41H101V47 M0 34H13V41 M76 41V34H98V41 M0 64H99" stroke-width="2"/>
+      <path d="M0 300H111V310H0 M106 310 116 403H0 M0 322H107 M0 329H108" stroke-width="2"/>
+      <path d="M0 69H98 M0 73H98 M87 101V284 M105 286H75 M15 286H0" opacity=".55"/>
+    </g>
+  </defs>
+  <g mask="url(#mist)">
+    <use href="#half"/>
+    <use href="#half" transform="scale(-1 1)"/>
+  </g>
+</svg>

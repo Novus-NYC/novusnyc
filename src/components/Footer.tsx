@@ -62,7 +62,8 @@ export default function Footer() {
           </div>
         </div>
 
-        <nav aria-label="Footer" className="mt-12 border-y border-white/10 py-5">
+        <div aria-hidden="true" className="footer-span pointer-events-none" />
+        <nav aria-label="Footer" className="border-y border-white/10 py-5">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {footerLinks.map((link) => (
               <Link key={link.href} href={link.href} className="font-body text-sm text-white/60 transition-colors hover:text-n-orange">

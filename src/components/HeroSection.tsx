@@ -99,7 +99,7 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
           }}
         >
           <h1 className="max-w-[24ch] font-display text-[clamp(1.65rem,3.35vw,2.85rem)] font-bold leading-[1.08] tracking-[-0.03em] text-white [text-shadow:0_8px_28px_rgba(0,0,0,0.65)]">
-            Free websites and marketing support for NYC small businesses.
+            Free websites and marketing support for <span className="editorial-accent text-n-orange">NYC small businesses.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl font-body text-base leading-relaxed text-white/90 [text-shadow:0_2px_12px_rgba(0,0,0,0.75)] md:text-lg">
             Built by student teams. Businesses get practical help, and students gain experience they can use in applications and interviews.
