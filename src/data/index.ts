@@ -48,7 +48,7 @@ export const communityPartners = [
   { name: "Cypress Hills Local Development Corporation", logo: "/partners/logos/cypress-hills-ldc.png", website: "https://www.cypresshills.org/", important: true },
   { name: "Bayside Village BID", logo: "/partners/logos/bayside-village-bid.png", website: "https://www.baysidevillagebid.com/", important: true },
   { name: "Forest Avenue BID", logo: "/partners/logos/forest-avenue-bid.png", website: "https://forestavenuebid.com/", important: true },
-  { name: "Park Slope Fifth Avenue BID", logo: "/partners/logos/park-slope-fifth-avenue-bid.jpg", website: "https://parkslopefifthavenuebid.com/", important: true },
+  { name: "Park Slope Fifth Avenue BID", logo: "/partners/logos/park-slope-fifth-avenue-bid.png", website: "https://parkslopefifthavenuebid.com/", important: true },
   { name: "Sunnyside Shines BID", logo: "/partners/logos/sunnyside-shines-bid.png", website: "https://sunnysideshines.org/", important: true },
   { name: "Greater Jamaica Development Corporation", logo: "/partners/logos/greater-jamaica-development.png", website: "https://gjdc.org/", important: false },
   { name: "Bay Ridge 5th Avenue BID", logo: "/partners/logos/bay-ridge-5th-avenue-bid.png", website: "https://www.bayridgebid.com/", important: false },

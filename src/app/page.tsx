@@ -249,39 +249,40 @@ async function CommunityPartnersSection() {
 
   return (
     <section id="community-partners" className="home-depth-section home-partners-depth py-16 md:py-20">
-      <div className="mx-auto grid max-w-7xl items-start gap-9 px-5 md:px-8 lg:px-16 lg:grid-cols-[2fr_3fr] lg:gap-12">
-        <div className="lg:pt-20">
-          <h2 className="font-display text-4xl font-bold leading-none tracking-tight text-n-ink lg:text-6xl">
+      <div className="partner-wall">
+        <header>
+          <h2 className="font-display text-4xl font-bold leading-none tracking-tight text-n-ink lg:text-5xl">
             Community <em className="editorial-accent text-n-orange-ink">partners</em>
           </h2>
-          <p className="mt-5 max-w-md font-body leading-relaxed text-n-muted">
-            Local organizations introduce us to small business owners across New York City.
-          </p>
-          <Link href="/partners" className="mt-4 inline-block font-display text-sm font-bold text-n-orange-ink hover:underline">
+          <Link href="/partners" className="font-display text-sm font-bold text-n-orange-ink hover:underline">
             Explore the partner network →
           </Link>
-        </div>
-        <fieldset className="partner-gallery">
-          <legend className="sr-only">Show partners by group</legend>
-          {groups.map(({ label, entries }, i) => (
-            <div className="contents" key={label}>
-              <input className="sr-only" type="radio" name="partner-group" id={`partner-${label}`} defaultChecked={i === 0} />
-              <label htmlFor={`partner-${label}`}>{label}</label>
-              <ul aria-label={`${label} partners`} className={`order-last hidden w-full flex-wrap justify-center gap-y-7 pt-8 ${label === "Flagship" ? "featured-marks" : ""}`}>
-                {entries.map(partner => (
+        </header>
+        {groups.map(({ label, entries }) => (
+          <div key={label} className={label.toLowerCase()}>
+            <h3>{label} partners</h3>
+            <ul>
+              {entries.map(partner => {
+                const mark = (
+                  <>
+                    <span className="mark relative block w-full motion-safe:transition-transform">
+                      <Image src={partner.logo} alt="" fill sizes={label === "Flagship" ? "210px" : "130px"} className={getPartnerLogoClass(partner, "object-contain p-1")} />
+                    </span>
+                    <span className="mark-name">{partner.name}</span>
+                  </>
+                );
+                const layout = "flex flex-col items-center gap-2 px-2 text-center font-display font-bold text-n-ink";
+                return (
                   <li key={partner.name}>
-                    <a href={partner.website} target="_blank" rel="noreferrer" className="flex h-full flex-col items-center gap-3 px-2 text-center font-display text-sm font-bold leading-tight text-n-ink underline-offset-4 hover:underline">
-                      <span className="relative block w-full mix-blend-multiply">
-                        <Image src={partner.logo} alt="" fill sizes="(max-width: 640px) 40vw, 210px" className={getPartnerLogoClass(partner, "object-contain p-1")} />
-                      </span>
-                      {partner.name}
-                    </a>
+                    {partner.website ? (
+                      <a href={partner.website} target="_blank" rel="noreferrer" className={layout + " underline-offset-4 hover:underline"}>{mark}</a>
+                    ) : <div className={layout}>{mark}</div>}
                   </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </fieldset>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
   );
