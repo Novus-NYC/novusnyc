@@ -7,7 +7,7 @@ import HomeStats from "@/components/HomeStats";
 import HeroSection from "@/components/HeroSection";
 import HomeScrollBridge from "@/components/HomeScrollBridge";
 import HomeNetworkSection from "@/components/HomeNetworkSection";
-import { MapPinIcon } from "@/components/Icons";
+import { ArrowUpRightIcon, MapPinIcon } from "@/components/Icons";
 import { currentProjects as fallbackCurrentProjects, findCommunityPartner } from "@/data";
 import { getPublicShowcaseCards } from "@/lib/server/publicShowcase";
 import { getPublicStatSnapshot, PUBLISHED_IMPACT_TOTALS } from "@/lib/server/publicStats";
@@ -73,7 +73,7 @@ type HomeProject = {
 const getHomeProjects = cache(async (): Promise<HomeProject[]> => {
   const publicShowcase = await getPublicShowcaseCards();
   const featuredHomeCards = publicShowcase
-    .filter((card) => card.featuredOnHome && !["Petite Dumpling", "Clay and Kiln", "Clay & Kiln"].includes(card.name))
+    .filter((card) => card.featuredOnHome && !["Petite Dumpling", "Clay and Kiln", "Clay & Kiln", "Spin Bagel"].includes(card.name))
     .sort((a, b) => (a.homeSortIndex ?? Number.MAX_SAFE_INTEGER) - (b.homeSortIndex ?? Number.MAX_SAFE_INTEGER)
       || a.name.localeCompare(b.name));
 
@@ -150,7 +150,7 @@ function ProjectSpread({ projects }: { projects: HomeProject[] }) {
             </div>
             <div className="flex items-center justify-between gap-3 pt-3">
               <h3 className={`font-display font-bold text-n-ink ${index ? "text-xl" : "text-2xl lg:text-3xl"}`}>{project.name}</h3>
-              {project.url && <span aria-hidden="true" className="text-xl">↗</span>}
+              {project.url && <span aria-hidden="true"><ArrowUpRightIcon className="h-6 w-6 text-n-ink" /></span>}
             </div>
             <p className="flex items-center gap-1.5 text-sm text-n-muted"><MapPinIcon className="h-4 w-4" />{project.neighborhood}</p>
           </>
@@ -285,7 +285,7 @@ export default async function Home() {
         eyebrow="SUPPORT WITH A PURPOSE"
         title="Behind every storefront"
         detail="Our students help local owners put menus online, take bookings and make opening hours easy to find."
-        film="cafe"
+        film="kitchen"
       />
 
       <Suspense fallback={<CurrentProjectsFallback />}>

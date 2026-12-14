@@ -816,14 +816,14 @@ body:has(.film-midtown) {
   background: var(--film-shade, transparent);
 }
 
-.film-cafe .film-media :is(img, video) { object-position: left 74%; }
+.film-kitchen .film-media :is(img, video) { object-position: left 74%; }
 @media (orientation: portrait) {
-  .home-scroll-bridge .film-cafe .film-media {
+  .home-scroll-bridge .film-kitchen .film-media {
     inset-block: 0 28%;
     animation: none;
     mask-image: linear-gradient(black 72%, transparent);
   }
-  .film-cafe .film-media :is(img, video) { object-position: center 65%; }
+  .film-kitchen .film-media :is(img, video) { object-position: center 65%; }
 }
 #application-details.public-surface::before { content: none; }
 #application-details.public-surface::after {
