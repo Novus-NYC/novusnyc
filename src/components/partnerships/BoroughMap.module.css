@@ -22,11 +22,11 @@
   isolation: isolate;
 }
 .map {
-  --gold: conic-gradient(from 25deg, #ffb25b, #fff3b6 15%, #e7793a 35%, #ffcd74 48%, #fff8cf 62%, #ef894d 78%, #ffc86e);
+  --flagship: #e57038;
 }
 .scene [data-tier] { --size: 5cqw; }
 .scene [data-tier="Key"] { --size: 6cqw; }
-.scene [data-tier="Flagship"] { --size: 7.25cqw; }
+.scene [data-tier="Flagship"] { --size: 6.75cqw; }
 .land {
   position: absolute;
   inset: 0;
@@ -48,24 +48,9 @@
 }
 .legend [data-tier="Key"] { box-shadow: 0 0 0 2px #b990d5; }
 .legend [data-tier="Flagship"] {
-  box-shadow: 0 0 0 1px #382633, 0 0 0 4px #ffc36c;
+  box-shadow: 0 0 0 3px var(--flagship);
   margin-left: 4px;
 }
-.city {
-  position: absolute;
-  left: 3%;
-  top: 11%;
-  width: 30.5%;
-  display: flex;
-  align-items: center;
-  gap: 1cqw;
-  font-size: clamp(9px, 1.45cqw, 14px);
-  font-weight: 700;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: rgb(var(--color-orange));
-}
-.city::before, .city::after { content: ""; height: 1px; flex: 1; background: #f6b78d66; }
 .partner {
   position: absolute;
   width: var(--size);
@@ -83,12 +68,8 @@
   box-shadow: 0 0 0 1px #f4daff, 0 2px 6px #231f2440;
 }
 .partner[data-tier="Flagship"] {
-  padding: calc(var(--size) * .103);
-  background: var(--gold);
-  box-shadow: 0 0 0 1px #522d27, 0 0 12px #ffba6455, 0 3px 7px #231f243b;
-}
-.partner[data-tier="Flagship"] .mark {
-  box-shadow: 0 0 0 max(1px, .16cqw) #522d27;
+  padding: calc(var(--size) * .07);
+  background: var(--flagship);
 }
 .partner[data-active=true] { z-index: 2; scale: 1.16; filter: drop-shadow(0 3px 6px #231f2455); }
 .anchor {

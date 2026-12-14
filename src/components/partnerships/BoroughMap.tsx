@@ -10,23 +10,23 @@ import styles from "./BoroughMap.module.css";
 // Neighborhood anchors in the simplified 800 × 680 illustration. Nearby
 // organizations are spaced apart so each one has its own touch target.
 const positions: Record<string, [number, number]> = {
-  "nyc-sbs": [65, 170],
-  "sbrn": [146, 170],
-  "aaf": [227, 170],
+  "nyc-sbs": [363, 267],
+  "sbrn": [434, 158],
+  "aaf": [345, 322],
   "bayside-village-bid": [684, 247],
   "brooklyn-chamber": [355, 402],
   "chldc": [521, 377],
   "cypress-hills-fulton-bid": [473, 362],
-  "atlantic-avenue-bid": [392, 346],
+  "atlantic-avenue-bid": [392, 351],
   "forest-avenue-bid": [152, 457],
   "siboc": [248, 486],
   "staten-island-sbdc": [183, 510],
   "sunnyside-shines": [495, 300],
   "park-slope-bid": [406, 441],
   "bronx-chamber": [589, 129],
-  "third-avenue-bid": [478, 171],
+  "third-avenue-bid": [495, 159],
   "queens-chamber": [523, 240],
-  "manhattan-chamber": [400, 236],
+  "manhattan-chamber": [399, 213],
   "si-chamber": [128, 516],
   "ldceny": [463, 439],
   "enyma": [518, 432],
@@ -35,7 +35,7 @@ const positions: Record<string, [number, number]> = {
   "camo": [209, 439],
   "qedc": [605, 324],
   "licp": [448, 275],
-  "lower-east-side-partnership": [371, 301],
+  "lower-east-side-partnership": [396, 304],
   "rdrc": [700, 495],
   "greater-jamaica": [658, 302],
 };
@@ -88,7 +88,6 @@ export default function BoroughMap({ partners, extra, onSelect }: {
       <div className={styles.layout}>
         <div className={styles.scene}>
           <div className={styles.land} />
-          <h3 className={styles.city}>Citywide</h3>
           {local.map(p => {
             const [x, y] = positions[p.id];
             const props = {
