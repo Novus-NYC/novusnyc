@@ -85,7 +85,7 @@ export default function BoroughMap({ partners, extra, onSelect }: {
     return (
       <div className={styles.directory}>
         {boroughs.map(borough => (
-          <div key={borough} style={{ color: boroughColors[borough] }}>
+          <div key={borough} data-borough={borough} style={{ color: boroughColors[borough] }}>
             <h3 className="font-display">{borough}</h3>
             <ul>
               {local.filter(p => (p.detail?.mapSector ?? p.sector) === borough).map(p => {

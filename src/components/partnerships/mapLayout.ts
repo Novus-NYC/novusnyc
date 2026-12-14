@@ -51,7 +51,6 @@ const RING_POSITION = [
 export interface LayoutInput {
   id: string;
   shortName: string;
-  since?: string;
   sector: Borough;
   depth: "deep" | "active";
   introducedBy?: { from: string }[];
@@ -166,8 +165,9 @@ function wrapLabel(text: string, maxChars: number): string[] {
   return best;
 }
 
-function placeLabel(node: Circle, angle: number, lines: string[], stagger = 0): LabelLayout {
+function placeLabel(node: Circle, angle: number, text: string, stagger = 0): LabelLayout {
   const fontSize = LABEL_SIZE;
+  const lines = wrapLabel(text, 13);
   const blockHeight = lines.length * fontSize * 1.2;
   const cos = Math.cos(rad(angle));
   const sin = Math.sin(rad(angle));
@@ -302,9 +302,7 @@ export function computeLayout(partners: LayoutInput[]): MapLayout {
       const angle = angleAt(cursor + step * (index + 0.5));
       const point = onEllipse(angle);
       const r = NODE_RADIUS;
-      const lines = wrapLabel(partner.shortName, 13);
-      if (partner.since) lines.push("Since " + partner.since.replace(/^([A-Za-z]{3})[a-z]+ /, "$1 "));
-      const label = placeLabel({ ...point, r }, angle, lines);
+      const label = placeLabel({ ...point, r }, angle, partner.shortName);
       nodes.push({ id: partner.id, ...point, r, angle, label });
     });
 
@@ -334,6 +332,7 @@ export function computeLayout(partners: LayoutInput[]): MapLayout {
     ...sectorLabels.map((label) => ({ id: `sector-${label.sector}`, box: sectorBox(label) })),
   ];
   const labelOrder = [...nodes].sort((a, b) => (depthOf.get(a.id) === "deep" ? 0 : 1) - (depthOf.get(b.id) === "deep" ? 0 : 1));
+  const nameOf = new Map(partners.map((partner) => [partner.id, partner.shortName]));
   for (const node of labelOrder) {
     const fits = (label: LabelLayout) => {
       const box = labelBox(label);
@@ -344,8 +343,8 @@ export function computeLayout(partners: LayoutInput[]): MapLayout {
     const deep = depthOf.get(node.id) === "deep";
     // Crowded labels try a slight turn first, then dropping a row below their
     // neighbors' labels.
-    const { lines } = node.label;
-    const belowBrooklyn = placeLabel(node, 90, lines);
+    const name = nameOf.get(node.id) ?? "";
+    const belowBrooklyn = placeLabel(node, 90, name);
     const placed = [
       // Brooklyn is the bottom arc of the ring. Keeping this run underneath
       // its circles makes the gaps between the labels feel deliberate instead
@@ -361,9 +360,8 @@ export function computeLayout(partners: LayoutInput[]): MapLayout {
           ]
         : []),
       node.label,
-      ...[-22, 22, -40, 40].map((turn) => placeLabel(node, node.angle + turn, lines)),
-      ...[0, -8, 8].map((turn) => placeLabel(node, node.angle + turn, lines, LABEL_SIZE * 2.6)),
-      ...Array.from({ length: 36 }, (_, i) => placeLabel(node, node.angle + i * 10, lines)),
+      ...[-22, 22, -40, 40].map((turn) => placeLabel(node, node.angle + turn, name)),
+      ...[0, -8, 8].map((turn) => placeLabel(node, node.angle + turn, name, LABEL_SIZE * 2.6)),
     ].find(fits);
     if (placed) node.label = placed;
     node.label.visible = deep || Boolean(placed);

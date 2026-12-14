@@ -102,7 +102,6 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
         partners.map((partner) => ({
           id: partner.id,
           shortName: partner.shortName,
-          since: partner.since,
           sector: partner.mapSector ?? (partner.sector === "citywide" ? "Manhattan" : partner.sector),
           depth: partner.depth,
           introducedBy: partner.introducedBy,
@@ -306,7 +305,7 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
               key={node.id}
               role="button"
               tabIndex={0}
-              aria-label={`${partner.name}, ${sectorLabel(partner.sector)}.${partner.since ? ` Partner since ${partner.since}.` : ""}${roles ? ` ${roles}.` : ""}`}
+              aria-label={`${partner.name}, ${sectorLabel(partner.sector)}.${roles ? ` ${roles}.` : ""}`}
               aria-pressed={isFocused}
               className={`group cursor-pointer outline-none ${fade}`}
               style={{ opacity: nodeOpacity(node.id) }}
@@ -346,7 +345,7 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
                   style={{ fontSize: node.label.fontSize }}
                 >
                   {node.label.lines.map((line, index) => (
-                    <tspan key={line} fill={partner.since && index === node.label.lines.length - 1 ? PEACH : undefined} x={node.label.x} dy={index === 0 ? 0 : node.label.fontSize * 1.2}>
+                    <tspan key={line} x={node.label.x} dy={index === 0 ? 0 : node.label.fontSize * 1.2}>
                       {line}
                     </tspan>
                   ))}
