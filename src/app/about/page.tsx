@@ -103,13 +103,31 @@ export default async function About() {
       {/* ── IMPACT NUMBERS ───────────────────────────────────── */}
       <section id="impact" className="bg-[#fff9f1] py-16">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
-          <h2 className="page-section-heading text-n-ink">Novus in numbers</h2>
+          <div className="flex items-end justify-between gap-8 border-b border-[#e3d4c8]">
+            <h2 className="page-section-heading md:shrink-0 pb-5 text-n-ink">Novus in numbers</h2>
+            <svg aria-hidden="true" viewBox="0 0 540 90" className="hidden w-full max-w-xl md:block">
+              <defs>
+                <pattern id="city-dots" width="6" height="6" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="1.9" fill="white" />
+                </pattern>
+                <mask id="city-screen">
+                  <rect width="540" height="90" fill="url(#city-dots)" />
+                </mask>
+                <linearGradient id="city-ink">
+                  <stop stopColor="#e9824d" />
+                  <stop offset="1" stopColor="#784b75" />
+                </linearGradient>
+              </defs>
+              <path mask="url(#city-screen)" fill="url(#city-ink)"
+                d="M0 84H18V72H42V78H54V60H72V66H90V48H108V72H120V54H132V30H144V66H156V48H174V60H192V42H210V66H228V54H246V36H252V24H258V6H264V24H270V36H276V60H288V48H306V72H324V54H336V30H354V66H366V48H384V60H396V42H402V30H408V18H414V30H420V42H426V66H438V54H456V72H474V48H492V60H504V72H522V78H540V90H0Z" />
+            </svg>
+          </div>
           <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
             {impact.map(({ value, label, ink, href }, i) => (
               <AnimatedSection key={label} delay={i * 0.08}>
                 <div className="impact-type font-display font-bold" style={{ color: ink }}>{value}</div>
                 <div className="mt-3 font-body font-semibold text-n-ink">
-                  {href ? <Link href={href} className="hover:underline">{label} →</Link> : label}
+                  {href ? <Link href={href} className="hover:underline">{label}&nbsp;→</Link> : label}
                 </div>
               </AnimatedSection>
             ))}

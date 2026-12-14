@@ -2715,11 +2715,11 @@ header.novus-glass[data-clear="true"] {
 }
 
 /* Keep the existing radial washes and cables. Add graph paper beneath copy. */
-.public-site > :is(#process, #faq, #community) {
+.public-site > :is(#process, #faq) {
   position: relative;
   isolation: isolate;
 }
-.public-site :is(.home-depth-section, .public-surface, .student-team, #faq, #community)::after {
+.public-site :is(.home-depth-section, .public-surface, .student-team, #faq)::after {
   content: "";
   position: absolute;
   z-index: -1;
@@ -2844,13 +2844,6 @@ em.editorial-accent { font-style: italic; }
   line-height: 1;
   letter-spacing: -.055em;
 }
-@media screen and (forced-colors: none) {
-  .impact-type {
-    mask-image: radial-gradient(circle, black 51%, transparent 60%);
-    mask-size: .061em .061em;
-  }
-}
-
 @media (max-width: 640px) {
   .film-avenue {
     --film-shade: linear-gradient(0deg, #17151ae6, #17151a66 60%, #17151a33);

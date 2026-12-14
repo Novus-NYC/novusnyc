@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import AnimatedSection from "@/components/AnimatedSection";
 import BrandTexture from "@/components/BrandTexture";
 import ParallaxHero from "@/components/ParallaxHero";
@@ -9,7 +8,6 @@ import BusinessProcessTimeline from "@/components/BusinessProcessTimeline";
 import ContactForm from "@/components/ContactForm";
 import FaqAccordion from "@/components/FaqAccordion";
 import AudienceHero from "@/components/AudienceHero";
-import { getPublicCommunityPartners } from "@/lib/server/publicPartners";
 import petiteDumplingStorefront from "../../../public/petite-dumpling-storefront.jpg";
 
 export const metadata: Metadata = {
@@ -124,20 +122,7 @@ const PARTNER_FAQ_CATEGORIES = [
   { title: "Support and referrals", items: PARTNER_FAQS.slice(10) },
 ];
 
-const TRUSTED_PARTNER_NAMES = new Set([
-  "NYC Small Business Services",
-  "NYC Small Business Resource Network",
-  "Manhattan Chamber of Commerce",
-  "Brooklyn Chamber of Commerce",
-  "Bronx Chamber of Commerce",
-  "Queens Chamber of Commerce",
-  "Staten Island Chamber of Commerce",
-]);
-
-export default async function Partners() {
-  const trustedPartners = (await getPublicCommunityPartners()).filter((partner) =>
-    TRUSTED_PARTNER_NAMES.has(partner.name),
-  );
+export default function Services() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -157,7 +142,6 @@ export default async function Partners() {
         { id: "contact", label: "Get support" },
         { id: "process", label: "Our process" },
         { id: "services", label: "Services" },
-        { id: "community", label: "Partners" },
         { id: "faq", label: "FAQ" },
       ]} />
       <script
@@ -251,29 +235,6 @@ export default async function Partners() {
               </AnimatedSection>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ── TRUST SIGNALS ──────────────────────────────────── */}
-      <section id="community" className="relative isolate overflow-hidden py-16 bg-[#fef6f0]">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 md:px-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
-          <AnimatedSection>
-            <p className="mb-4 font-body text-xs font-bold uppercase tracking-[0.2em] text-n-orange-ink">Community connections</p>
-            <h2 className="page-section-heading text-n-ink">Who connects us with local businesses?</h2>
-            <p className="mt-5 max-w-md font-body leading-relaxed text-n-muted">Chambers of commerce and neighborhood organizations introduce us to business owners across all five boroughs. You can also <a className="underline underline-offset-4" href="#contact">contact us directly</a>.</p>
-            <Link href="/partners" className="mt-6 inline-block font-display font-bold text-n-orange-ink hover:underline">Meet our partners →</Link>
-          </AnimatedSection>
-          <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-            {trustedPartners.map(partner => (
-              <li key={partner.name} className="border-t border-[#dbcabf] last:sm:col-span-2">
-                <a href={partner.website} target="_blank" rel="noreferrer" className="group flex items-center gap-4 py-5 font-display text-sm font-bold text-n-ink">
-                  <Image src={partner.logo} alt="" width={120} height={72} className="h-12 w-20 shrink-0 object-contain mix-blend-multiply" />
-                  <span className="group-hover:underline">{partner.name}</span>
-                  <span aria-hidden="true" className="ml-auto text-lg text-n-orange-ink">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
