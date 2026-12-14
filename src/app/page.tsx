@@ -292,7 +292,7 @@ function TrackArtwork({ tech }: { tech: boolean }) {
   return (
     <div aria-hidden="true" className={`relative aspect-[16/10] overflow-hidden ${tech ? "bg-[#d9cce0]" : "bg-[#f6c69e]"}`}>
       {tech ? (
-        <div className="absolute inset-x-[6%] top-[16%] bottom-0 overflow-hidden rounded-t-xl bg-white shadow-xl motion-safe:transition-transform motion-safe:duration-500 group-hover:-translate-y-1">
+        <div className="absolute inset-x-[6%] top-[16%] bottom-0 overflow-hidden rounded-t-xl bg-white shadow-xl">
           <div className="flex h-[10%] items-center gap-1 px-3">
             {["#eb957b", "#e9ce74", "#91b987"].map(color => <span key={color} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />)}
           </div>
