@@ -23,14 +23,25 @@ const PEACH = "rgb(var(--color-orange))";
 
 const DIM = 0.24;
 
-function edgeOpacity(edge: EdgeLayout, focusedId: string | null) {
-  if (!focusedId) {
-    if (edge.type === "spoke") return 0.13;
-    return edge.from === "nyc-sbs" ? 0 : 0.4;
+// Show citywide links at rest for partners without another introduction.
+// Focusing either endpoint still reveals every recorded connection.
+function localConnections(edges: EdgeLayout[]) {
+  const connected = new Set<string>();
+  for (const edge of edges) {
+    if (edge.type !== "intro" || edge.from === "nyc-sbs") continue;
+    connected.add(edge.from);
+    connected.add(edge.to);
   }
-  if (edge.from !== focusedId && edge.to !== focusedId) return 0;
-  if (edge.type === "spoke") return 0.48;
-  return focusedId === "nyc-sbs" ? 0.32 : 1;
+  return connected;
+}
+
+function edgeOpacity(edge: EdgeLayout, focusedId: string | null, connected: Set<string>) {
+  if (edge.type === "spoke") return !focusedId ? 0.18 : edge.to === focusedId ? 0.48 : 0.075;
+  if (edge.from === focusedId || edge.to === focusedId) {
+    return focusedId === "nyc-sbs" ? 0.36 : 1;
+  }
+  if (edge.from === "nyc-sbs") return focusedId || connected.has(edge.to) ? 0 : 0.3;
+  return focusedId ? 0.1 : 0.46;
 }
 
 // Touch devices skip the hover summary and open the full partner sheet.
@@ -119,6 +130,7 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
     [partners],
   );
   const nodeById = useMemo(() => new Map(layout.nodes.map((node) => [node.id, node])), [layout]);
+  const connected = useMemo(() => localConnections(layout.edges), [layout]);
   const ringIndex = useMemo(() => new Map(layout.order.map((id, index) => [id, index])), [layout]);
 
   const drawDelay = (index: number) => (reduced ? 0 : 0.15 + index * 0.03);
@@ -282,7 +294,7 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
             if (edge.type === "spoke") {
               const index = ringIndex.get(edge.to) ?? 0;
               return (
-                <g key={edge.key} className={fade} style={{ opacity: edgeOpacity(edge, focusedId) }}>
+                <g key={edge.key} className={fade} style={{ opacity: edgeOpacity(edge, focusedId, connected) }}>
                   <motion.path
                     d={edge.d}
                     fill="none"
@@ -297,7 +309,7 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
             }
             const directed = focusedId !== "nyc-sbs" && (edge.from === focusedId || edge.to === focusedId);
             return (
-              <g key={edge.key} className={fade} style={{ opacity: edgeOpacity(edge, focusedId) }}>
+              <g key={edge.key} className={fade} style={{ opacity: edgeOpacity(edge, focusedId, connected) }}>
                 <path
                   d={edge.d}
                   fill="none"
@@ -351,8 +363,7 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
               aria-label={`${partner.name}, ${sectorLabel(partner.sector)}.${roles ? ` ${roles}.` : ""}`}
               aria-pressed={isFocused}
               aria-describedby={isFocused && showPreview ? "partner-preview" : undefined}
-              className={`cursor-pointer outline-none ${fade}`}
-              style={{ opacity: nodeOpacity(node.id) }}
+              className="cursor-pointer outline-none"
               onPointerEnter={(event) => {
                 if (event.pointerType === "mouse") hover(node.id);
               }}
@@ -369,16 +380,20 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
               }}
               onKeyDown={onNodeKey(node.id)}
             >
-              <circle
-                ref={isFocused ? anchorRef : null}
-                cx={node.x}
-                cy={node.y}
-                r={node.r}
-                fill="white"
-                stroke={isFocused ? PEACH : tone}
-                strokeWidth={isFocused ? 5 : 2.5}
-              />
-              <NodeMark partner={partner} node={node} />
+              {/* Keep the background grid out of dimmed logos. */}
+              <circle cx={node.x} cy={node.y} r={node.r + 1} fill="rgb(var(--color-dark))" />
+              <g className={fade} style={{ opacity: nodeOpacity(node.id) }}>
+                <circle
+                  ref={isFocused ? anchorRef : null}
+                  cx={node.x}
+                  cy={node.y}
+                  r={node.r}
+                  fill="white"
+                  stroke={isFocused ? PEACH : tone}
+                  strokeWidth={isFocused ? 5 : 2.5}
+                />
+                <NodeMark partner={partner} node={node} />
+              </g>
               {(isFocused ? !showPreview : node.label.visible && (!neighbors || neighbors.has(node.id))) && (
                 <text
                   x={node.label.x}

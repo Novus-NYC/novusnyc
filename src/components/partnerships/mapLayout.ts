@@ -249,20 +249,48 @@ function quadraticPoint(a: Point, c: Point, b: Point, t: number): Point {
   return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y };
 }
 
-function chord(from: NodeLayout, to: NodeLayout) {
+function chord(from: NodeLayout, to: NodeLayout, circles: Circle[]) {
   const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
   const length = Math.hypot(to.x - from.x, to.y - from.y);
   const normal = { x: -(to.y - from.y) / length, y: (to.x - from.x) / length };
   const towardCenter = normal.x * (CENTER.x - mid.x) + normal.y * (CENTER.y - mid.y) > 0 ? 1 : -1;
   const midDistance = Math.hypot(CENTER.x - mid.x, CENTER.y - mid.y);
   const side = midDistance < 170 ? -towardCenter : towardCenter;
-  const bend = Math.max(Math.min(0.28 * length, 160), 40);
-  const control = { x: mid.x + normal.x * bend * side, y: mid.y + normal.y * bend * side };
+  // Short chords need to bow past the intervening badge. Limit longer arcs
+  // so their ends don't graze the neighboring logos as they leave the ring.
+  const bend = Math.max(Math.min(0.36 * length, 144), NODE_RADIUS * 2.4);
+  const obstacles = circles.filter((circle) => circle !== from && circle !== to);
+  const route = (amount: number) => {
+    const control = { x: mid.x + normal.x * amount, y: mid.y + normal.y * amount };
+    const startDir = unit(from, control);
+    const endDir = unit(to, control);
+    const start = { x: from.x + startDir.x * (from.r + 6), y: from.y + startDir.y * (from.r + 6) };
+    const tip = { x: to.x + endDir.x * (to.r + 6), y: to.y + endDir.y * (to.r + 6) };
+    return { start, control, tip };
+  };
 
-  const startDir = unit(from, control);
-  const endDir = unit(to, control);
-  const start = { x: from.x + startDir.x * (from.r + 6), y: from.y + startDir.y * (from.r + 6) };
-  const tip = { x: to.x + endDir.x * (to.r + 6), y: to.y + endDir.y * (to.r + 6) };
+  // Try the natural arc first. Leave room for the arrowhead as well as
+  // the stroke, and reroute if a different roster puts a badge in the way.
+  const steps = Math.ceil(length / 10);
+  let best = route(bend * side);
+  let bestGap = -Infinity;
+  for (const factor of [1, 0.75, 1.25, 0.5, 1.5, -1, 0]) {
+    const arc = factor === 1 ? best : route(bend * side * factor);
+    let gap = Infinity;
+    for (let i = 0; i <= steps && gap > bestGap; i++) {
+      const point = quadraticPoint(arc.start, arc.control, arc.tip, i / steps);
+      for (const circle of obstacles) {
+        gap = Math.min(gap, Math.hypot(point.x - circle.x, point.y - circle.y) - circle.r);
+      }
+    }
+    if (gap > bestGap) {
+      best = arc;
+      bestGap = gap;
+    }
+    if (gap >= 16) break;
+  }
+
+  const { start, control, tip } = best;
   const heading = unit(quadraticPoint(start, control, tip, 0.9), tip);
   const base = { x: tip.x - heading.x * 15, y: tip.y - heading.y * 15 };
   const perp = { x: -heading.y, y: heading.x };
@@ -375,13 +403,14 @@ export function computeLayout(partners: LayoutInput[]): MapLayout {
     return { key: `spoke-${node.id}`, type: "spoke", from: "novus", to: node.id, d: `M${start.x.toFixed(1)},${start.y.toFixed(1)} L${end.x.toFixed(1)},${end.y.toFixed(1)}` };
   });
 
+  const circles = [...nodes, { ...CENTER, r: NOVUS_RADIUS }];
   for (const partner of partners) {
     const to = byId.get(partner.id);
     if (!to) continue;
     for (const intro of partner.introducedBy ?? []) {
       const from = byId.get(intro.from);
       if (!from) continue;
-      const { d, arrow } = chord(from, to);
+      const { d, arrow } = chord(from, to, circles);
       edges.push({ key: `intro-${intro.from}-${partner.id}`, type: "intro", from: intro.from, to: partner.id, d, arrow });
     }
   }
