@@ -332,10 +332,10 @@ export default function ShowcaseClient({
   return (
     <>
       {/* ── INTRO ─────────────────────────────────────────────── */}
-      <section id="showcase-overview" className="section-flush-bottom bg-n-dark pb-0 relative overflow-hidden">
-        <div className="map-film relative isolate overflow-hidden pt-[calc(var(--public-nav-height)+2.5rem)] md:pt-[calc(var(--public-nav-height)+3.5rem)]">
+      <section id="showcase-overview" className="section-flush-bottom bg-[#fafaf8] pb-0 relative overflow-hidden">
+        <div className="map-film relative isolate pt-[calc(var(--public-nav-height)+2.5rem)] md:pt-[calc(var(--public-nav-height)+3.5rem)]">
           <BackgroundFilm name="avenue" priority />
-          <div className="w-full max-w-7xl mx-auto px-5 md:px-8 pb-12 md:pb-16">
+          <div className="w-full max-w-7xl mx-auto px-5 md:px-8 pb-20">
             <AnimatedSection>
               <p className="font-body text-sm font-semibold text-n-orange uppercase tracking-widest mb-4">
                 Our Work
@@ -352,12 +352,12 @@ export default function ShowcaseClient({
             </AnimatedSection>
           </div>
         </div>
-        <div className="mx-auto flex max-w-7xl gap-8 px-5 pb-8 font-body text-sm text-white md:gap-16 md:px-8 md:text-lg">
+        <div className="mx-auto flex max-w-7xl gap-8 px-5 pt-2 pb-3 font-body text-sm text-n-ink md:gap-16 md:px-8 md:text-lg">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
-            <strong className="font-display text-3xl text-n-orange md:text-4xl">{totalBusinesses}</strong> businesses
+            <strong className="font-display text-3xl text-n-orange-ink md:text-4xl">{totalBusinesses}</strong> businesses
           </div>
           <Link className="flex flex-col gap-1 hover:underline sm:flex-row sm:items-baseline sm:gap-3" href="/partners">
-            <strong className="font-display text-3xl text-n-orange md:text-4xl">{orgPartners}</strong> community organizations →
+            <strong className="font-display text-3xl text-n-orange-ink md:text-4xl">{orgPartners}</strong> community organizations →
           </Link>
         </div>
         <div id="showcase-map" className="scroll-mt-24 relative h-[460px] w-full overflow-hidden md:h-[580px]">

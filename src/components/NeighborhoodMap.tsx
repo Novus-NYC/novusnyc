@@ -16,13 +16,13 @@ setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
 function MapLoadingState() {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-[var(--map-land)]" role="status" aria-label="Loading project map">
+    <div className="flex h-full w-full items-center justify-center bg-n-bg" role="status" aria-label="Loading project map">
       <div className="w-full max-w-xl px-8">
         <div className="mb-5 flex items-center gap-3">
           <span className="h-3 w-3 animate-pulse rounded-full bg-n-orange" />
-          <span className="h-2.5 w-32 animate-pulse rounded-full bg-white/15" />
+          <span className="h-2.5 w-32 animate-pulse rounded-full bg-n-border" />
         </div>
-        <div className="relative h-56 overflow-hidden rounded-xl border border-white/10 bg-white/5">
+        <div className="relative h-56 overflow-hidden rounded-xl border border-n-border bg-white">
           <span className="absolute -left-8 top-16 h-px w-[120%] rotate-[13deg] bg-n-purple/20" />
           <span className="absolute -left-8 top-32 h-px w-[120%] -rotate-[9deg] bg-n-orange/20" />
           <span className="absolute left-[28%] top-[38%] h-4 w-4 rounded-full bg-n-orange/40 ring-8 ring-n-orange/10" />
@@ -59,6 +59,7 @@ interface PreparedMarker extends MapProject {
   lat: number;
   lng: number;
   hex: string;
+  textHex: string;
 }
 
 const NYC_COORDINATE_BOUNDS = {
@@ -68,7 +69,7 @@ const NYC_COORDINATE_BOUNDS = {
   maxLng: -73.65,
 };
 
-const CARTO_STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const CARTO_STYLE_URL = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 
 function getCartoStyleUrl(): string {
   const key = process.env.NEXT_PUBLIC_CARTO_BASEMAP_KEY?.trim();
@@ -88,22 +89,29 @@ function isNycCoordinate(lat?: number, lng?: number): boolean {
   );
 }
 
-const markerPalette = {
-  violet: ["#dfd0ff", "#c6abff", "#ad8aff"],
-  orange: ["#ffd1a4", "#ffb07c", "#ff905c"],
-  amber: ["#fff0ab", "#ffdf75", "#ffcb48"],
-  fuchsia: ["#ffc5ff", "#f89ff4", "#eb83ef"],
-  purple: ["#dfcaff", "#c8aeff", "#b699ff"],
-  rose: ["#ffc3cf", "#ff97ac", "#ff778e"],
-};
+const MARKER_HEX: Array<{ match: string; fill: string; text: string }> = [
+  { match: "violet-200", fill: "#DDD6FE", text: "#6D28D9" },
+  { match: "violet-300", fill: "#C4B5FD", text: "#6D28D9" },
+  { match: "violet-400", fill: "#A78BFA", text: "#5B21B6" },
+  { match: "orange-200", fill: "#FED7AA", text: "#C2410C" },
+  { match: "orange-300", fill: "#FDBA74", text: "#C2410C" },
+  { match: "orange-400", fill: "#FB923C", text: "#9A3412" },
+  { match: "amber-200", fill: "#FDE68A", text: "#B45309" },
+  { match: "amber-300", fill: "#FCD34D", text: "#B45309" },
+  { match: "amber-400", fill: "#FBBF24", text: "#92400E" },
+  { match: "fuchsia-200", fill: "#F5D0FE", text: "#A21CAF" },
+  { match: "fuchsia-300", fill: "#F0ABFC", text: "#A21CAF" },
+  { match: "fuchsia-400", fill: "#E879F9", text: "#86198F" },
+  { match: "purple-300", fill: "#D8B4FE", text: "#7E22CE" },
+  { match: "rose-200", fill: "#FECDD3", text: "#BE123C" },
+  { match: "rose-300", fill: "#FDA4AF", text: "#BE123C" },
+  { match: "rose-400", fill: "#FB7185", text: "#9F1239" },
+];
 
-function getMarkerColor(colorClass: string) {
-  for (const [name, shades] of Object.entries(markerPalette)) {
-    const shade = shades.find((_, index) => colorClass.includes(`${name}-${(index + 2) * 100}`));
-    if (shade) return shade;
-  }
-  return markerPalette.violet[1];
-}
+const FALLBACK_MARKER = { fill: "#C4B5FD", text: "#6D28D9" };
+
+const getMarkerColors = (colorClass: string): { fill: string; text: string } =>
+  MARKER_HEX.find((color) => colorClass.includes(color.match)) ?? FALLBACK_MARKER;
 
 function normalizeBorough(value?: string): "Brooklyn" | "Queens" | "Manhattan" | "Bronx" | "Staten Island" | "" {
   const raw = String(value ?? "").trim().toLowerCase();
@@ -116,15 +124,15 @@ function normalizeBorough(value?: string): "Brooklyn" | "Queens" | "Manhattan" |
   return "";
 }
 
-const BOROUGH_HEX: Record<string, string> = {
-  Brooklyn: markerPalette.orange[1],
-  Queens: markerPalette.violet[1],
-  Manhattan: markerPalette.amber[1],
-  Bronx: markerPalette.purple[1],
-  "Staten Island": markerPalette.rose[1],
+const BOROUGH_HEX: Record<string, { fill: string; text: string }> = {
+  Brooklyn: { fill: "#FDBA74", text: "#C2410C" },
+  Queens: { fill: "#C4B5FD", text: "#6D28D9" },
+  Manhattan: { fill: "#FCD34D", text: "#B45309" },
+  Bronx: { fill: "#D8B4FE", text: "#7E22CE" },
+  "Staten Island": { fill: "#FDA4AF", text: "#BE123C" },
 };
 
-const BOROUGH_FALLBACK = "#dae2ed";
+const BOROUGH_FALLBACK = { fill: "#CBD5E1", text: "#475569" };
 
 // These are representative neighborhood points, never business addresses.
 const AREA_CENTERS: Record<string, [number, number]> = {
@@ -186,7 +194,7 @@ function createPopupContent(marker: PreparedMarker): HTMLElement {
 
   const status = document.createElement("span");
   status.className = "novus-map-popup__status";
-  status.style.color = marker.hex;
+  status.style.color = marker.textHex;
   status.textContent = marker.status;
   details.appendChild(status);
 
@@ -206,7 +214,7 @@ function createPopupContent(marker: PreparedMarker): HTMLElement {
     const internal = marker.url.startsWith("/");
     const link = document.createElement("a");
     link.className = "novus-map-popup__link";
-    link.style.color = marker.hex;
+    link.style.color = marker.textHex;
     link.href = marker.url;
     if (!internal) {
       link.target = "_blank";
@@ -228,7 +236,7 @@ function createMarkerElement(marker: PreparedMarker): HTMLButtonElement {
   const dot = document.createElement("span");
   dot.className = marker.isBid ? "novus-map-marker__dot novus-map-marker__dot--partner" : "novus-map-marker__dot";
   dot.style.backgroundColor = marker.isBid ? `${marker.hex}24` : marker.hex;
-  dot.style.borderColor = marker.isBid ? marker.hex : "#211e26";
+  dot.style.borderColor = marker.isBid ? `${marker.textHex}73` : marker.textHex;
   button.appendChild(dot);
 
   return button;
@@ -261,7 +269,7 @@ export default function NeighborhoodMap({ projects }: NeighborhoodMapProps) {
         if (!precise && !area) return null;
         const borough = normalizeBorough(project.borough ?? project.neighborhood);
         const isBid = project.source === "bid";
-        const markerColor = isBid ? (BOROUGH_HEX[borough] ?? BOROUGH_FALLBACK) : getMarkerColor(project.colorClass);
+        const markerColor = isBid ? (BOROUGH_HEX[borough] ?? BOROUGH_FALLBACK) : getMarkerColors(project.colorClass);
 
         // Spread businesses sharing an area so every approximate marker stays clickable.
         const angle = index * 2.39996;
@@ -274,7 +282,8 @@ export default function NeighborhoodMap({ projects }: NeighborhoodMapProps) {
           approximate: !precise,
           lat: precise ? Number(project.lat) : area![0] + Math.sin(angle) * radius,
           lng: precise ? Number(project.lng) : area![1] + Math.cos(angle) * radius,
-          hex: markerColor,
+          hex: markerColor.fill,
+          textHex: markerColor.text,
         };
       }).filter((marker): marker is PreparedMarker => marker !== null),
     [projects],
@@ -369,7 +378,7 @@ export default function NeighborhoodMap({ projects }: NeighborhoodMapProps) {
   }, [markers]);
 
   return (
-    <div className="relative z-0 h-full w-full bg-[var(--map-land)]">
+    <div className="relative z-0 h-full w-full">
       <div
         ref={containerRef}
         className="h-full w-full"
@@ -378,8 +387,8 @@ export default function NeighborhoodMap({ projects }: NeighborhoodMapProps) {
       />
 
       {mapUnavailable ? (
-        <div className="absolute inset-0 z-[2] flex items-center justify-center bg-[var(--map-land)] px-6 text-center">
-          <p className="max-w-sm font-body text-sm leading-relaxed text-white/80">
+        <div className="absolute inset-0 z-[2] flex items-center justify-center bg-n-bg px-6 text-center">
+          <p className="max-w-sm font-body text-sm leading-relaxed text-n-muted">
             This map needs WebGL, which your browser has turned off. Our projects are listed below.
           </p>
         </div>
