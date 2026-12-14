@@ -22,7 +22,7 @@
   isolation: isolate;
 }
 .map {
-  --flagship: #e57038;
+  --flagship: rgb(var(--color-orange));
 }
 .scene [data-tier] { --size: 5cqw; }
 .scene [data-tier="Key"] { --size: 6cqw; }
