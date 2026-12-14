@@ -29,48 +29,81 @@
   position: relative;
   aspect-ratio: 800 / 680;
   isolation: isolate;
-  --size: 5.6cqw;
 }
-.scene[data-zoom=true] {
-
-  --size: clamp(32px, 8cqw, 70px);
+.map {
+  --gold: conic-gradient(from 25deg, #ffb25b, #fff3b6 15%, #e7793a 35%, #ffcd74 48%, #fff8cf 62%, #ef894d 78%, #ffc86e);
 }
+.scene [data-tier] { --size: 5cqw; }
+.scene [data-tier="Key"] { --size: 6cqw; }
+.scene [data-tier="Flagship"] { --size: 7.25cqw; }
+.scene[data-zoom=true] [data-tier] { --size: min(8cqw, 70px); }
+.scene[data-zoom=true] [data-tier="Key"] { --size: min(9cqw, 78px); }
+.scene[data-zoom=true] [data-tier="Flagship"] { --size: min(10cqw, 86px); }
 .crop { position: absolute; inset: 0; overflow: hidden; border-radius: 18px; }
 .land {
   position: absolute;
   inset: 0;
   background: center / contain no-repeat url("/partners/boroughs.svg");
 }
-.label {
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-weight: 600;
+}
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+}
+.legend [data-tier="Key"] { box-shadow: 0 0 0 2px #b990d5; }
+.legend [data-tier="Flagship"] {
+  box-shadow: 0 0 0 1px #382633, 0 0 0 4px #ffc36c;
+  margin-left: 4px;
+}
+.city {
   position: absolute;
-  transform: translate(-50%, -50%);
-  letter-spacing: .13em;
+  left: 3%;
+  top: 11%;
+  width: 30.5%;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  font-size: clamp(9px, 1.45cqw, 14px);
+  font-weight: 700;
+  letter-spacing: .16em;
   text-transform: uppercase;
-  color: #33293c;
-  font-size: 1.55cqw;
-  font-weight: 800;
-  white-space: nowrap;
-  pointer-events: none;
+  color: rgb(var(--color-orange));
 }
-.label[data-outside=true] {
-  color: #fff6e5;
-  transform: translate(-40%, -50%) rotate(-58deg);
-}
+.city::before, .city::after { content: ""; height: 1px; flex: 1; background: #f6b78d66; }
 .partner {
   position: absolute;
   width: var(--size);
   aspect-ratio: 1;
   display: block;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
+  transition: scale .16s ease-out, filter .16s;
   border-radius: 50%;
   cursor: pointer;
   box-shadow: 0 2px 6px #231f2438;
 }
-.partner[data-active=true] { z-index: 2; }
-.partner[data-active=true] .mark {
-  transform: scale(1.24);
-  box-shadow: 0 0 0 2px #33293c, 0 4px 12px #231f2440;
+.partner[data-tier="Key"] {
+  padding: calc(var(--size) * .067);
+  background: #805696;
+  box-shadow: 0 0 0 1px #f4daff, 0 2px 6px #231f2440;
 }
+.partner[data-tier="Flagship"] {
+  padding: calc(var(--size) * .103);
+  background: var(--gold);
+  box-shadow: 0 0 0 1px #522d27, 0 0 12px #ffba6455, 0 3px 7px #231f243b;
+}
+.partner[data-tier="Flagship"] .mark {
+  box-shadow: 0 0 0 max(1px, .16cqw) #522d27;
+}
+.partner[data-active=true] { z-index: 2; scale: 1.16; filter: drop-shadow(0 3px 6px #231f2455); }
 .anchor {
   --half: 95px;
   position: absolute;
@@ -117,50 +150,19 @@
   padding: 12%;
   border-radius: 50%;
   overflow: hidden;
-  transition: transform .16s ease-out, box-shadow .16s;
   background: white;
   color: #302735;
 }
 .mark img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.city {
-  position: absolute;
-  top: 13%;
-  left: 0;
-  width: 26%;
-}
-.city h3 {
-  font-size: 12px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  font-weight: 700;
-  color: rgb(var(--color-orange));
-  margin-bottom: 12px;
-}
-.city button {
-  display: flex;
-  gap: 12px;
-  width: 100%;
-  align-items: center;
-  padding: 11px 0;
-  border-top: 1px solid #ffffff26;
-  text-align: left;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.city button:is(:hover,:focus-visible) { color: rgb(var(--color-orange)); }
-.city button > span:last-child { margin-left: auto; color: rgb(var(--color-orange)); }
-.city .mark { width: 40px; height: 40px; padding: 5px; flex: none; border-radius: 50%; overflow: hidden; }
-@media (max-width: 767px) {
-  .tools, .city { padding-inline: 20px; }
-  .city { position: static; width: 100%; margin-top: 14px; }
-  .tools { font-size: 13px; }
-  .tools select { max-width: 47%; }
+@media (max-width: 640px) {
+  .tools { flex-wrap: wrap; font-size: 12px; }
+  .legend { gap: 8px 14px; }
+  .legend li { gap: 6px; }
+  .legend span { width: 10px; height: 10px; }
+  .tools select { padding: 7px 9px; }
   .anchor { --half: 68px; }
   .card { font-size: 12px; padding: 8px; }
-
-  .label { font-size: 1.85cqw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mark { transition: none; }
+  .partner { transition: none; }
 }

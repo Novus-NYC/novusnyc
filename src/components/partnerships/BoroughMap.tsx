@@ -4,48 +4,50 @@ import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
 import type { CommunityPartner } from "@/data";
-import type { Borough, PublicPartnership } from "@/data/partnerships";
+import type { PublicPartnership } from "@/data/partnerships";
 import styles from "./BoroughMap.module.css";
 
 // Neighborhood anchors in the simplified 800 × 680 illustration. Nearby
 // organizations are spaced apart so each one has its own touch target.
 const positions: Record<string, [number, number]> = {
+  "nyc-sbs": [65, 170],
+  "sbrn": [146, 170],
+  "aaf": [227, 170],
   "bayside-village-bid": [684, 247],
   "brooklyn-chamber": [355, 402],
   "chldc": [521, 377],
   "cypress-hills-fulton-bid": [473, 362],
-  "atlantic-avenue-bid": [391, 353],
+  "atlantic-avenue-bid": [392, 346],
   "forest-avenue-bid": [152, 457],
   "siboc": [248, 486],
   "staten-island-sbdc": [183, 510],
-  "sunnyside-shines": [490, 294],
-  "park-slope-bid": [399, 432],
+  "sunnyside-shines": [495, 300],
+  "park-slope-bid": [406, 441],
   "bronx-chamber": [589, 129],
   "third-avenue-bid": [478, 171],
-  "queens-chamber": [514, 248],
-  "manhattan-chamber": [400, 244],
+  "queens-chamber": [523, 240],
+  "manhattan-chamber": [400, 236],
   "si-chamber": [128, 516],
-  "ldceny": [457, 435],
-  "enyma": [513, 428],
+  "ldceny": [463, 439],
+  "enyma": [518, 432],
   "north-flatbush-bid": [430, 386],
   "bay-ridge-bid": [330, 456],
   "camo": [209, 439],
   "qedc": [605, 324],
-  "licp": [443, 270],
+  "licp": [448, 275],
   "lower-east-side-partnership": [371, 301],
   "rdrc": [700, 495],
   "greater-jamaica": [658, 302],
 };
 
-const labels: Record<Borough, [number, number]> = {
-  Bronx: [537, 81],
-  Manhattan: [310, 198],
-  Queens: [649, 356],
-  Brooklyn: [428, 485],
-  "Staten Island": [140, 568],
-};
+const boroughs = ["Bronx", "Manhattan", "Queens", "Brooklyn", "Staten Island"];
+const flagship = new Set(["nyc-sbs", "sbrn", "queens-chamber", "brooklyn-chamber", "manhattan-chamber"]);
 
-export type MapPartner = PublicPartnership & { website?: string; fallbackLogo?: string };
+function tier(partner: { id: string; important?: boolean }) {
+  return flagship.has(partner.id) ? "Flagship" : partner.important ? "Key" : "Neighborhood";
+}
+
+export type MapPartner = PublicPartnership & { important?: boolean; website?: string; fallbackLogo?: string };
 
 function Mark({ partner }: { partner: Pick<MapPartner, "logo" | "name" | "fallbackLogo"> }) {
   const [failed, setFailed] = useState(false);
@@ -72,7 +74,6 @@ export default function BoroughMap({ partners, extra, onSelect }: {
     ...(extra ? [{ ...extra, sector: "Queens", id: "greater-jamaica", detail: null }] : []),
   ];
   const local = locations.filter(p => positions[p.id] && (area === "All boroughs" || p.sector === area));
-  const citywide = partners.filter(p => p.sector === "citywide");
   const preview = local.find(p => p.id === active);
   const zoom = area !== "All boroughs" && local.length > 0;
   const xs = local.map(p => positions[p.id][0]);
@@ -87,9 +88,13 @@ export default function BoroughMap({ partners, extra, onSelect }: {
   return (
     <div className={styles.map} onKeyDown={e => { if (e.key === "Escape") setActive(null); }}>
       <div className={styles.tools}>
-        <p>Select a logo to explore a partnership.</p>
+        <ul className={styles.legend} aria-label="Partner tiers">
+          {["Flagship", "Key", "Neighborhood"].map(label => (
+            <li key={label}><span aria-hidden="true" data-tier={label} />{label}</li>
+          ))}
+        </ul>
         <select aria-label="Zoom to a borough" value={area} onChange={e => { setActive(null); setArea(e.target.value); }}>
-          {["All boroughs", ...Object.keys(labels)].map(name => <option key={name}>{name}</option>)}
+          {["All boroughs", ...boroughs].map(name => <option key={name}>{name}</option>)}
         </select>
       </div>
       <div className={styles.layout}>
@@ -98,15 +103,14 @@ export default function BoroughMap({ partners, extra, onSelect }: {
             <motion.div className={styles.land} initial={false}
               animate={{ x: (left(400) - 50) + "%", y: (top(340) - 50) + "%", scale }} transition={travel} />
           </div>
-          {!zoom && Object.entries(labels).map(([name, [x, y]]) => (
-            <span key={name} className={styles.label} data-outside={name === "Manhattan"}
-              style={{ left: x / 8 + "%", top: y / 6.8 + "%" }}>{name}</span>
-          ))}
+          {!zoom && <h3 className={styles.city}>Citywide</h3>}
           {local.map(p => {
             const [x, y] = positions[p.id];
             const props = {
               className: styles.partner,
               "aria-label": p.name,
+              "aria-description": tier(p) + " partner · " + p.sector,
+              "data-tier": tier(p),
               "data-active": p.id === active,
               initial: false as const,
               animate: { left: left(x) + "%", top: top(y) + "%" },
@@ -129,7 +133,7 @@ export default function BoroughMap({ partners, extra, onSelect }: {
             );
           })}
           {preview && (
-            <div className={styles.anchor} aria-hidden="true"
+            <div className={styles.anchor} data-tier={tier(preview)} aria-hidden="true"
               data-below={top(positions[preview.id][1]) < 30}
               style={{ left: `clamp(var(--half), ${left(positions[preview.id][0])}%, 100% - var(--half))`, top: top(positions[preview.id][1]) + "%" }}>
               <motion.div className={styles.card} key={preview.id}
@@ -139,14 +143,6 @@ export default function BoroughMap({ partners, extra, onSelect }: {
             </div>
           )}
         </div>
-        {!zoom && <aside className={styles.city}>
-          <h3>Citywide partners</h3>
-          {citywide.map(p => (
-            <button type="button" key={p.id} aria-label={p.name} aria-haspopup="dialog" onClick={() => onSelect(p)}>
-              <Mark partner={p} />{p.shortName}<span aria-hidden="true">→</span>
-            </button>
-          ))}
-        </aside>}
       </div>
     </div>
   );

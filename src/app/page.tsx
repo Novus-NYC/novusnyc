@@ -207,7 +207,7 @@ async function LiveHomeStats() {
 async function CommunityPartnersSection() {
   const partners = (await getPublicPartnerships()).map(partner => {
     const entry = findCommunityPartner(partner.name);
-    return { ...partner, website: entry?.website, fallbackLogo: entry?.logo };
+    return { ...partner, important: entry?.important, website: entry?.website, fallbackLogo: entry?.logo };
   });
   const jamaica = findCommunityPartner("Greater Jamaica Development Corporation");
 
