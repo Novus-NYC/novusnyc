@@ -151,17 +151,6 @@ function CurrentProjectsFallback() {
   );
 }
 
-function HomeScrollProgress() {
-  return (
-    <div aria-hidden="true" className="home-scroll-rail">
-      <span className="home-scroll-rail-label">NYC / IN MOTION</span>
-      <span className="home-scroll-rail-track">
-        <span className="home-scroll-rail-fill" />
-      </span>
-    </div>
-  );
-}
-
 function ProjectSpread({ projects }: { projects: HomeProject[] }) {
   return (
     <div className="project-spread grid gap-6 md:grid-cols-[1.85fr_1fr]">
@@ -322,7 +311,6 @@ export default async function Home() {
   return (
     <div className="home-scroll-story">
       <div aria-hidden="true" className="home-scroll-backdrop" />
-      <HomeScrollProgress />
       <HeroSection>
         <section id="impact" aria-label="Novus impact at a glance" data-home-dark-end="true" className="relative pb-6 pt-10 sm:pb-8 sm:pt-12 z-20">
           <LiveHomeStats />
