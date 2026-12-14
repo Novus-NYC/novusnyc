@@ -170,7 +170,7 @@ export default async function Partners() {
         alt="Petite Dumpling storefront in Park Slope, Brooklyn"
         className="audience-hero relative flex min-h-[100svh] items-center overflow-hidden pt-32 pb-20"
         imageClassName="object-cover object-[60%_center] md:object-center"
-        mediaClassName="absolute -inset-y-[16vh] inset-x-0"
+        mediaClassName="absolute inset-x-0 top-[min(-16vh,-161px)] bottom-[min(-16vh,-41px)]"
         parallaxRange={[160, -40]}
       >
         <div className="relative mx-auto w-full max-w-7xl px-5 md:px-8">
