@@ -1,16 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import { useState } from "react";
 import type { PublicPartnership } from "@/data/partnerships";
 import { cityPartnerGroups } from "@/data/partnerGroups";
+import PartnerLines from "./PartnerLines";
 import IntroductionMapSection from "./IntroductionMapSection";
 
 export default function CityNetwork({ partners }: { partners: PublicPartnership[] }) {
+  const [web, setWeb] = useState(false);
   const [city, setCity] = useState<"New York City" | "Chicago">("New York City");
-  const [hoveredChicagoPartner, setHoveredChicagoPartner] = useState<string | null>(null);
-  const [selectedChicagoPartner, setSelectedChicagoPartner] = useState<string | null>(null);
-  const activeChicagoPartner = hoveredChicagoPartner ?? selectedChicagoPartner;
   const reduced = useReducedMotion();
   const chicago = cityPartnerGroups.find((group) => group.city === "Chicago");
   const chicagoPartners = chicago?.partners ?? [];
@@ -22,66 +22,58 @@ export default function CityNetwork({ partners }: { partners: PublicPartnership[
           <p className="font-body text-xs font-semibold uppercase tracking-[0.18em] text-n-orange">Community network</p>
           <h2 className="mt-1 font-display text-2xl font-bold text-white" aria-live="polite">{city}</h2>
         </div>
-        <button
-          type="button"
-          onClick={() => setCity(city === "Chicago" ? "New York City" : "Chicago")}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-n-orange/70 px-5 py-2 font-body text-sm font-semibold text-n-orange transition-colors hover:bg-n-orange hover:text-n-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          aria-label={city === "Chicago" ? "Return to New York City graph" : "Fly to Chicago graph"}
-        >
-          {city === "Chicago" ? "← Back to NYC" : <><span aria-hidden="true">✈</span> Fly to Chicago</>}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          {city === "New York City" && (
+            <div className="flex rounded-full border border-white/20 p-1" role="group" aria-label="Network view">
+              {["Lines", "Web"].map((label, i) => (
+                <button key={label} type="button" aria-pressed={web === Boolean(i)} onClick={() => setWeb(Boolean(i))}
+                  className={`flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors sm:px-4 ${web === Boolean(i) ? "bg-n-orange text-n-ink" : "text-white/80 hover:text-white"}`}>
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" strokeWidth="1.5">
+                    {i === 0 ? <path d="M1 8h3c4 0 3-5 7-5h4M1 8h14M4 8c4 0 3 5 7 5h4"/> : <><circle cx="8" cy="8" r="6.5"/><path d="M2 6l12 4M4 13l8-10M3 4l9 9"/></>}
+                  </svg>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setCity(city === "Chicago" ? "New York City" : "Chicago")}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-n-orange/70 px-3 sm:px-5 py-2 font-body text-sm font-semibold text-n-orange transition-colors hover:bg-n-orange hover:text-n-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            aria-label={city === "Chicago" ? "Return to New York City graph" : "Fly to Chicago graph"}
+          >
+            {city === "Chicago" ? "← Back to NYC" : <><span aria-hidden="true">✈</span> Fly to Chicago</>}
+          </button>
+        </div>
       </div>
       <AnimatePresence mode="wait" initial={false}>
         {city === "New York City" ? (
           <motion.div key="nyc" initial={reduced ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? undefined : { opacity: 0, x: -24 }} transition={{ duration: reduced ? 0 : 0.25 }}>
-            <IntroductionMapSection partners={partners} />
+            {web ? <IntroductionMapSection partners={partners} /> : <PartnerLines partners={partners} />}
           </motion.div>
         ) : (
           <motion.div key="chicago" initial={reduced ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? undefined : { opacity: 0, x: 24 }} transition={{ duration: reduced ? 0 : 0.25 }}>
-            <div className="relative aspect-[1360/930] min-h-[340px] w-full overflow-hidden" role="group" aria-label="Chicago partner graph with Novus connected to local organizations">
-              <svg className="h-full w-full" viewBox="0 0 1360 930" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Chicago community partner icons">
-                {chicagoPartners.map((partner, index) => {
-                  const y = 420 + (index - (chicagoPartners.length - 1) / 2) * 180;
-                  return (
-                    <g key={partner.name}>
-                      <path d={`M742 420 L997 ${y}`} fill="none" stroke="rgb(var(--color-orange))" strokeWidth="2" strokeDasharray="8 8" />
-                      <g
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Show details for ${partner.name}`}
-                        aria-pressed={activeChicagoPartner === partner.name}
-                        className="cursor-pointer outline-none"
-                        onMouseEnter={() => setHoveredChicagoPartner(partner.name)}
-                        onMouseLeave={() => setHoveredChicagoPartner(null)}
-                        onFocus={() => setSelectedChicagoPartner(partner.name)}
-                        onClick={() => setSelectedChicagoPartner(partner.name)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            setSelectedChicagoPartner(partner.name);
-                          }
-                        }}
-                      >
-                        <circle cx="1060" cy={y} r="62" fill="white" stroke="rgb(var(--color-purple))" strokeWidth="4" />
-                        <image href={partner.logo} x="1006" y={y - 37} width="108" height="74" preserveAspectRatio="xMidYMid meet" />
-                        <circle cx="1060" cy={y} r="68" fill="none" stroke="white" strokeWidth="2" className="opacity-0 focus-visible:opacity-100" />
-                      </g>
-                      <text x="1060" y={y + 90} textAnchor="middle" className="pointer-events-none fill-white font-body text-[21px] font-semibold">{partner.shortName ?? partner.name}</text>
+            {chicagoPartners.map(partner => (
+              <div key={partner.name} className="grid items-center gap-8 px-5 py-12 md:grid-cols-2 md:px-0 md:py-20">
+                <div className="flex items-center">
+                  <Image src="/logo.png" alt="Novus" width={90} height={80} className="w-1/5" />
+                  <svg aria-hidden="true" className="w-3/5 overflow-visible" viewBox="0 0 300 140">
+                    <path d="M8 70Q150 -38 292 70" stroke="#f6b78d" strokeWidth="2" strokeDasharray="6 6" fill="none" />
+                    <g fill="#f6b78d" transform={reduced ? "translate(150 16)" : undefined}>
+                      {!reduced && <animateMotion path="M8 70Q150 -38 292 70" rotate="auto" dur="1.35s" fill="freeze" />}
+                      <path d="M-15 -2h5l-5-5h4l7 5h6L-6-16h5L9-2h6q7 2 0 4H9L-1 16h-5L2 2h-6l-7 5h-4l5-5h-5Z"/>
                     </g>
-                  );
-                })}
-                <circle cx="680" cy="420" r="66" fill="rgb(var(--color-dark))" stroke="rgb(var(--color-orange))" strokeWidth="3" />
-                <image href="/logo.png" x="635" y="375" width="90" height="90" preserveAspectRatio="xMidYMid meet" />
-                <text x="680" y="510" textAnchor="middle" className="fill-white font-display text-[23px] font-bold">Novus</text>
-                <text x="680" y="205" textAnchor="middle" className="fill-white/50 font-body text-[18px] font-semibold uppercase tracking-[0.2em]">Chicago</text>
-              </svg>
-            </div>
-            {chicagoPartners.filter((partner) => partner.name === activeChicagoPartner).map((partner) => (
-              <div key={partner.name} className="border-t border-white/10 px-5 pb-8 pt-7 md:px-0">
-                <p className="font-body text-xs font-semibold uppercase tracking-[0.18em] text-n-orange">Chicago community partner</p>
-                <h3 className="mt-2 font-display text-xl font-bold text-white">{partner.name}</h3>
-                <p className="mt-2 max-w-2xl font-body text-base text-white/75">{partner.detail}</p>
-                <a href={partner.website} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block font-body text-sm font-semibold text-n-orange underline underline-offset-4">Visit organization ↗</a>
+                  </svg>
+                  <motion.div initial={reduced ? false : { scale: 0.82 }} animate={{ scale: 1 }} transition={{ delay: 1.22, type: "spring" }}
+                    className="grid aspect-square w-1/5 place-items-center rounded-full bg-white p-2 ring-2 ring-n-purple">
+                    <Image src={partner.logo} alt={partner.shortName ?? partner.name} width={100} height={80} />
+                  </motion.div>
+                </div>
+                <div>
+                  <h3 className="font-display text-2xl font-bold text-white">{partner.name}</h3>
+                  <p className="mt-3 text-white/75">{partner.detail}</p>
+                  <a href={partner.website} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block font-semibold text-n-orange underline underline-offset-4">Visit organization ↗</a>
+                </div>
               </div>
             ))}
           </motion.div>

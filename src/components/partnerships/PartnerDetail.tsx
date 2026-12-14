@@ -80,10 +80,12 @@ export default function PartnerDetail({
   partnersById,
   surface,
   headingLevel = "h3",
+  showIntroductions = true,
 }: {
   partner: PublicPartnership;
   partnersById: Map<string, PublicPartnership>;
   surface: Surface;
+  showIntroductions?: boolean;
   headingLevel?: "h2" | "h3" | "h4";
 }) {
   const styles = STYLES[surface];
@@ -91,7 +93,7 @@ export default function PartnerDetail({
   const facts = partner.facts ?? [];
   const spotlights = (partner.businesses ?? []).filter((business) => business.status === "live");
   const parent = partner.formedWith ? partnersById.get(partner.formedWith) : undefined;
-  const intros = (partner.introducedBy ?? []).flatMap((intro) => {
+  const intros = (showIntroductions ? partner.introducedBy ?? [] : []).flatMap((intro) => {
     const from = partnersById.get(intro.from);
     return from ? [{ from, via: intro.via }] : [];
   });
