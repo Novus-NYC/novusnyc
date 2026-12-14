@@ -73,7 +73,7 @@ Students can explore two tracks:
   and accessibility fixes, deploying and maintaining code in a shared repo.
 - **Marketing** — content strategy, posting calendars, short-form video,
   graphic design, and audience growth for client businesses. Marketing also
-  includes grant research and writing, outreach and student recruiting.
+  includes grant research and writing, and recruiting students for Novus.
 
 Students advance on contribution rather than tenure, through Analyst, Senior
 Analyst, Associate, Senior Associate, and Project Lead.

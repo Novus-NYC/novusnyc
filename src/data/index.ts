@@ -1,7 +1,3 @@
-import {
-  CodeIcon,
-  MegaphoneIcon,
-} from "@/components/Icons";
 import { EMAIL } from "@/lib/mail";
 
 // ─── Shared constants ─────────────────────────────────────────────────────────
@@ -388,50 +384,6 @@ export const teamMembers: LeadershipMember[] = [
 ];
 
 // ─── Join page ────────────────────────────────────────────────────────────────
-export const joinTracks = [
-  {
-    icon: CodeIcon,
-    name: "Tech",
-    description: "Build and maintain websites for NYC small businesses. On the application, select Digital & Tech.",
-    color: "border-n-purple/35 bg-n-purple/6",
-    tagColor: "bg-n-purple/25 text-n-ink",
-    iconColor: "text-n-purple-dark",
-    iconBg: "bg-n-purple/25",
-    skills: [
-      "React.js or TypeScript, with some backend or API experience",
-      "Comfortable with GitHub and basic deployment workflows",
-      "Interest in working on full-stack production systems",
-    ],
-    doWhat: [
-      "Build and launch websites for client businesses",
-      "Set up backend workflows: forms, databases, auth, automations",
-      "Optimize Google Maps and Yelp listings for search visibility",
-      "Implement SEO improvements and accessibility fixes",
-      "Deploy and maintain code in a shared production repo",
-    ],
-  },
-  {
-    icon: MegaphoneIcon,
-    name: "Marketing",
-    color: "border-n-orange/35 bg-n-orange/6",
-    tagColor: "bg-n-orange/25 text-n-ink",
-    iconColor: "text-n-orange-dark",
-    iconBg: "bg-n-orange/25",
-    description: "Create social posts, write grant proposals, or recruit students for Novus.",
-    subdepartments: MARKETING_SUBTRACKS,
-    skills: [
-      "Experience with social media or content creation",
-      "Design skills in Canva, Adobe, or Figma",
-      "Strong writing, research, or relationship-building skills",
-    ],
-    doWhat: [
-      "Plan social posts, design graphics and share drafts for feedback",
-      "Research grants and draft proposals with your team",
-      "Introduce Novus to students at schools and clubs",
-    ],
-  },
-];
-
 export const joinFaqs = [
   {
     q: "Is this paid?",

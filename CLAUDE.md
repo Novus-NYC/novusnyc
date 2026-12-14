@@ -168,8 +168,12 @@ Colors for all status values are defined in `BADGE_COLORS` in `src/components/me
 ### Two tracks
 
 Novus has exactly two tracks, `Tech` and `Marketing` (`src/lib/tracks.ts`).
-Grants, outreach, social media and ambassadors are the Marketing focus areas
-students pick from. Finance is not a track or a focus they can choose. Rows
+Students pick one Marketing focus: Social Media, Grant Writing or Novus
+Ambassadors (`MARKETING_SUBTRACKS` in `src/data/index.ts`). Small Business
+Outreach was retired in December 2026 and Finance is not a track or a focus, so
+do not offer either. Pods keep their own names in the database: Grant Writing is
+the Grants & Funding pod, and Social Media is the Novus Social Media & Branding
+pod. The Small Business Outreach pod still exists for its members. Rows
 from before `20261212230000_two_tracks.sql` still say `Finance`; read them through `normalizeTrack` / `normalizeDivisions`.
 
 ### Marketing pods
@@ -192,8 +196,8 @@ catalog.
   cells in one horizontally scrollable table. The Member column stays sticky.
   Do not split roster and attendance back into separate primary tabs.
 - The Grants & Funding pod owns the filterable `grant_opportunities` master
-  tracker. Small Business Outreach and Ambassadors use
-  `pod_outreach_records`; Social Media & Branding uses `pod_content_items` for
+  tracker. The Small Business Outreach and Novus Ambassadors pods use
+  `pod_outreach_records`; the Novus Social Media & Branding pod uses `pod_content_items` for
   draft → review → approval → scheduled → posted. Members may inspect the full
   records, while only the pod's LIT or owner/admin may change them.
 - Pod meetings store their agenda/running notes, and pods may link a shared

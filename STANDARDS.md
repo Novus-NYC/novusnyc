@@ -227,9 +227,11 @@ The default pod page is a sheet-like Team tracker, not separate roster and
 attendance pages. The left Member column remains visible during horizontal
 scroll. Specialized shared records live with the pod:
 
-- Grants & Funding: `grant_opportunities`
-- Small Business Outreach and Ambassadors: `pod_outreach_records`
-- Social Media & Branding: `pod_content_items`
+- Grants & Funding (Grant Writing on the application): `grant_opportunities`
+- Novus Ambassadors, and Small Business Outreach (closed to new applicants):
+  `pod_outreach_records`
+- Novus Social Media & Branding (Social Media on the application):
+  `pod_content_items`
 
 All pod members can read the complete shared records. Only owner/admin or that
 pod's LIT may create, update, or remove them. Generic assignments remain the
