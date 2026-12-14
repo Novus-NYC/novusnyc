@@ -111,6 +111,7 @@ export default function Navbar() {
   }, [open]);
 
   const overHero = ["/", "/services", "/about", "/join", "/showcase", "/partners"].includes(currentPathname);
+  const activeColor = currentPathname === "/services" ? "text-n-yellow" : "text-n-orange";
   const isActive = (href: string) => currentPathname === href;
 
   return (
@@ -139,7 +140,7 @@ export default function Navbar() {
                 href={l.href}
                 aria-current={isActive(l.href) ? "page" : undefined}
                 className={`relative flex h-full items-center font-body text-base font-semibold transition-colors duration-150 ${
-                  isActive(l.href) ? "text-n-orange" : "text-white/80 hover:text-white"
+                  isActive(l.href) ? activeColor : "text-white/80 hover:text-white"
                 }`}
               >
                 {l.label}
@@ -163,7 +164,7 @@ export default function Navbar() {
 
             <div className="flex items-center gap-2">
               <Link href="/services#contact" className="audience-btn btn-sm btn-business hidden xl:inline-flex">
-                Get business support
+                Get Business Support
               </Link>
               <Link href="/apply" className="audience-btn btn-sm btn-student">
                 Apply Now
@@ -229,7 +230,7 @@ export default function Navbar() {
                           href={l.href}
                           aria-current={isActive(l.href) ? "page" : undefined}
                           className={`flex min-h-14 items-center justify-between border-b border-white/10 font-display text-xl font-bold ${
-                            isActive(l.href) ? "text-n-orange" : "text-white/90"
+                            isActive(l.href) ? activeColor : "text-white/90"
                           }`}
                         >
                           {l.label}
@@ -244,7 +245,7 @@ export default function Navbar() {
 
             <div className="mt-8 grid gap-3">
               <Link href="/services#contact" className="audience-btn btn-lg btn-business w-full">
-                Get business support
+                Get Business Support
               </Link>
               <Link href="/apply" className="audience-btn btn-lg btn-student w-full">
                 Apply Now

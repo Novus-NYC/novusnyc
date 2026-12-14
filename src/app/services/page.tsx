@@ -138,7 +138,7 @@ export default function Services() {
 
   return (
     <>
-      <SectionProgressNav accent="orange" sections={[
+      <SectionProgressNav accent="yellow" sections={[
         { id: "contact", label: "Get support" },
         { id: "process", label: "Our process" },
         { id: "services", label: "Services" },
@@ -160,11 +160,11 @@ export default function Services() {
         <div className="relative mx-auto w-full max-w-7xl px-5 md:px-8">
           <AudienceHero
             eyebrow="Student-led support"
-            title={<>Free websites, tools, and marketing for <span className="editorial-accent text-n-orange">your small business.</span></>}
+            title={<>Free websites, tools, and marketing for <span className="editorial-accent text-n-yellow">your small business.</span></>}
             description="Tell us what you’d like to improve. We’ll talk through your goals and see how a Novus student team can help."
             primaryAction={{ href: "#contact", label: "Request free support" }}
             secondaryAction={{ href: "/showcase", label: "See our work" }}
-            accent="orange"
+            accent="yellow"
           />
         </div>
       </ParallaxHero>
@@ -264,7 +264,7 @@ export default function Services() {
             <div className="flex gap-4 justify-center flex-wrap">
               <a
                 href="#contact"
-                className="inline-flex items-center justify-center rounded-full border-2 border-transparent bg-n-orange px-8 py-3.5 font-display text-base font-bold text-n-ink transition-colors hover:bg-n-orange-dark"
+                className="inline-flex items-center justify-center rounded-full border-2 border-transparent bg-n-yellow px-8 py-3.5 font-display text-base font-bold text-n-ink transition-colors hover:bg-n-yellow-dark"
               >
                 Request support →
               </a>
