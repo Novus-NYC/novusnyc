@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Fragment } from "react";
 import { KIND_LABEL, KIND_TONE, sectorLabel, type PartnerBusiness, type PublicPartnership } from "@/data/partnerships";
+import { logoInset } from "./logoFit";
 
 type Surface = "dark" | "light";
 
@@ -35,8 +36,8 @@ const RING: Record<"purple" | "orange", string> = {
 export function PartnerLogo({ partner, size = 84 }: { partner: PublicPartnership; size?: number }) {
   return (
     <div
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-3 ring-[3px] ${RING[KIND_TONE[partner.kind]]}`}
-      style={{ width: size, height: size }}
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-[3px] ${RING[KIND_TONE[partner.kind]]}`}
+      style={{ width: size, height: size, padding: size * logoInset(partner.id) / 100 }}
     >
       {partner.logo ? (
         <Image src={partner.logo} alt="" width={size} height={size} loading="eager" className="h-full w-full object-contain" />

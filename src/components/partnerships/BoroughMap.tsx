@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import type { PublicPartnership } from "@/data/partnerships";
 import styles from "./BoroughMap.module.css";
+import { logoInset } from "./logoFit";
 
 // Neighborhood anchors in the simplified 800 × 680 illustration. Nearby
 // organizations are spaced apart so each one has its own touch target.
@@ -55,11 +56,11 @@ function tier(partner: { id: string; important?: boolean }) {
 
 type MapPartner = PublicPartnership & { important?: boolean; fallbackLogo?: string };
 
-function Mark({ partner }: { partner: Pick<MapPartner, "logo" | "name" | "fallbackLogo"> }) {
+function Mark({ partner }: { partner: Pick<MapPartner, "id" | "logo" | "name" | "fallbackLogo"> }) {
   const [failed, setFailed] = useState(false);
   const src = failed ? partner.fallbackLogo : partner.logo ?? partner.fallbackLogo;
   return (
-    <span className={styles.mark}>
+    <span className={styles.mark} style={{ padding: logoInset(partner.id) + "%" }}>
       {src ? (
         <Image src={src} width={64} height={64} loading="eager" alt="" onError={() => setFailed(true)} />
       ) : partner.name[0]}

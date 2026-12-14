@@ -1,7 +1,8 @@
 "use client";
 
+import { autoUpdate, computePosition, flip, hide, offset, shift } from "@floating-ui/dom";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   KIND_TONE,
   ROLE_LABEL,
@@ -12,6 +13,7 @@ import {
 import PartnerSheet from "./PartnerSheet";
 import { usePanZoom } from "./usePanZoom";
 import { CENTER, NOVUS_RADIUS, VIEW_HEIGHT, VIEW_WIDTH, computeLayout, type EdgeLayout, type NodeLayout } from "./mapLayout";
+import { logoInset } from "./logoFit";
 
 const TONE_VAR: Record<PartnerTone, string> = {
   purple: "rgb(var(--color-purple))",
@@ -19,9 +21,17 @@ const TONE_VAR: Record<PartnerTone, string> = {
 };
 const PEACH = "rgb(var(--color-orange))";
 
-const BASE_EDGE_OPACITY: Record<EdgeLayout["type"], number> = { spoke: 0.2, intro: 0.7 };
-const ACTIVE_EDGE_OPACITY: Record<EdgeLayout["type"], number> = { spoke: 0.7, intro: 1 };
-const DIM = 0.15;
+const DIM = 0.24;
+
+function edgeOpacity(edge: EdgeLayout, focusedId: string | null) {
+  if (!focusedId) {
+    if (edge.type === "spoke") return 0.13;
+    return edge.from === "nyc-sbs" ? 0 : 0.4;
+  }
+  if (edge.from !== focusedId && edge.to !== focusedId) return 0;
+  if (edge.type === "spoke") return 0.48;
+  return focusedId === "nyc-sbs" ? 0.32 : 1;
+}
 
 // Touch devices skip the hover summary and open the full partner sheet.
 const COMPACT_QUERY = "(max-width: 767px), (pointer: coarse)";
@@ -48,6 +58,7 @@ function initialScale({ h, fit }: { w: number; h: number; fit: number }): number
 // of next.config's images.qualities, or the optimizer answers 400 and every
 // logo on the map breaks at once.
 function optimizedLogo(src: string): string {
+  if (src.endsWith(".svg")) return src;
   return `/_next/image?url=${encodeURIComponent(src)}&w=128&q=75`;
 }
 
@@ -60,8 +71,6 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
   const frameRef = useRef<HTMLDivElement>(null);
   const inView = useInView(frameRef, { once: true, amount: 0.2 });
   const drawn = reduced || inView;
-  // Hovering previews an organization; clicking or tabbing to it keeps it
-  // selected so the panel stays put while the reader moves down to it.
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const focusedId = hoveredId ?? selectedId;
@@ -82,6 +91,8 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
   const compact = useCompact();
   const svgRef = useRef<SVGSVGElement>(null);
   const sceneRef = useRef<SVGGElement>(null);
+  const anchorRef = useRef<SVGCircleElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const { zoomedIn, zoomBy, showAll, centreOn, reveal } = usePanZoom({
     svgRef,
     sceneRef,
@@ -167,11 +178,6 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
     }
   };
 
-  const edgeOpacity = (edge: EdgeLayout) => {
-    if (!focusedId) return BASE_EDGE_OPACITY[edge.type];
-    const active = edge.from === focusedId || edge.to === focusedId;
-    return active ? ACTIVE_EDGE_OPACITY[edge.type] : BASE_EDGE_OPACITY[edge.type] * DIM;
-  };
   const nodeOpacity = (id: string) => (!neighbors || neighbors.has(id) ? 1 : DIM);
   const fade = reduced ? "" : "transition-opacity duration-[250ms] ease-out";
   const mapControls = [
@@ -181,18 +187,50 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
   ];
 
   const focused = focusedId ? byId.get(focusedId) : undefined;
-  const previewOnRight = focused && (nodeById.get(focused.id)?.x ?? CENTER.x) < CENTER.x;
+  const showPreview = !compact && !sheetId && !!focused;
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    const card = cardRef.current;
+    const node = focusedId && nodeById.get(focusedId);
+    if (!showPreview || !anchor || !card || !node) return;
+
+    const dx = node.x - CENTER.x;
+    const dy = node.y - CENTER.y;
+    const placement = Math.abs(dx) / VIEW_WIDTH > Math.abs(dy) / VIEW_HEIGHT
+      ? dx < 0 ? "right" : "left"
+      : dy < 0 ? "bottom" : "top";
+    let disposed = false;
+    const stop = autoUpdate(anchor, card, () => {
+      void computePosition(anchor, card, {
+        placement,
+        middleware: [
+          // Nudge the card toward the open middle of the ellipse so the
+          // nearest logos stay visible, even as the graph is zoomed.
+          offset(({ placement, rects: { reference, floating } }) => {
+            const vertical = placement === "top" || placement === "bottom";
+            const scale = reference.width / (2 * node.r);
+            const towardCenter = -(vertical ? dx : dy) * scale;
+            const limit = Math.max(0, (vertical ? floating.width : floating.height) / 2 - reference.width / 4);
+            return { mainAxis: 24, crossAxis: Math.max(-limit, Math.min(limit, towardCenter)) };
+          }),
+          flip({ padding: 12, fallbackAxisSideDirection: "end" }),
+          shift({ padding: 12 }),
+          hide(),
+        ],
+      }).then(({ x, y, middlewareData }) => {
+        if (disposed) return;
+        card.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+        card.style.visibility = middlewareData.hide?.referenceHidden ? "hidden" : "visible";
+      });
+    }, { animationFrame: true });
+    return () => {
+      disposed = true;
+      stop();
+    };
+  }, [focusedId, nodeById, showPreview]);
+
   return (
     <div ref={frameRef} className="scroll-mt-20">
-      {!compact && focused && !sheetId && (
-        <div className="pointer-events-none sticky top-24 z-10 h-0" aria-live="polite">
-          <div className={`absolute top-2 w-[36%] max-w-sm rounded-2xl border border-white/15 bg-n-dark/95 p-5 shadow-xl ${previewOnRight ? "right-2" : "left-2"}`}>
-            <p className="font-body text-xs font-semibold uppercase tracking-widest text-n-orange">{sectorLabel(focused.sector)}</p>
-            <h3 className="mt-1 font-display text-xl font-bold leading-tight text-white">{focused.name}</h3>
-            <p className="mt-2 font-body text-sm leading-relaxed text-white/85">{focused.summary}</p>
-          </div>
-        </div>
-      )}
       <div
         className="relative overflow-hidden"
         style={compact ? { height: "min(74svh, 760px)" } : { aspectRatio: `${VIEW_WIDTH} / ${VIEW_HEIGHT}` }}
@@ -244,7 +282,7 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
             if (edge.type === "spoke") {
               const index = ringIndex.get(edge.to) ?? 0;
               return (
-                <g key={edge.key} className={fade} style={{ opacity: edgeOpacity(edge) }}>
+                <g key={edge.key} className={fade} style={{ opacity: edgeOpacity(edge, focusedId) }}>
                   <motion.path
                     d={edge.d}
                     fill="none"
@@ -257,17 +295,15 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
                 </g>
               );
             }
-            // Two dozen arrowheads at rest read as clutter, and the direction
-            // of an introduction only matters once a reader picks one out.
-            const directed = Boolean(focusedId) && (edge.from === focusedId || edge.to === focusedId);
+            const directed = focusedId !== "nyc-sbs" && (edge.from === focusedId || edge.to === focusedId);
             return (
-              <g key={edge.key} className={fade} style={{ opacity: edgeOpacity(edge) }}>
+              <g key={edge.key} className={fade} style={{ opacity: edgeOpacity(edge, focusedId) }}>
                 <path
                   d={edge.d}
                   fill="none"
                   stroke={PEACH}
-                  strokeWidth={1.8}
-                  strokeDasharray="6 5"
+                  strokeWidth={directed ? 1.8 : 1.2}
+                  strokeDasharray={directed ? "5 5" : undefined}
                   strokeLinecap="round"
                 />
                 {edge.arrow && (
@@ -286,7 +322,6 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
         <MapFlowDots nodes={layout.nodes} drawn={drawn} reduced={reduced} focusedId={focusedId} />
 
         <g aria-hidden="true" className={`pointer-events-none ${fade}`} style={{ opacity: nodeOpacity("novus") }}>
-          <circle cx={CENTER.x} cy={CENTER.y} r={NOVUS_RADIUS + 8} fill="none" stroke={PEACH} strokeOpacity={0.22} strokeWidth={1} />
           <circle cx={CENTER.x} cy={CENTER.y} r={NOVUS_RADIUS} fill="rgb(var(--color-dark))" stroke={PEACH} strokeOpacity={0.85} strokeWidth={2} />
           <image
             href="/logo.png"
@@ -315,7 +350,8 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
               tabIndex={0}
               aria-label={`${partner.name}, ${sectorLabel(partner.sector)}.${roles ? ` ${roles}.` : ""}`}
               aria-pressed={isFocused}
-              className={`group cursor-pointer outline-none ${fade}`}
+              aria-describedby={isFocused && showPreview ? "partner-preview" : undefined}
+              className={`cursor-pointer outline-none ${fade}`}
               style={{ opacity: nodeOpacity(node.id) }}
               onPointerEnter={(event) => {
                 if (event.pointerType === "mouse") hover(node.id);
@@ -334,17 +370,16 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
               onKeyDown={onNodeKey(node.id)}
             >
               <circle
+                ref={isFocused ? anchorRef : null}
                 cx={node.x}
                 cy={node.y}
-                r={node.r + 7}
-                fill="none"
-                stroke="white"
-                strokeWidth={1.5}
-                className={isFocused ? "opacity-80" : "opacity-0 group-focus-visible:opacity-100"}
+                r={node.r}
+                fill="white"
+                stroke={isFocused ? PEACH : tone}
+                strokeWidth={isFocused ? 5 : 2.5}
               />
-              <circle cx={node.x} cy={node.y} r={node.r} fill="white" stroke={tone} strokeWidth={3} />
               <NodeMark partner={partner} node={node} />
-              {(isFocused || (node.label.visible && (!neighbors || neighbors.has(node.id)))) && (
+              {(isFocused ? !showPreview : node.label.visible && (!neighbors || neighbors.has(node.id))) && (
                 <text
                   x={node.label.x}
                   y={node.label.y}
@@ -365,6 +400,22 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
 
         </g>
       </svg>
+
+      {showPreview && focused && (
+        <div key={focused.id} ref={cardRef} role="tooltip" id="partner-preview"
+          className="pointer-events-none invisible absolute left-0 top-0 z-10 w-[min(320px,42%)]">
+          <motion.div
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.12 }}
+            className="rounded-2xl border border-white/15 bg-n-dark/95 p-4 shadow-xl backdrop-blur-md"
+          >
+            <p className="font-body text-xs font-semibold uppercase tracking-widest text-n-orange">{sectorLabel(focused.sector)}</p>
+            <h3 className="mt-1 font-display text-lg font-bold leading-tight text-white">{focused.name}</h3>
+            <p className="mt-2 font-body text-sm leading-relaxed text-white/85">{focused.summary}</p>
+          </motion.div>
+        </div>
+      )}
 
       {!compact && (
         <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-xl border border-white/15 bg-n-dark/85 backdrop-blur-sm">
@@ -492,29 +543,28 @@ function MapFlowDots({
 
 function NodeMark({ partner, node }: { partner: PublicPartnership; node: NodeLayout }) {
   const src = partner.logo ? optimizedLogo(partner.logo) : null;
+  const [failed, setFailed] = useState<string | null>(null);
+  if (src && src !== failed) {
+    const radius = node.r * (1 - logoInset(partner.id) / 50);
+    return (
+      <image
+        href={src}
+        onError={() => setFailed(src)}
+        x={node.x - radius}
+        y={node.y - radius}
+        width={radius * 2}
+        height={radius * 2}
+        preserveAspectRatio="xMidYMid meet"
+        clipPath={`url(#pmap-clip-${node.id})`}
+      />
+    );
+  }
   const text = monogram(partner);
   return (
-    <>
-      <text
-        x={node.x}
-        y={node.y + 3}
-        textAnchor="middle"
-        className="fill-n-ink font-display font-bold"
-        style={{ fontSize: text.length > 4 ? 7.5 : 10 }}
-      >
-        {text}
-      </text>
-      {src && (
-        <image
-          href={src}
-          x={node.x - (node.r - 6)}
-          y={node.y - (node.r - 6)}
-          width={(node.r - 6) * 2}
-          height={(node.r - 6) * 2}
-          preserveAspectRatio="xMidYMid meet"
-          clipPath={`url(#pmap-clip-${node.id})`}
-        />
-      )}
-    </>
+    <text x={node.x} y={node.y + 3} textAnchor="middle"
+      className="fill-n-ink font-display font-bold"
+      style={{ fontSize: text.length > 4 ? 7.5 : 10 }}>
+      {text}
+    </text>
   );
 }
