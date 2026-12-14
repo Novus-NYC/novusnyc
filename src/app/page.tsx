@@ -231,38 +231,6 @@ async function LiveHomeStats() {
   return <HomeStats stats={liveHomeStats} />;
 }
 
-function PartnerGroup({ partners, label }: { partners: CommunityPartner[]; label: string }) {
-  if (!partners.length) return null;
-  return (
-    <details className="partner-group group border-t border-n-ink/20">
-      <summary className="flex cursor-pointer list-none items-center gap-3 py-5 font-display font-bold text-n-ink">
-        <h3 className="text-lg sm:text-2xl">{label}</h3>
-        <span className="font-body text-sm font-medium text-n-muted">{partners.length}</span>
-        <span aria-hidden="true" className="ml-auto hidden items-center gap-7 mix-blend-multiply group-open:invisible sm:flex">
-          {partners.slice(0, 4).map(partner => (
-            <Image key={partner.name} src={partner.logo} alt="" width={64} height={38} className="h-9 w-16 object-contain" />
-          ))}
-        </span>
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="ml-auto size-6 text-n-orange-ink sm:ml-8" stroke="currentColor" strokeWidth="1.8">
-          <path d="M3 12h18" /><path d="M12 3v18" className="group-open:hidden" />
-        </svg>
-      </summary>
-      <ul className="grid gap-x-8 pb-6 sm:grid-cols-2 lg:grid-cols-3">
-        {partners.map(partner => (
-          <li key={partner.name}>
-            <a href={partner.website} target="_blank" rel="noreferrer"
-              className="flex items-center gap-4 py-4 font-body text-sm font-semibold text-n-ink hover:underline">
-              <Image src={partner.logo} alt="" width={80} height={48} className="h-12 w-20 shrink-0 object-contain mix-blend-multiply" />
-              {partner.name}
-              {partner.website && <span aria-hidden="true" className="ml-auto text-n-orange-ink">↗</span>}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
-
 async function CommunityPartnersSection() {
   const partners = await getPublicCommunityPartners();
   const partnerByName = new Map(partners.map((partner) => [partner.name, partner]));
@@ -273,45 +241,47 @@ async function CommunityPartnersSection() {
   const importantPartners = otherPartners.filter((partner) => partner.important);
   const neighborhoodPartners = otherPartners.filter((partner) => !partner.important);
 
+  const groups = [
+    { label: "Flagship", entries: flagshipPartners },
+    { label: "Key", entries: importantPartners },
+    { label: "Neighborhood", entries: neighborhoodPartners },
+  ].filter(group => group.entries.length);
+
   return (
-    <section id="community-partners" className="home-depth-section home-partners-depth py-16 md:py-20 bg-white overflow-hidden">
-      <div className="max-w-7xl mx-auto px-5 md:px-8">
-        <div className="mb-9 grid items-end gap-5 md:grid-cols-[1.25fr_1fr]">
-          <div>
-            <p className="mb-3 font-body text-xs font-bold uppercase tracking-[0.22em] text-n-orange-ink">Community network</p>
-            <h2 className="font-display text-4xl font-bold leading-none tracking-tight text-n-ink lg:text-6xl">
-              Flagship <em className="editorial-accent text-n-orange-ink">partners</em>
-            </h2>
-          </div>
-          <div className="max-w-lg md:justify-self-end">
-            <p className="font-body leading-relaxed text-n-muted">
-              City agencies and chambers of commerce introduce Novus student teams to small business owners across New York City.
-            </p>
-            <Link href="/partners" className="mt-3 inline-block font-display text-sm font-bold text-n-orange-ink underline-offset-4 hover:underline">
-              Explore the partner network →
-            </Link>
-          </div>
+    <section id="community-partners" className="home-depth-section home-partners-depth py-16 md:py-20">
+      <div className="mx-auto grid max-w-7xl items-start gap-9 px-5 md:px-8 lg:px-16 lg:grid-cols-[2fr_3fr] lg:gap-12">
+        <div className="lg:pt-20">
+          <h2 className="font-display text-4xl font-bold leading-none tracking-tight text-n-ink lg:text-6xl">
+            Community <em className="editorial-accent text-n-orange-ink">partners</em>
+          </h2>
+          <p className="mt-5 max-w-md font-body leading-relaxed text-n-muted">
+            Local organizations introduce us to small business owners across New York City.
+          </p>
+          <Link href="/partners" className="mt-4 inline-block font-display text-sm font-bold text-n-orange-ink hover:underline">
+            Explore the partner network →
+          </Link>
         </div>
-        <ul className="flagship-wall mb-8 bg-white">
-          {flagshipPartners.map(partner => (
-            <li key={partner.name}>
-              <a href={partner.website} target="_blank" rel="noreferrer" className="group flex h-full items-center gap-5 px-4 py-5 md:flex-col md:py-10 md:text-center">
-                <span className="relative block h-16 w-24 shrink-0 md:h-24 md:w-full">
-                  <Image src={partner.logo} alt="" fill sizes="(min-width: 768px) 220px, 108px"
-                    className={getPartnerLogoClass(partner, "object-contain p-1")} />
-                </span>
-                <span className="font-display text-base font-bold leading-tight text-n-ink underline-offset-4 group-hover:underline md:text-sm lg:text-base">
-                  {partner.name}
-                </span>
-                <span aria-hidden="true" className="ml-auto text-n-orange-ink md:hidden">↗</span>
-              </a>
-            </li>
+        <fieldset className="partner-gallery">
+          <legend className="sr-only">Show partners by group</legend>
+          {groups.map(({ label, entries }, i) => (
+            <div className="contents" key={label}>
+              <input className="sr-only" type="radio" name="partner-group" id={`partner-${label}`} defaultChecked={i === 0} />
+              <label htmlFor={`partner-${label}`}>{label}</label>
+              <ul aria-label={`${label} partners`} className={`order-last hidden w-full flex-wrap justify-center gap-y-7 pt-8 ${label === "Flagship" ? "featured-marks" : ""}`}>
+                {entries.map(partner => (
+                  <li key={partner.name}>
+                    <a href={partner.website} target="_blank" rel="noreferrer" className="flex h-full flex-col items-center gap-3 px-2 text-center font-display text-sm font-bold leading-tight text-n-ink underline-offset-4 hover:underline">
+                      <span className="relative block w-full mix-blend-multiply">
+                        <Image src={partner.logo} alt="" fill sizes="(max-width: 640px) 40vw, 210px" className={getPartnerLogoClass(partner, "object-contain p-1")} />
+                      </span>
+                      {partner.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
-        <div className="border-b border-n-ink/20">
-          <PartnerGroup partners={importantPartners} label="Key partners" />
-          <PartnerGroup partners={neighborhoodPartners} label="Neighborhood partners" />
-        </div>
+        </fieldset>
       </div>
     </section>
   );
@@ -330,21 +300,17 @@ function TrackArtwork({ tech }: { tech: boolean }) {
           </div>
         </div>
       ) : (
-        <>
-          <div className="absolute left-[18%] top-[18%] aspect-square w-[44%] -rotate-12 border-[6px] border-white shadow-lg">
-            <Image fill src="/breakfast-tacos.webp" alt="" sizes="240px" className="object-cover" />
-          </div>
-          <div className="absolute right-[18%] top-[8%] w-[41%] rotate-[8deg] rounded-lg bg-white p-[1.5%] shadow-xl motion-safe:transition-transform motion-safe:duration-500 group-hover:rotate-[5deg]">
-            <p className="mb-1 text-center font-display text-[10px] font-bold uppercase tracking-widest text-n-ink">Sample post</p>
+        ["/breakfast-tacos.webp", "/buttermilk-pancakes-deluxe.webp"].map((src, index) => (
+          <div key={src} className={`absolute w-[41%] rounded-lg bg-white p-[1.5%] shadow-xl motion-safe:transition-transform motion-safe:duration-500 ${index === 0 ? "left-[13%] top-[17%] -rotate-[10deg] group-hover:-rotate-[13deg]" : "right-[13%] top-[10%] rotate-[8deg] group-hover:rotate-[11deg]"}`}>
             <div className="relative aspect-square">
-              <Image fill src="/buttermilk-pancakes-deluxe.webp" alt="" sizes="240px" className="object-cover" />
+              <Image fill src={src} alt="" sizes="240px" className="object-cover" />
             </div>
             <svg className="mt-[4%] w-full" viewBox="0 0 180 18" stroke="#302936" fill="none" strokeWidth="1.5" strokeLinejoin="round">
               <path d="M9 16 2 9C-2 3 5-1 9 4C13-1 20 3 16 9Z" fill="#ed9777" stroke="none" />
               <path d="M26 12a7 7 0 1 1 4 3l-5 1Z M46 6l15-4-5 14-3-6Z M53 10l8-8 M165 2h11v14l-5.5-4-5.5 4Z" />
             </svg>
           </div>
-        </>
+        ))
       )}
     </div>
   );

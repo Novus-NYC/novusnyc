@@ -938,7 +938,7 @@ body:has(.film-midtown) {
 }
 
 .film-avenue {
-  --film-shade: linear-gradient(0deg, #211e24 0%, #15121cbf 24%, transparent 70%), linear-gradient(90deg, #17151a91, transparent 85%);
+  --film-shade: linear-gradient(90deg, #17151ab5, #17151a70 38%, transparent 78%);
 }
 
 .timeline-parallax {
@@ -1226,25 +1226,28 @@ body:has(.film-midtown) {
   }
 }
 
-.flagship-wall {
-  display: grid;
-  border-block: 1px solid #dbcfc3;
+.partner-gallery { display: flex; flex-wrap: wrap; min-width: 0; align-items: baseline; position: relative; }
+.partner-gallery label {
+  position: static; display: block; min-width: 0;
+  flex: 1 0 30%;
+  text-align: center;
+  font: 700 clamp(.82rem, 2vw, 1.15rem) var(--font-space-grotesk), sans-serif;
+  padding-block: .75rem;
+  color: #746875;
+  border-bottom: 2px solid #e8dacd;
+  cursor: pointer;
 }
-.flagship-wall li + li { border-top: 1px solid #eee7de; }
-.partner-group summary::-webkit-details-marker { display: none; }
-
-@media (min-width: 768px) {
-  .flagship-wall { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .flagship-wall li + li { border-top: 0; }
-  .flagship-wall li { position: relative; }
-  .flagship-wall li + li::before {
-    content: "";
-    position: absolute;
-    inset: 16% auto 16% 0;
-    width: 1px;
-    background: #eee7de;
-  }
-  .flagship-wall a { text-wrap: balance; }
+.partner-gallery input:checked + label { border-color: #ac4c24; color: #9c431b; }
+.partner-gallery input:focus-visible + label { outline: 2px solid #794b74; }
+.partner-gallery input:checked + label + ul { display: flex; }
+.partner-gallery li { width: 25%; text-wrap: balance; }
+.partner-gallery li span { height: 3rem; }
+.partner-gallery .featured-marks li { width: 33.333%; }
+.partner-gallery .featured-marks li span { height: 5.5rem; }
+@media (max-width: 640px) {
+  .partner-gallery label { font-size: clamp(.75rem, 3.6vw, 1rem); }
+  .partner-gallery li, .partner-gallery .featured-marks li { width: 50%; }
+  .partner-gallery .featured-marks li span { height: 4rem; }
 }
 
 .school-logo-marquee {
@@ -2873,16 +2876,21 @@ header.novus-glass[data-clear="true"] {
   mask-image: linear-gradient(transparent, black 9rem, black 80%, transparent);
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .impact-dots {
-      animation: reveal-dots linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 32%;
-    }
+#showcase-overview .film-avenue { mask-image: linear-gradient(black 77%, transparent); }
+.impact-type {
+  font-size: clamp(2.75rem, 7vw, 5.6rem);
+  line-height: 1;
+  letter-spacing: -.055em;
+}
+@media screen and (forced-colors: none) {
+  .impact-type {
+    mask-image: radial-gradient(circle, black 51%, transparent 60%);
+    mask-size: .061em .061em;
   }
 }
-@keyframes reveal-dots {
-  from { clip-path: inset(100% 0 0); }
-  to { clip-path: inset(0); }
+
+@media (max-width: 640px) {
+  .film-avenue {
+    --film-shade: linear-gradient(90deg, #17151abd, #17151a66 68%, #17151a1c);
+  }
 }

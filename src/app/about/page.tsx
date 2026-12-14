@@ -30,8 +30,7 @@ export default async function About() {
     { value: effectiveValues.aboutWebsiteProjects, label: "Website projects", ink: "#784b75" },
     { value: effectiveValues.aboutMarketingProjects, label: "Marketing projects", ink: "#b95828" },
     { value: effectiveValues.communityOrganizations, label: "Community organizations", ink: "#67517e", href: "/partners" },
-  ].map(stat => ({ ...stat, count: parseInt(stat.value.replace(/,/g, ""), 10) || 0 }));
-  const rows = Math.max(1, ...impact.map(stat => Math.ceil(stat.count / 40)));
+  ];
 
   return (
     <>
@@ -106,36 +105,15 @@ export default async function About() {
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <h2 className="page-section-heading text-n-ink">Novus in numbers</h2>
           <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-            {impact.map(({ value, label, ink, href, count }, i) => {
-              const top = (rows - Math.floor(count / 40)) * 5;
-              return (
-                <div key={label}>
-                  <div className="font-display text-4xl font-bold tracking-tight md:text-5xl" style={{ color: ink }}>{value}</div>
-                  <div className="mt-2 min-h-12 font-body text-sm font-semibold text-n-ink">
-                    {href ? <Link href={href} className="hover:underline">{label} →</Link> : label}
-                  </div>
-                  <AnimatedSection delay={i * 0.09} direction="none" duration={0.7}>
-                    <svg viewBox={`0 0 200 ${rows*5}`} aria-hidden="true" className="w-full">
-                      <defs>
-                        <pattern id={`dots-${i}`} width="5" height="5" patternUnits="userSpaceOnUse">
-                          <circle cx="2.5" cy="2.5" r="1.7" fill="white" />
-                        </pattern>
-                        <mask id={`matrix-${i}`}>
-                          <rect width="100%" height="100%" fill={`url(#dots-${i})`} />
-                        </mask>
-                      </defs>
-                      <g mask={`url(#matrix-${i})`}>
-                        <rect width="100%" height="100%" fill="#e5d9ce" />
-                        <path className="impact-dots" fill={ink}
-                          d={`M0 ${top-5}h${(count%40)*5}v5H200V${rows*5}H0Z`} />
-                      </g>
-                    </svg>
-                  </AnimatedSection>
+            {impact.map(({ value, label, ink, href }, i) => (
+              <AnimatedSection key={label} delay={i * 0.08}>
+                <div className="impact-type font-display font-bold" style={{ color: ink }}>{value}</div>
+                <div className="mt-3 font-body font-semibold text-n-ink">
+                  {href ? <Link href={href} className="hover:underline">{label} →</Link> : label}
                 </div>
-              );
-            })}
+              </AnimatedSection>
+            ))}
           </div>
-          <p className="mt-5 font-body text-xs text-n-muted">Each colored dot represents one business, project or organization.</p>
         </div>
       </section>
 

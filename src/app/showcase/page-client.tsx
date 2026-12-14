@@ -352,12 +352,13 @@ export default function ShowcaseClient({
             </AnimatedSection>
           </div>
         </div>
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 pb-6 md:px-8">
-          <h2 className="font-display text-xl font-bold text-white">Project map</h2>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 font-body text-sm text-white/90">
-            <span><strong className="mr-1 text-n-orange">{totalBusinesses}</strong> businesses</span>
-            <Link className="hover:underline" href="/partners"><strong className="mr-1 text-n-orange">{orgPartners}</strong> community organizations →</Link>
+        <div className="mx-auto flex max-w-7xl gap-8 px-5 pb-8 font-body text-sm text-white md:gap-16 md:px-8 md:text-lg">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+            <strong className="font-display text-3xl text-n-orange md:text-4xl">{totalBusinesses}</strong> businesses
           </div>
+          <Link className="flex flex-col gap-1 hover:underline sm:flex-row sm:items-baseline sm:gap-3" href="/partners">
+            <strong className="font-display text-3xl text-n-orange md:text-4xl">{orgPartners}</strong> community organizations →
+          </Link>
         </div>
         <div id="showcase-map" className="relative h-[460px] w-full overflow-hidden md:h-[580px]">
           <NeighborhoodMap projects={mapProjects} />
