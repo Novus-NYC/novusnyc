@@ -258,7 +258,6 @@ export const partnerships: Partnership[] = [
       "The Sunnyside Shines BID introduces owners in Sunnyside to Novus and invites the team to meet merchants at its events, including the Sunnyside Night Market.",
     businesses: [
       { name: "Tangra Fusion", status: "live", url: "https://tangrafusion.com" },
-      { name: "Eggstravaganza", status: "in-progress" },
       { name: "Cardamom Indian Cuisine", status: "in-progress" },
     ],
   },

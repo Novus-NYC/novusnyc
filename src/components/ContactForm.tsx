@@ -19,8 +19,6 @@ export const LANG_LABELS: Record<Lang, string> = {
 };
 export const LANG_ORDER: Lang[] = ["en", "es", "fr", "zh", "ko", "ar"];
 
-export const FORM_LANGUAGE_EVENT = "novus:form-language";
-
 const SERVICES_BY_LANG: Record<Lang, string[]> = {
   en: ["Website Design & Development", "Social Media & Content", "Graphic Design", "Grant Research & Writing", "SEO & Google Maps Visibility", "Sales & Financial Analysis", "Other"],
   es: ["Diseño y desarrollo web", "Redes sociales y contenido", "Diseño gráfico", "Investigación y redacción de becas", "SEO y visibilidad en Google Maps", "Análisis de ventas y finanzas", "Otro"],
@@ -128,15 +126,6 @@ export default function ContactForm() {
     setLang(l);
     setErrors({});
   }
-
-  useEffect(() => {
-    const choose = (event: Event) => {
-      const next = (event as CustomEvent<Lang>).detail;
-      if (LANG_ORDER.includes(next)) switchLanguage(next);
-    };
-    window.addEventListener(FORM_LANGUAGE_EVENT, choose);
-    return () => window.removeEventListener(FORM_LANGUAGE_EVENT, choose);
-  });
 
   const c = COPY[lang];
   const serviceList = SERVICES_BY_LANG[lang];

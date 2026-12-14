@@ -1,154 +1,83 @@
-"use client";
-
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useId, useRef, useState } from "react";
-import { AwardIcon, BuildingIcon, CheckIcon, PencilIcon, UsersIcon } from "@/components/Icons";
+import Link from "next/link";
 
 const steps = [
   {
-    label: "Apply",
-    eyebrow: "Start here",
-    title: "Share your interests and availability.",
-    detail: "Start with a short application covering your school, preferred track, and availability.",
-    note: "Tell us what you want to work on and when you can contribute.",
-    icon: PencilIcon,
-    accent: "bg-n-purple",
-    soft: "bg-n-purple/10",
-    text: "text-n-purple-dark",
+    title: "Choose your track",
+    detail: "Apply for Tech, Marketing or both. Tell us what you’ve tried at school, in a club or on your own, and how much time you have each week.",
   },
   {
-    label: "Application review",
-    eyebrow: "We review applications",
-    title: "We review applications for current openings.",
-    detail: "We look at your interests, availability, and the teams that are currently onboarding. Not every applicant will have a call.",
-    note: "We will contact you if there is an opening that fits.",
-    icon: UsersIcon,
-    accent: "bg-n-orange",
-    soft: "bg-n-orange/10",
-    text: "text-n-orange-dark",
+    title: "Meet your team",
+    detail: "We review applications as teams have openings. If your interests and schedule match, we’ll email you with your team and next steps.",
   },
   {
-    label: "Onboarding email",
-    eyebrow: "If there is a fit",
-    title: "Receive your next steps by email.",
-    detail: "When there is an opening that matches your interests and availability, we will send an onboarding email with your track, team, and what to do next.",
-    note: "Applicants are onboarded as teams have room to grow.",
-    icon: CheckIcon,
-    accent: "bg-n-yellow",
-    soft: "bg-n-yellow/20",
-    text: "text-amber-700",
+    title: "Take on a project",
+    detail: "For client work, you’ll confirm the scope before we introduce you to the owner. Once the work is public, ask their permission to share it in your portfolio.",
   },
-  {
-    label: "Start a project",
-    eyebrow: "Make it real",
-    title: "Meet your team and agree on a first assignment.",
-    detail: "Work on a website or social posts for a local business, or help Novus with grant research and budgeting. Decide who will make the first draft and when the team will review it.",
-    note: "You can point to the work when you apply for future opportunities.",
-    icon: BuildingIcon,
-    accent: "bg-n-orange-dark",
-    soft: "bg-n-orange/10",
-    text: "text-n-orange-dark",
-  },
-  {
-    label: "Show your work",
-    eyebrow: "Carry it forward",
-    title: "Leave with work you can explain clearly.",
-    detail: "Keep examples of what you built, what you owned, and what changed for the business. Team leads can speak to your contribution, and strong contributors can move into leadership roles.",
-    note: "Share client work only after it is public and the owner has approved it.",
-    icon: AwardIcon,
-    accent: "bg-n-purple-dark",
-    soft: "bg-n-purple/10",
-    text: "text-n-purple-dark",
-  },
-] as const;
+];
+
+function Crossing({ index }: { index: number }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 320 106" className="w-full text-[#64445b]" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinejoin="round" strokeLinecap="round">
+      <circle cx={[119, 199, 218][index]} cy="41" r="31" fill={["#ffd1ae", "#f7e291", "#e3cedf"][index]} stroke="none" />
+      <path d="M0 78H320M0 82H320" />
+      {index === 0 ? (
+        <>
+          <path d="M8 78Q49 71 80 19Q160 113 240 19Q271 71 312 78" />
+          {[80, 240].map(x => (
+            <path key={x} d={`M${x-6} 95V23l6-9 6 9v72h-12M${x-6} 34h12M${x-6} 72h12`} fill="#fffaf2" />
+          ))}
+          {Array.from({ length: 15 }, (_, i) => {
+            const x = 90 + i * 10;
+            return <path key={x} d={`M${x} 78V${66 - 47 * ((x - 160) / 80) ** 2}`} strokeWidth="1" />;
+          })}
+        </>
+      ) : index === 1 ? (
+        <>
+          <path d="M32 97C60 -4 260 -4 288 97M41 97C70 6 250 6 279 97M28 97H47M273 97H292" />
+          {[64, 88, 112, 136, 160, 184, 208, 232, 256].map((x, i) => (
+            <path key={x} d={`M${x} 78V${[62,46,36,31,29,31,36,46,62][i]}`} />
+          ))}
+        </>
+      ) : (
+        <>
+          {[0, 1].map(side => (
+            <g key={side} transform={side ? "translate(320 0) scale(-1 1)" : undefined}>
+              <path d="M103 95V12h5v83ZM98 95h15" fill="#fffaf2" />
+              {[0, 1, 2, 3, 4].map(i => (
+                <path key={i} d={`M${14 + i * 18} 78L103 ${17 + i * 10}M108 ${17 + i * 10}L${158 - i * 10} 78`} strokeWidth="1.3" />
+              ))}
+            </g>
+          ))}
+        </>
+      )}
+      <path d="M48 100h19m-4-6h9m51 2h33m-12 5h20m75-1h26" opacity=".48" />
+    </svg>
+  );
+}
 
 export default function ApplicationJourney() {
-  const [active, setActive] = useState(0);
-  const id = useId();
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const reducedMotion = useReducedMotion();
-  const step = steps[active];
-
-  const handleKeyDown = (event: React.KeyboardEvent, index: number) => {
-    let next = index;
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % steps.length;
-    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + steps.length) % steps.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = steps.length - 1;
-    else return;
-
-    event.preventDefault();
-    setActive(next);
-    tabRefs.current[next]?.focus();
-  };
-
   return (
-    <section id="journey" className="relative overflow-hidden bg-[#fffbea] py-14" aria-labelledby="application-journey-heading">
+    <section id="journey" className="bg-[#fffaf2] py-16 md:py-20" aria-labelledby="application-journey-heading">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
-        <div className="mb-9 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="font-body mb-3 text-xs font-bold uppercase tracking-[0.22em] text-amber-700">Your Novus journey</p>
-            <h2 id="application-journey-heading" className="page-section-heading text-n-ink">Work you can put on your resume.</h2>
-          </div>
-          <p className="max-w-md font-body text-sm leading-relaxed text-n-muted md:text-right">Follow the steps from application to work you can use in college applications, interviews, and future roles.</p>
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <h2 id="application-journey-heading" className="page-section-heading text-n-ink">
+            From application to <em className="editorial-accent">first project</em>
+          </h2>
+          <Link href="/apply" className="font-display font-bold text-n-orange-ink hover:underline">Apply to Novus →</Link>
         </div>
-
-        <div
-          className="grid overflow-hidden rounded-lg border border-n-yellow/55 bg-white/70 md:grid-cols-[15rem_minmax(0,1fr)]"
-        >
-          <div role="tablist" aria-label="Novus student journey" className="grid border-b border-n-yellow/40 bg-white/45 sm:grid-cols-5 md:block md:border-b-0 md:border-r">
-            {steps.map((item, index) => {
-              const selected = active === index;
-              return (
-                <button
-                  key={item.label}
-                  ref={(element) => { tabRefs.current[index] = element; }}
-                  role="tab"
-                  id={`${id}-tab-${index}`}
-                  aria-selected={selected}
-                  aria-controls={`${id}-panel`}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setActive(index)}
-                  onKeyDown={(event) => handleKeyDown(event, index)}
-                  className={`relative flex min-h-20 items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-n-purple md:min-h-0 md:px-5 md:py-4 ${selected ? "bg-white text-n-ink" : "text-n-muted hover:bg-white/70"}`}
-                >
-                  {selected ? <motion.span layoutId={`${id}-active-step`} className={`absolute inset-y-0 left-0 w-1 ${item.accent}`} /> : null}
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${selected ? item.soft : "bg-n-bg"}`}>
-                    <item.icon className={`h-4 w-4 ${selected ? item.text : "text-n-muted"}`} aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="mt-0.5 block font-display text-sm font-bold leading-tight">{item.label}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`} tabIndex={0} className="min-h-[250px] p-6 md:p-9">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={step.label}
-                initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                className="flex h-full flex-col justify-between"
-              >
-                <div>
-                  <div className="mb-7 flex items-center gap-4">
-                    <span className={`flex h-12 w-12 items-center justify-center rounded-lg ${step.soft}`}>
-                      <step.icon className={`h-6 w-6 ${step.text}`} aria-hidden="true" />
-                    </span>
-                    <p className={`font-body text-xs font-bold uppercase tracking-[0.18em] ${step.text}`}>{step.eyebrow}</p>
-                  </div>
-                  <h3 className="max-w-xl font-display text-2xl font-bold leading-tight text-n-ink md:text-3xl">{step.title}</h3>
-                  <p className="mt-4 max-w-2xl font-body text-base leading-relaxed text-n-muted">{step.detail}</p>
-                </div>
-                <p className="mt-8 border-t border-n-border pt-4 font-body text-sm font-semibold text-n-ink">{step.note}</p>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
+        <ol className="mt-10 grid gap-y-10 md:grid-cols-3">
+          {steps.map(({ title, detail }, index) => (
+            <li key={title}>
+              <Crossing index={index} />
+              <div className="mt-5 md:pr-7">
+                <h3 className="font-display text-xl font-bold text-n-ink lg:text-2xl">
+                  {title}
+                </h3>
+                <p className="mt-3 font-body leading-relaxed text-n-muted">{detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

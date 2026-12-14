@@ -1,3 +1,4 @@
+import BackgroundFilm from "@/components/BackgroundFilm";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,11 +7,9 @@ import CoreValuesBridge from "@/components/CoreValuesBridge";
 import HistoryTimeline from "@/components/HistoryTimeline";
 import LeadershipProfiles from "@/components/LeadershipProfiles";
 import PageHeroContent from "@/components/PageHeroContent";
-import ParallaxHero from "@/components/ParallaxHero";
 import SectionProgressNav from "@/components/SectionProgressNav";
 import { aboutTimeline, aboutValues, teamMembers } from "@/data";
 import { getPublicStatSnapshot } from "@/lib/server/publicStats";
-import brooklynBridgePhoto from "../../../public/brooklyn-bridge.jpg";
 
 
 export const metadata: Metadata = {
@@ -26,6 +25,12 @@ export const metadata: Metadata = {
 
 export default async function About() {
   const { effectiveValues } = await getPublicStatSnapshot();
+  const impact = [
+    { value: effectiveValues.aboutBusinesses, label: "Businesses supported", ink: "#a14721" },
+    { value: effectiveValues.aboutWebsiteProjects, label: "Website projects", ink: "#784b75" },
+    { value: effectiveValues.aboutMarketingProjects, label: "Marketing projects", ink: "#b95828" },
+    { value: effectiveValues.communityOrganizations, label: "Community organizations", ink: "#67517e", href: "/partners" },
+  ];
 
   return (
     <>
@@ -37,24 +42,20 @@ export default async function About() {
         { id: "values", label: "Core values" },
       ]} />
       {/* ── HERO ─────────────────────────────────────────────── */}
-      <ParallaxHero
-        image={brooklynBridgePhoto}
-        alt="Brooklyn Bridge spanning the East River in New York City"
-        className="relative flex min-h-[100svh] items-center overflow-hidden pt-32 pb-20"
-        imageClassName="object-cover object-[58%_center] md:object-center"
-        parallaxRange={[0, 290]}
-      >
+      <section className="public-initial-viewport relative isolate flex min-h-[100svh] items-center overflow-hidden bg-n-dark pt-32 pb-20" data-home-dark-end="true">
+        <BackgroundFilm name="elevated" priority />
+        <div className="page-photo-hero-overlay absolute inset-0" />
         <div className="relative mx-auto w-full max-w-7xl px-5 md:px-8">
           <PageHeroContent
             eyebrow="About Novus"
-            title={<>Students doing work that <span className="text-n-orange">matters.</span></>}
+            title={<>Students doing work that <span className="editorial-accent text-n-orange">matters.</span></>}
             description="Novus connects high school and college students with real projects for NYC small businesses. Businesses get useful support; students build experience they can show."
             primaryAction={{ href: "/showcase", label: "See our work" }}
             secondaryAction={{ href: "#leadership", label: "Meet the team" }}
             accent="orange"
           />
         </div>
-      </ParallaxHero>
+      </section>
 
       {/* ── MISSION ─────────────────────────────────────────── */}
       <section id="mission" className="public-surface public-surface-lavender py-16 bg-n-bg">
@@ -100,30 +101,37 @@ export default async function About() {
       </section>
 
       {/* ── IMPACT NUMBERS ───────────────────────────────────── */}
-      <section id="impact" className="public-surface public-surface-grid py-14 bg-white">
-        <div className="max-w-7xl mx-auto px-5 md:px-8">
-          <AnimatedSection>
-            <h2 className="page-section-heading text-n-ink mb-10">Our impact</h2>
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-n-border bg-n-border md:grid-cols-4 md:gap-0 md:divide-x md:divide-n-border">
-              {[
-                { value: effectiveValues.aboutBusinesses, label: "Total\nbusinesses", color: "text-n-orange-ink" },
-                { value: effectiveValues.aboutWebsiteProjects, label: "Website\nprojects", color: "text-n-purple-ink" },
-                { value: effectiveValues.aboutMarketingProjects, label: "Marketing\nprojects", color: "text-amber-700" },
-                { value: effectiveValues.communityOrganizations, label: "Community\norganizations", color: "text-amber-700", href: "/partners" },
-              ].map((s, i) => {
-                const inner = <><p className={`mb-2 font-display text-3xl font-bold leading-none sm:text-4xl md:mb-3 md:text-5xl ${s.color}`}>{s.value}</p><p className="whitespace-pre-line font-body text-[10px] uppercase leading-relaxed tracking-[0.12em] text-n-muted">{s.label}{s.href && <span aria-hidden="true"> →</span>}</p></>;
-                return (
-                  <AnimatedSection key={s.label} delay={i * 0.06} className="flex min-h-28 flex-col justify-center bg-white px-3 py-5 text-center sm:px-5 sm:py-7 md:min-h-0 md:px-6 md:py-8">
-                    {s.href ? (
-                      <Link href={s.href} className="block rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange/60">{inner}</Link>
-                    ) : (
-                      <div>{inner}</div>
-                    )}
-                  </AnimatedSection>
-                );
-              })}
-            </div>
-          </AnimatedSection>
+      <section id="impact" className="bg-[#fff9f1] py-16">
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
+          <div className="flex items-end justify-between gap-8 border-b border-[#e3d4c8]">
+            <h2 className="page-section-heading md:shrink-0 pb-5 text-n-ink">Novus in numbers</h2>
+            <svg aria-hidden="true" viewBox="0 0 540 90" className="hidden w-full max-w-xl md:block">
+              <defs>
+                <pattern id="city-dots" width="6" height="6" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="3" r="1.9" fill="white" />
+                </pattern>
+                <mask id="city-screen">
+                  <rect width="540" height="90" fill="url(#city-dots)" />
+                </mask>
+                <linearGradient id="city-ink">
+                  <stop stopColor="#e9824d" />
+                  <stop offset="1" stopColor="#784b75" />
+                </linearGradient>
+              </defs>
+              <path mask="url(#city-screen)" fill="url(#city-ink)"
+                d="M0 84H18V72H42V78H54V60H72V66H90V48H108V72H120V54H132V30H144V66H156V48H174V60H192V42H210V66H228V54H246V36H252V24H258V6H264V24H270V36H276V60H288V48H306V72H324V54H336V30H354V66H366V48H384V60H396V42H402V30H408V18H414V30H420V42H426V66H438V54H456V72H474V48H492V60H504V72H522V78H540V90H0Z" />
+            </svg>
+          </div>
+          <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+            {impact.map(({ value, label, ink, href }, i) => (
+              <AnimatedSection key={label} delay={i * 0.08}>
+                <div className="impact-type font-display font-bold" style={{ color: ink }}>{value}</div>
+                <div className="mt-3 font-body font-semibold text-n-ink">
+                  {href ? <Link href={href} className="hover:underline">{label}&nbsp;→</Link> : label}
+                </div>
+              </AnimatedSection>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -153,7 +161,8 @@ export default async function About() {
       </section>
 
       {/* ── HISTORY ─────────────────────────────────────────── */}
-      <section id="history" className="timeline-parallax relative isolate overflow-hidden py-16">
+      <section id="history" className="timeline-parallax relative isolate overflow-clip py-16">
+        <BackgroundFilm name="midtown" />
         <div className="relative z-10 max-w-5xl mx-auto px-5 md:px-8">
           <AnimatedSection className="timeline-heading mb-10">
             <p className="font-body text-sm font-semibold text-n-orange uppercase tracking-widest mb-4">Our history</p>
@@ -167,7 +176,7 @@ export default async function About() {
       </section>
 
       {/* ── CORE VALUES ────────────────────────────────────── */}
-      <section id="values" className="public-surface public-surface-sand py-16 bg-n-bg">
+      <section id="values" className="public-surface public-surface-sand before:content-none py-16 bg-n-bg">
         <div className="max-w-7xl mx-auto px-5 md:px-8">
           <AnimatedSection className="mb-10">
             <h2 className="page-section-heading text-n-ink">Our core values</h2>

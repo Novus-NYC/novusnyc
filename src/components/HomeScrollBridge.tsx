@@ -1,5 +1,6 @@
 "use client";
 
+import BackgroundFilm from "@/components/BackgroundFilm";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useParallax } from "@/hooks/useParallax";
@@ -8,7 +9,8 @@ interface HomeScrollBridgeProps {
   eyebrow: string;
   title: string;
   detail: string;
-  imageSrc: string;
+  imageSrc?: string;
+  film?: "crossing" | "cafe";
   index: number;
 }
 
@@ -32,6 +34,7 @@ export default function HomeScrollBridge({
   title,
   detail,
   imageSrc,
+  film,
   index,
 }: HomeScrollBridgeProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -57,19 +60,21 @@ export default function HomeScrollBridge({
     <section
       ref={sectionRef}
       className={`home-scroll-bridge home-scroll-bridge-${index}`}
-      style={{ backgroundImage: `url(${imageSrc})` }}
+      style={imageSrc ? { backgroundImage: `url(${imageSrc})` } : undefined}
     >
-      <motion.div
-        aria-hidden="true"
-        className="home-scroll-bridge-mobile-media"
-        style={isMobile
-          ? {
-            backgroundImage: `url(${imageSrc})`,
-            y: imageY,
-            willChange: imageParallaxEnabled ? "transform" : "auto",
-          }
-          : { backgroundImage: `url(${imageSrc})` }}
-      />
+      {film ? <BackgroundFilm name={film} /> : (
+        <motion.div
+          aria-hidden="true"
+          className="home-scroll-bridge-mobile-media"
+          style={isMobile
+            ? {
+              backgroundImage: `url(${imageSrc})`,
+              y: imageY,
+              willChange: imageParallaxEnabled ? "transform" : "auto",
+            }
+            : { backgroundImage: `url(${imageSrc})` }}
+        />
+      )}
       <motion.div
         className="home-scroll-bridge-copy"
         style={isMobile

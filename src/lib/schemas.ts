@@ -1,3 +1,5 @@
+import { MARKETING_SUBTRACKS, MARKETING_TRACK } from "@/data";
+
 /**
  * Lightweight field-level validation for all public forms.
  * Returns { success: true } or { success: false, errors: Record<field, message> }.
@@ -91,8 +93,8 @@ export function validateApplicationForm(
     addError(errors, "referralName", required(data.referralName, "Enter their name"));
   }
   if (data.tracks.length === 0) errors.tracks = "Select at least one track";
-  if (data.tracks.includes("Marketing & Strategy")) {
-    addError(errors, "marketingSubtrack", required(data.marketingSubtrack, "Choose a marketing focus area"));
+  if (data.tracks.includes(MARKETING_TRACK) && !MARKETING_SUBTRACKS.some(({ title }) => title === data.marketingSubtrack)) {
+    errors.marketingSubtrack = "Choose a marketing focus area";
   }
   if (data.hasResume === null) errors.hasResume = "Indicate whether you have a resume";
   if (data.hasResume === false) {

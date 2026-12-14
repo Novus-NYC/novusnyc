@@ -22,6 +22,7 @@ export default function CountUp({ end, suffix = "", prefix = "", duration = 1600
       setCount(end);
       return;
     }
+    let frame: number;
     let startTime: number | null = null;
 
     const step = (timestamp: number) => {
@@ -29,10 +30,11 @@ export default function CountUp({ end, suffix = "", prefix = "", duration = 1600
       const progress = Math.min((timestamp - startTime) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
       setCount(Math.floor(eased * end));
-      if (progress < 1) requestAnimationFrame(step);
+      if (progress < 1) frame = requestAnimationFrame(step);
     };
 
-    requestAnimationFrame(step);
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
   }, [isInView, end, duration, reduced]);
 
   return (

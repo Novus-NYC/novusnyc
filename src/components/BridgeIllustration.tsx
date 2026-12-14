@@ -49,6 +49,8 @@ function Tower({ x }: { x: number }) {
 
   return (
     <g className="bridge-tower">
+      {/* Opaque underlay hides rear cables and water beneath the shaded faces. */}
+      <path stroke="none" fill="rgb(var(--color-bg))" d={`M${capL} ${capTop} l${dx} ${dy} H${capR + dx} V${TOWER_TOP + 6 + dy} h-5 V${FOOT + dy} L${r} ${FOOT} H${l} V${capTop} Z`} />
       {/* side face, turned away from the light */}
       <path className="bridge-shade" d={`M${r} ${TOWER_TOP + 6} L${r + dx} ${TOWER_TOP + 6 + dy} V${FOOT + dy} L${r} ${FOOT} Z`} />
       {/* top of the cap */}
@@ -61,7 +63,7 @@ function Tower({ x }: { x: number }) {
       <path className="bridge-face" d={`M${capL} ${capTop} H${capR} V${TOWER_TOP + 6} H${capL} Z`} />
       {/* front face edges */}
       <path d={`M${l} ${TOWER_TOP + 6} V${FOOT} M${r} ${TOWER_TOP + 6} V${FOOT}`} />
-      <path className="bridge-fine" d={`M${l} ${TOWER_TOP + 30} H${r} M${l} ${DECK - 2} H${r}`} />
+      <path className="bridge-fine" d={`M${l} ${TOWER_TOP + 12} H${r}`} />
       {/* twin pointed arches */}
       {[0, 1].map((i) => {
         const al = l + 6 + i * 25;
@@ -110,8 +112,8 @@ export default function BridgeIllustration({ active = null }: { active?: number 
   }));
   const end = TOWERS[0] - HALF;
   front.push(
-    { p0: { x: 0, y: DECK - 6 }, p1: { x: end / 2, y: 140 }, p2: { x: end, y: SADDLE_Y } },
-    { p0: { x: W - end, y: SADDLE_Y }, p1: { x: W - end / 2, y: 140 }, p2: { x: W, y: DECK - 6 } },
+    { p0: { x: 0, y: DECK }, p1: { x: end / 2, y: 140 }, p2: { x: end, y: SADDLE_Y } },
+    { p0: { x: W - end, y: SADDLE_Y }, p1: { x: W - end / 2, y: 140 }, p2: { x: W, y: DECK } },
   );
   const back = front.map(shiftSpan);
   const backDeck = DECK + DEPTH.y;
@@ -137,6 +139,19 @@ export default function BridgeIllustration({ active = null }: { active?: number 
       strokeLinejoin="round"
       className="bridge-illustration w-full"
     >
+      <g className="bridge-water">
+        {[0, 1, 2].map((row) => (
+          <path
+            key={row}
+            d={Array.from({ length: 10 }, (_, i) => {
+              const x = 24 + i * 120 + row * 34;
+              const y = DECK + 30 + row * 9;
+              return `M${x} ${y} q12 -5 24 0 t24 0`;
+            }).join(" ")}
+          />
+        ))}
+      </g>
+
       {/* back plane: cables, hangers and stays behind the towers */}
       <Plane spans={back} deckY={backDeck} back />
 
@@ -160,19 +175,6 @@ export default function BridgeIllustration({ active = null }: { active?: number 
         <path d={`M0 ${DECK} H${W}`} />
         <path d={`M0 ${DECK + 12} H${W}`} />
         <path className="bridge-fine" d={truss} />
-      </g>
-
-      <g className="bridge-water">
-        {[0, 1, 2].map((row) => (
-          <path
-            key={row}
-            d={Array.from({ length: 10 }, (_, i) => {
-              const x = 24 + i * 120 + row * 34;
-              const y = DECK + 30 + row * 9;
-              return `M${x} ${y} q12 -5 24 0 t24 0`;
-            }).join(" ")}
-          />
-        ))}
       </g>
     </svg>
   );

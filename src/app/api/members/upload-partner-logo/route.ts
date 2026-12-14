@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   if (uploadError) return NextResponse.json({ error: "upload_failed", detail: uploadError.message }, { status: 500 });
 
   const { data: urlData } = sb.storage.from("partner-logos").getPublicUrl(path);
-  const logoUrl = urlData.publicUrl;
+  const logoUrl = `${urlData.publicUrl}?v=${Date.now()}`;
   const { data: updated, error: updateError } = await sb.from("bids")
     .update({ logo_path: path, logo_url: logoUrl, updated_at: new Date().toISOString() })
     .eq("id", partnerId)

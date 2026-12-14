@@ -1,3 +1,4 @@
+import CountUp from "./CountUp";
 import Link from "next/link";
 
 interface Stat {
@@ -13,12 +14,13 @@ export default function HomeStats({ stats }: { stats: Stat[] }) {
     <div className="max-w-6xl mx-auto px-5 md:px-8">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         {stats.map((s) => {
+          const number = s.value.match(/^([0-9,]+)([+]?)$/);
           const content = (
             <>
-              <div className="mb-1.5 font-display text-3xl font-bold text-n-orange md:text-4xl">
-                {s.value}
+              <div className="mb-1.5 font-display text-[clamp(2.25rem,4.4vw,3.5rem)] leading-none font-bold tracking-tight text-n-orange">
+                {number ? <CountUp end={Number(number[1].replaceAll(",", ""))} suffix={number[2]} duration={1050} /> : s.value}
               </div>
-              <div className="font-body text-[10px] uppercase tracking-[0.14em] text-white/75 md:text-xs">
+              <div className="font-body text-[9px] uppercase tracking-[0.12em] text-white/90 md:text-[11px]">
                 {s.label}
                 {s.href && <span aria-hidden="true" className="ml-1">→</span>}
               </div>

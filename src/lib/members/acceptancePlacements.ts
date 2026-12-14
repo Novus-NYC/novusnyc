@@ -25,31 +25,22 @@ export interface AcceptancePlacement {
 
 export const ACCEPTANCE_PLACEMENTS: AcceptancePlacement[] = [
   {
-    id: "outreach",
-    label: "Small Business Outreach",
-    department: "Marketing",
-    templateKey: "acceptance_outreach",
-    interviewTemplateKey: "acceptance_interview_outreach",
-    needsWhatsapp: true,
-    subtrack: "Small Business Outreach",
-  },
-  {
     id: "social",
-    label: "Social Media & Branding",
+    label: "Social Media",
     department: "Marketing",
     templateKey: "acceptance_social",
     interviewTemplateKey: "acceptance_interview_social",
     needsWhatsapp: true,
-    subtrack: "Novus Social Media & Branding",
+    subtrack: "Social Media",
   },
   {
     id: "grants",
-    label: "Grants & Funding",
+    label: "Grant Writing",
     department: "Marketing",
     templateKey: "acceptance_grants",
     interviewTemplateKey: "acceptance_interview_grants",
     needsWhatsapp: true,
-    subtrack: "Grants & Funding",
+    subtrack: "Grant Writing",
   },
   {
     id: "ambassadors",

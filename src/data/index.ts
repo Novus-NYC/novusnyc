@@ -16,33 +16,22 @@ export type TrackName = (typeof TRACK_NAMES)[number];
 /** The track whose members pick a focus area. Matches TRACK_NAMES exactly. */
 export const MARKETING_TRACK: TrackName = "Marketing & Strategy";
 
-/**
- * Marketing's four focus areas. Applicants choose one; the same titles and
- * descriptions render on /join, so both surfaces read from here.
- */
-// `serves` is the distinction people kept having to ask about: some of this work
-// is for the businesses we take on as clients, and some of it keeps Novus itself
-// running. Shown on the join page so nobody has to infer it from the title.
+/** Shared by the student page and application. Applicants choose one focus. */
 export const MARKETING_SUBTRACKS = [
   {
-    title: "Small Business Outreach",
+    title: "Social Media",
     serves: "For our clients",
-    desc: "Find and connect with small businesses that could benefit from Novus's marketing and web services.",
+    desc: "The Project Lead works with the business owner. The Content Writer and Designer create each post together. The writer plans the calendar, writes the copy and schedules posts. The designer creates the visuals.",
   },
   {
-    title: "Novus Social Media & Branding",
-    serves: "For our clients",
-    desc: "Create promotional materials and social content for partnering small businesses, and manage Novus's own public-facing platforms.",
-  },
-  {
-    title: "Grants & Funding",
-    serves: "For Novus itself",
-    desc: "Research funding opportunities, build grant templates, support grant writing, and track the impact funders ask about — all of it funding Novus's own work.",
+    title: "Grant Writing",
+    serves: "For clients and Novus",
+    desc: "Find grants for local businesses and Novus, check eligibility, and draft proposals. Help explain what each project will cost and who it will serve.",
   },
   {
     title: "Novus Ambassadors",
     serves: "For Novus itself",
-    desc: "Build relationships with schools, student organizations, pipeline programs, and community partners to recruit future Novus members.",
+    desc: "Meet with school clubs and community groups to introduce Novus and help students get involved.",
   },
 ] as const;
 
@@ -59,7 +48,7 @@ export const communityPartners = [
   { name: "Cypress Hills Local Development Corporation", logo: "/partners/logos/cypress-hills-ldc.png", website: "https://www.cypresshills.org/", important: true },
   { name: "Bayside Village BID", logo: "/partners/logos/bayside-village-bid.png", website: "https://www.baysidevillagebid.com/", important: true },
   { name: "Forest Avenue BID", logo: "/partners/logos/forest-avenue-bid.png", website: "https://forestavenuebid.com/", important: true },
-  { name: "Park Slope Fifth Avenue BID", logo: "/partners/logos/park-slope-fifth-avenue-bid.jpg", website: "https://parkslopefifthavenuebid.com/", important: true },
+  { name: "Park Slope Fifth Avenue BID", logo: "/partners/logos/park-slope-fifth-avenue-bid.png", website: "https://parkslopefifthavenuebid.com/", important: true },
   { name: "Sunnyside Shines BID", logo: "/partners/logos/sunnyside-shines-bid.png", website: "https://sunnysideshines.org/", important: true },
   { name: "Greater Jamaica Development Corporation", logo: "/partners/logos/greater-jamaica-development.png", website: "https://gjdc.org/", important: false },
   { name: "Bay Ridge 5th Avenue BID", logo: "/partners/logos/bay-ridge-5th-avenue-bid.png", website: "https://www.bayridgebid.com/", important: false },
@@ -428,7 +417,7 @@ export const joinTracks = [
     tagColor: "bg-n-orange/25 text-n-ink",
     iconColor: "text-n-orange-dark",
     iconBg: "bg-n-orange/25",
-    description: "Create social posts, connect with business owners, write grant proposals, or recruit students for Novus.",
+    description: "Create social posts, write grant proposals, or recruit students for Novus.",
     subdepartments: MARKETING_SUBTRACKS,
     skills: [
       "Experience with social media or content creation",
@@ -437,8 +426,8 @@ export const joinTracks = [
     ],
     doWhat: [
       "Plan social posts, design graphics and share drafts for feedback",
-      "Build visible work for Novus, community partners, and local businesses",
-      "Collaborate with a team on creative, research, outreach, and growth projects",
+      "Research grants and draft proposals with your team",
+      "Introduce Novus to students at schools and clubs",
     ],
   },
 ];
@@ -446,7 +435,7 @@ export const joinTracks = [
 export const joinFaqs = [
   {
     q: "Is this paid?",
-    a: "No. Novus is a nonprofit and all roles are volunteer. You get real project experience, portfolio work, references, and the opportunity to move into a leadership role.",
+    a: "No. All student roles at Novus are volunteer positions.",
   },
   {
     q: "What skills are helpful?",
@@ -466,15 +455,15 @@ export const joinFaqs = [
   },
   {
     q: "Can college students apply?",
-    a: "Yes. We recruit from CUNY schools and colleges across the country. College students often move into team lead roles.",
+    a: "Yes. We recruit from CUNY schools and colleges across the country.",
   },
   {
     q: "What kinds of projects can I work on?",
-    a: "Projects can include website development, social media and branding, grant and funding research, ambassador work, small business outreach, financial analysis, and neighborhood work. Your track and interests help guide your assignment.",
+    a: "You might build a website for a local shop, plan a month of social posts, draft a grant proposal, or introduce Novus to businesses and schools.",
   },
   {
     q: "How do I apply for Marketing?",
-    a: "Select Marketing & Strategy on the application. Then choose one focus area from Small Business Outreach, Social Media, Grant Writing, or Novus Ambassadors.",
+    a: "Select Marketing & Strategy on the application. Then choose Social Media, Grant Writing, or Novus Ambassadors.",
   },
   {
     q: "Can I choose my track?",
@@ -486,7 +475,7 @@ export const joinFaqs = [
   },
   {
     q: "Will I work directly with business owners?",
-    a: "Many members do. Project teams share updates with clients and some NYC members can join optional in-person visits. You will always have support from a project lead.",
+    a: "Many members do. Project teams share updates with clients and some NYC members can join optional in-person visits.",
   },
   {
     q: "Can I use my work in a portfolio?",
@@ -494,7 +483,7 @@ export const joinFaqs = [
   },
   {
     q: "Can I stay involved after a project ends?",
-    a: "Absolutely. Members can take on another project, mentor newer students, help with recruiting, or pursue leadership roles as they gain experience.",
+    a: "Yes. Let your team know when you’re available and what you’d like to work on next. New assignments depend on current openings.",
   },
   {
     q: "Do you accept students outside New York City?",
@@ -502,6 +491,6 @@ export const joinFaqs = [
   },
   {
     q: "What should I include in my application?",
-    a: "Tell us about your interests, relevant coursework or experience, and what you hope to learn. A résumé is optional for Analyst applicants and required for consideration above Analyst.",
+    a: "Choose your track and share your school and grade. Attach a résumé if you have one. If you apply without one, describe the tools you’ve used and an accomplishment or goal you care about.",
   },
 ];

@@ -88,6 +88,33 @@ export default function TracksTabbed() {
   const track = orderedTracks[active];
   const preview = TRACK_PREVIEWS[track.name as keyof typeof TRACK_PREVIEWS];
 
+  const details = (
+    <div className="grid gap-7 sm:grid-cols-2">
+      <div>
+        <p className="font-body text-xs font-semibold text-n-ink/70 uppercase tracking-widest mb-3">Responsibilities</p>
+        <ul className="space-y-2.5">
+          {track.doWhat.map((item) => (
+            <li key={item} className="flex items-start gap-2.5 font-body text-sm text-n-ink/75 leading-relaxed">
+              <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-[0.4rem] ${preview.accent}`} />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p className="font-body text-xs font-semibold text-n-ink/70 uppercase tracking-widest mb-3">Who fits in</p>
+        <ul className="space-y-2.5">
+          {track.skills.map((item) => (
+            <li key={item} className="flex items-start gap-2.5 font-body text-sm text-n-ink/70 leading-relaxed">
+              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-n-ink/35 flex-shrink-0 mt-[0.4rem]" />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+
   const tabId = (index: number) => `${uid}-tab-${index}`;
   const panelId = `${uid}-panel`;
 
@@ -174,7 +201,7 @@ export default function TracksTabbed() {
                 </div>
 
                 {"subdepartments" in track && track.subdepartments ? (
-                  <div className={`mb-7 border-y ${preview.border} py-5`}>
+                  <div className={`border-t ${preview.border} pt-5`}>
                     <p className={`font-body text-xs font-semibold uppercase tracking-widest ${preview.text} mb-4`}>
                       Marketing & Strategy · Pick one focus on the application
                     </p>
@@ -196,34 +223,12 @@ export default function TracksTabbed() {
                   </div>
                 ) : null}
 
-                <div className="grid gap-7 sm:grid-cols-2">
-                  <div>
-                    <p className="font-body text-xs font-semibold text-n-ink/70 uppercase tracking-widest mb-3">Responsibilities</p>
-                    <ul className="space-y-2.5">
-                      {track.doWhat.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5 font-body text-sm text-n-ink/75 leading-relaxed">
-                          <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-[0.4rem] ${preview.accent}`} />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="font-body text-xs font-semibold text-n-ink/70 uppercase tracking-widest mb-3">Who fits in</p>
-                    <ul className="space-y-2.5">
-                      {track.skills.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5 font-body text-sm text-n-ink/70 leading-relaxed">
-                          <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-n-ink/35 flex-shrink-0 mt-[0.4rem]" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                {!track.subdepartments && details}
               </div>
 
               <div className="space-y-6">
                 <ProjectPreview trackName={track.name as keyof typeof TRACK_PREVIEWS} />
+                {track.subdepartments && details}
               </div>
             </div>
           </motion.div>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import AnimatedSection from "@/components/AnimatedSection";
 import BrandTexture from "@/components/BrandTexture";
 import ParallaxHero from "@/components/ParallaxHero";
@@ -9,16 +8,6 @@ import BusinessProcessTimeline from "@/components/BusinessProcessTimeline";
 import ContactForm from "@/components/ContactForm";
 import FaqAccordion from "@/components/FaqAccordion";
 import AudienceHero from "@/components/AudienceHero";
-import FormLanguageChips from "@/components/FormLanguageChips";
-import { getPublicCommunityPartners } from "@/lib/server/publicPartners";
-import {
-  GlobeIcon,
-  SmartphoneIcon,
-  DollarIcon,
-  SearchIcon,
-  TrendingUpIcon,
-  PencilIcon,
-} from "@/components/Icons";
 import petiteDumplingStorefront from "../../../public/petite-dumpling-storefront.jpg";
 
 export const metadata: Metadata = {
@@ -35,76 +24,40 @@ export const metadata: Metadata = {
 
 const SERVICES = [
   {
-    icon: GlobeIcon,
-    title: "Website design and development",
-    summary: "We build your website from scratch, or fix the one you have.",
-    color: "text-n-purple",
-    bg: "bg-blue-50",
-    details: [
-      "Custom website built or redesigned from scratch",
-      "Mobile-friendly, fast-loading pages with clear service and contact sections",
-      "Ongoing updates and maintenance after launch",
-    ],
+    title: "Websites",
+    summary: "We can build a new site or update yours so customers can read your menu, book an appointment or place an order.",
+    icon: "M4 5h32v25H4zM4 12h32M9 8.5h1m4 0h1M10 18h12m-12 5h7M24 21l12 5-5 2 3 6-3 1-3-6-4 4Z",
+    details: ["Design pages around the services you offer", "Connect booking and contact forms", "Test on phones and computers before launch"],
   },
   {
-    icon: SearchIcon,
-    title: "Google Search and Maps visibility",
-    summary: "Show up when customers search for you on Google and Maps.",
-    color: "text-n-purple",
-    bg: "bg-blue-50",
-    details: [
-      "Google Business Profile setup and optimization",
-      "Yelp and Apple Maps listing cleanup",
-      "Website improvements for search ranking",
-    ],
+    title: "Google Search and Maps",
+    summary: "We check what customers see when they look you up, from your opening hours to the pin on the map.",
+    icon: "M20 25S11 16 11 11a9 9 0 0 1 18 0c0 5-9 14-9 14Zm0-17a3 3 0 1 0 .1 0M10 20H7L3 34h34l-4-14h-3M5 29l10-5m-2 10 14-8 9 5",
+    details: ["Set up or update your Google Business Profile", "Correct listings on Yelp and Apple Maps", "Write page titles that describe your services and location"],
   },
   {
-    icon: SmartphoneIcon,
-    title: "Social media and content",
-    summary: "A posting plan and real content, not a strategy deck you'll never use.",
-    color: "text-n-orange",
-    bg: "bg-orange-50",
-    details: [
-      "Weekly posting plan based on your goals",
-      "Original short videos and graphics using your story",
-      "Simple tracking so you know what's working",
-    ],
+    title: "Social media",
+    summary: "A writer and designer plan posts together, then send you the images, captions and posting schedule for review.",
+    icon: "M8 7V3h28v27h-4M3 9h26v27H3zM3 28l8-9 6 6 4-4 8 8M21 14a2 2 0 1 0 .1 0M8 32h9",
+    details: ["Plan around events and seasonal specials", "Turn your photos into posts and stories", "Review which posts customers respond to"],
   },
   {
-    icon: PencilIcon,
     title: "Graphic design",
-    summary: "Print and digital materials your customers actually take home.",
-    color: "text-n-orange",
-    bg: "bg-orange-50",
-    details: [
-      "Menu design and layout for restaurants and cafés",
-      "Flyers, signage, and promotional materials",
-      "Business cards, loyalty cards, and branded templates",
-    ],
+    summary: "We can lay out a takeout menu, design a window sign or make a flyer you can update for your next event.",
+    icon: "M4 4h12v31H4ZM4 10h5m-5 6h3m-3 6h5m-5 6h3M19 27 29 4l7 3-10 23-7 6ZM27 9l7 3M19 27l7 3",
+    details: ["Match your colors, logo and type", "Prepare files for print and social media", "Share editable templates for future updates"],
   },
   {
-    icon: TrendingUpIcon,
-    title: "Sales and financial analysis",
-    summary: "We go through your numbers and tell you what they actually mean.",
-    color: "text-amber-500",
-    bg: "bg-amber-50",
-    details: [
-      "Sales and revenue trend breakdowns",
-      "Nearby competitor and pricing comparison",
-      "Clear recommendations for pricing and operations",
-    ],
+    title: "Sales analysis",
+    summary: "We use your sales records to see which items sell best and when business tends to slow down.",
+    icon: "M4 4v31h33M10 30v-9h5v9zm10 0V16h5v14zm10 0V12h5v18zM9 15l8-6 5 2 11-8m-6 0h6v5",
+    details: ["Compare sales across months or seasons", "Break down revenue by product or service", "Compare prices with nearby businesses"],
   },
   {
-    icon: DollarIcon,
     title: "Grant research and writing",
-    summary: "We find the grants, write the application, and hand it to you to sign.",
-    color: "text-amber-500",
-    bg: "bg-amber-50",
-    details: [
-      "Grant eligibility research for your business",
-      "Full application drafting, including writing, budget, and materials",
-      "Deadline tracking and final submission prep",
-    ],
+    summary: "We check which grants you may qualify for and help draft the application for you to review and submit.",
+    icon: "M7 3h17l8 8v10M7 3v33h14M24 3v9h8M12 16h13M12 22h7m-7 6h5M29 21a8 8 0 1 0 .1 0M25 29l3 3 5-6",
+    details: ["Check eligibility and deadlines", "Outline project costs and who the grant would benefit", "Organize supporting documents and draft responses"],
   },
 ] as const;
 
@@ -169,20 +122,7 @@ const PARTNER_FAQ_CATEGORIES = [
   { title: "Support and referrals", items: PARTNER_FAQS.slice(10) },
 ];
 
-const TRUSTED_PARTNER_NAMES = new Set([
-  "NYC Small Business Services",
-  "NYC Small Business Resource Network",
-  "Manhattan Chamber of Commerce",
-  "Brooklyn Chamber of Commerce",
-  "Bronx Chamber of Commerce",
-  "Queens Chamber of Commerce",
-  "Staten Island Chamber of Commerce",
-]);
-
-export default async function Partners() {
-  const trustedPartners = (await getPublicCommunityPartners()).filter((partner) =>
-    TRUSTED_PARTNER_NAMES.has(partner.name),
-  );
+export default function Services() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -202,7 +142,6 @@ export default async function Partners() {
         { id: "contact", label: "Get support" },
         { id: "process", label: "Our process" },
         { id: "services", label: "Services" },
-        { id: "community", label: "Partners" },
         { id: "faq", label: "FAQ" },
       ]} />
       <script
@@ -213,21 +152,20 @@ export default async function Partners() {
       <ParallaxHero
         image={petiteDumplingStorefront}
         alt="Petite Dumpling storefront in Park Slope, Brooklyn"
-        className="audience-hero relative flex min-h-[92svh] items-center overflow-hidden pt-32 pb-20"
+        className="audience-hero relative flex min-h-[100svh] items-center overflow-hidden pt-32 pb-20"
         imageClassName="object-cover object-[60%_center] md:object-center"
-        mediaClassName="absolute -inset-y-[16vh] inset-x-0"
+        mediaClassName="absolute inset-x-0 top-[min(-16vh,-161px)] bottom-[min(-16vh,-41px)]"
         parallaxRange={[160, -40]}
       >
         <div className="relative mx-auto w-full max-w-7xl px-5 md:px-8">
           <AudienceHero
-            eyebrow="For NYC small businesses"
-            title={<>Free websites, tools, and marketing for <span className="text-[#f6e692]">your small business.</span></>}
-            description="Novus is a student-run nonprofit helping small businesses across NYC. Tell us what you need, and we’ll connect you with a team that can help."
+            eyebrow="Student-led support"
+            title={<>Free websites, tools, and marketing for <span className="editorial-accent text-n-orange">your small business.</span></>}
+            description="Tell us what you’d like to improve. We’ll talk through your goals and see how a Novus student team can help."
             primaryAction={{ href: "#contact", label: "Request free support" }}
             secondaryAction={{ href: "/showcase", label: "See our work" }}
-            accent="yellow"
+            accent="orange"
           />
-          <FormLanguageChips />
         </div>
       </ParallaxHero>
 
@@ -253,27 +191,28 @@ export default async function Partners() {
       <BusinessProcessTimeline />
 
       {/* ── SERVICES 2×3 GRID ──────────────────────────────── */}
-      <section id="services" className="public-surface public-surface-grid py-16 bg-white">
+      <section id="services" className="py-16 bg-[#fffdf9]">
         <div className="max-w-7xl mx-auto px-5 md:px-8">
           <AnimatedSection className="mb-10">
             <h2 className="page-section-heading text-n-ink">
               What we build for small businesses
             </h2>
             <p className="font-body text-n-muted mt-3 max-w-xl">
-              Your student team scopes the work with you, shares regular updates, and hands over clear, usable deliverables at the end of the project.
+              Open a service to see what your student team can help with.
             </p>
           </AnimatedSection>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid md:grid-cols-2 gap-x-12">
             {SERVICES.map((service, i) => (
               <AnimatedSection key={service.title} delay={i * 0.06}>
-                <details className="group h-full rounded-2xl border border-n-border bg-n-bg px-5 py-5 transition duration-200 hover:-translate-y-0.5 hover:border-n-orange/60 hover:shadow-[0_8px_20px_rgba(31,36,42,0.08)]">
+                <details className="group border-t border-[#d8cec6] py-6">
                   <summary className="list-none cursor-pointer">
-                    <div className="flex items-start gap-3">
-                      <span className={`w-10 h-10 rounded-xl ${service.bg} flex items-center justify-center shrink-0`}>
-                        <service.icon className={`w-4 h-4 ${service.color}`} />
-                      </span>
+                    <div className="flex items-start gap-4">
+                      <svg aria-hidden="true" className="h-10 w-10 shrink-0" viewBox="0 0 40 40" fill="none" stroke="#3d303d" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+                        <circle cx="20" cy="20" r="16" fill={["#e8d9e9", "#ffdbc0", "#f9e8a7"][Math.floor(i / 2)]} stroke="none" />
+                        <path d={service.icon} />
+                      </svg>
                       <div className="flex-1 min-w-0">
-                        <span className="block font-display font-bold text-n-ink text-base leading-tight">
+                        <span className="block font-display font-bold text-n-ink text-xl leading-tight">
                           {service.title}
                         </span>
                         <span className="block font-body text-sm text-n-muted mt-1 leading-relaxed">
@@ -285,7 +224,7 @@ export default async function Partners() {
                       </svg>
                     </div>
                   </summary>
-                  <div className="accordion-body mt-4 pl-[3.25rem]">
+                  <div className="accordion-body mt-4 pl-14">
                     <ul className="list-disc pl-5 space-y-1.5 font-body text-sm text-n-muted">
                       {service.details.map((detail) => (
                         <li key={detail}>{detail}</li>
@@ -296,53 +235,6 @@ export default async function Partners() {
               </AnimatedSection>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ── TRUST SIGNALS ──────────────────────────────────── */}
-      <section id="community" className="relative isolate overflow-hidden py-16 bg-[#fef6f0]">
-        <BrandTexture tone="peach" />
-        <div className="relative z-10 max-w-7xl mx-auto px-5 md:px-8">
-          <AnimatedSection className="mb-8 md:mb-10 text-center">
-            <p className="font-body text-xs uppercase tracking-[0.22em] text-n-orange font-bold mb-3">
-              Community connections
-            </p>
-            <h2 className="page-section-heading text-n-ink">
-              Connected to the organizations that serve NYC businesses.
-            </h2>
-          </AnimatedSection>
-          <AnimatedSection>
-            <div className="mobile-logo-row grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 md:gap-4">
-              {trustedPartners.map((partner) => (
-                <a
-                  key={partner.name}
-                  href={partner.website}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex min-h-32 flex-col items-center justify-center border border-n-border bg-n-bg px-3 py-5 rounded-lg transition duration-200 hover:-translate-y-0.5 hover:border-n-orange/60 hover:bg-white hover:shadow-[0_8px_18px_rgba(31,36,42,0.06)]"
-                  aria-label={`Visit ${partner.name}`}
-                >
-                  <Image
-                    src={partner.logo}
-                    alt={partner.name}
-                    width={180}
-                    height={90}
-                    className="max-h-12 w-full object-contain transition duration-200 group-hover:brightness-110"
-                  />
-                  <span className="mt-3 flex min-h-[2.35em] items-center text-center font-body text-[11px] font-semibold leading-snug text-n-ink">
-                    {partner.name}
-                  </span>
-                </a>
-              ))}
-            </div>
-            <Link
-              href="/partners"
-              className="mt-6 inline-flex items-center font-display text-sm font-bold text-n-orange-ink underline-offset-4 hover:underline"
-            >
-              See every organization we work with, and what each one does
-              <span aria-hidden="true" className="ml-1.5">→</span>
-            </Link>
-          </AnimatedSection>
         </div>
       </section>
 

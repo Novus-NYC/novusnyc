@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import AnimatedSection from "@/components/AnimatedSection";
 import HomeStats from "@/components/HomeStats";
 import HeroSection from "@/components/HeroSection";
@@ -9,9 +9,6 @@ import HomeScrollBridge from "@/components/HomeScrollBridge";
 import HomeNetworkSection from "@/components/HomeNetworkSection";
 import { MapPinIcon } from "@/components/Icons";
 import { currentProjects as fallbackCurrentProjects, type CommunityPartner } from "@/data";
-import TracksTabbed from "@/components/TracksTabbed";
-import HomeProjectMobileCarousel from "@/components/HomeProjectMobileCarousel";
-import HomeProjectMasonry from "@/components/HomeProjectMasonry";
 import { getPublicShowcaseCards } from "@/lib/server/publicShowcase";
 import { getPublicStatSnapshot, PUBLISHED_IMPACT_TOTALS } from "@/lib/server/publicStats";
 import { getPublicCommunityPartners } from "@/lib/server/publicPartners";
@@ -89,24 +86,10 @@ function getPartnerLogoClass(partner: CommunityPartner, baseClass: string): stri
   return baseClass;
 }
 
-function getServiceTagClass(service: string): string {
-  const key = service.trim().toLowerCase();
-  if (key.includes("website") || key.includes("seo") || key.includes("google")) {
-    return "bg-n-purple/20 text-n-ink border-n-purple/40";
-  }
-  if (key.includes("social")) {
-    return "bg-n-orange/20 text-n-ink border-n-orange/40";
-  }
-  if (key.includes("finance") || key.includes("grant") || key.includes("payment")) {
-    return "bg-n-yellow/40 text-n-ink border-n-yellow";
-  }
-  return "bg-n-border text-n-muted border-n-border";
-}
-
-async function getHomeProjects(): Promise<HomeProject[]> {
+const getHomeProjects = cache(async (): Promise<HomeProject[]> => {
   const publicShowcase = await getPublicShowcaseCards();
   const featuredHomeCards = publicShowcase
-    .filter((card) => card.featuredOnHome)
+    .filter((card) => card.featuredOnHome && !["Petite Dumpling", "Clay and Kiln", "Clay & Kiln"].includes(card.name))
     .sort((a, b) => (a.homeSortIndex ?? Number.MAX_SAFE_INTEGER) - (b.homeSortIndex ?? Number.MAX_SAFE_INTEGER)
       || a.name.localeCompare(b.name));
 
@@ -139,7 +122,7 @@ async function getHomeProjects(): Promise<HomeProject[]> {
       : []);
 
   return homeProjects;
-}
+});
 
 function CurrentProjectsFallback() {
   return (
@@ -147,9 +130,9 @@ function CurrentProjectsFallback() {
       <div className="max-w-7xl mx-auto px-5 md:px-8">
         <AnimatedSection className="mb-10 flex items-end justify-between flex-wrap gap-4">
           <div>
-            <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Selected projects</h2>
+            <h2 className="font-display font-bold text-n-ink text-3xl md:text-5xl">Selected <em className="editorial-accent">projects</em></h2>
           </div>
-          <Link href="/showcase" className="font-body text-sm font-semibold text-n-purple hover:underline">
+          <Link href="/showcase" className="font-body text-sm font-semibold text-n-ink hover:underline">
             See all work →
           </Link>
         </AnimatedSection>
@@ -179,74 +162,32 @@ function HomeScrollProgress() {
   );
 }
 
-function HomeProjectDesktopCard({ project, index }: { project: HomeProject; index: number }) {
-  const card = (
-    <div className="home-project-card bg-n-bg border border-n-border rounded-2xl overflow-hidden project-card flex flex-col">
-      <div className={`${project.colorClass} home-project-card-accent h-2`} />
-      {project.imageUrl ? (
-        <div className="home-project-card-media showcase-card-media mx-4 sm:mx-7 mt-7 rounded-xl border border-n-border bg-white overflow-hidden">
-          <Image
-            src={project.imageUrl}
-            alt={`Preview of ${project.name}, a ${project.type.toLowerCase()} project in ${project.neighborhood}`}
-            width={1600}
-            height={1000}
-            sizes="(min-width: 1280px) 370px, (min-width: 1024px) 29vw, 44vw"
-            className="block w-full h-auto"
-            loading="lazy"
-          />
-        </div>
-      ) : (
-        <div className="home-project-card-media showcase-card-media mx-4 sm:mx-7 mt-7 rounded-xl border border-n-border bg-white h-40 flex items-center justify-center">
-          <span className="font-body text-xs text-n-muted uppercase tracking-wider">Project photo coming soon</span>
-        </div>
-      )}
-      <div className="home-project-card-content showcase-card-content p-7 flex flex-col">
-        <div className="flex items-start justify-between mb-4">
-          <div className="home-project-card-tags flex gap-2 flex-wrap">
-            {project.services.map((service) => (
-              <span key={`desktop-${project.name}-${service}`} className={`tag border ${getServiceTagClass(service)}`}>{service}</span>
-            ))}
-          </div>
-          <span className={`home-project-card-tags tag text-xs flex-shrink-0 ${project.status === "Completed" ? "bg-n-orange/25 text-n-ink" : project.status === "Ongoing" ? "bg-n-purple/25 text-n-ink" : "bg-n-yellow/35 text-n-ink"}`}>
-            {project.status}
-          </span>
-        </div>
-        <h3 className="home-project-card-title font-display font-bold text-n-ink text-2xl mb-4">{project.name}</h3>
-        {project.quote && (
-          <blockquote className="border-l-2 border-n-orange pl-3 font-body text-sm text-n-muted italic leading-relaxed">
-            &ldquo;{project.quote}&rdquo;
-          </blockquote>
-        )}
-        <div className="flex items-center justify-between mt-4">
-          <p className="font-body text-xs text-n-muted flex items-center gap-1.5">
-            <MapPinIcon className="w-3.5 h-3.5 flex-shrink-0" /> {project.neighborhood}
-          </p>
-          {project.url && (
-            <span className="font-body text-xs font-semibold text-n-purple">View live site →</span>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-
+function ProjectSpread({ projects }: { projects: HomeProject[] }) {
   return (
-    <div className={`scroll-reveal scroll-reveal-card scroll-reveal-${index % 3}`}>
-      {project.url ? (
-        <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.name} live site`} className="block">
-          {card}
-        </a>
-      ) : card}
+    <div className="project-spread grid gap-6 md:grid-cols-[1.85fr_1fr]">
+      {projects.slice(0, 3).map((project, index) => {
+        const content = (
+          <>
+            <div className={`relative grow overflow-hidden rounded-xl ${project.colorClass}`}>
+              {project.imageUrl ? (
+                <Image src={project.imageUrl} alt="" fill
+                  sizes={index ? "(min-width: 768px) 34vw, 100vw" : "(min-width: 768px) 64vw, 100vw"}
+                  className="object-cover object-top motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-[1.035] group-focus-visible:scale-[1.035]" />
+              ) : <p className="p-6 font-body text-n-ink">{project.desc || project.type}</p>}
+            </div>
+            <div className="flex items-center justify-between gap-3 pt-3">
+              <h3 className={`font-display font-bold text-n-ink ${index ? "text-xl" : "text-2xl lg:text-3xl"}`}>{project.name}</h3>
+              {project.url && <span aria-hidden="true" className="text-xl">↗</span>}
+            </div>
+            <p className="flex items-center gap-1.5 text-sm text-n-muted"><MapPinIcon className="h-4 w-4" />{project.neighborhood}</p>
+          </>
+        );
+        const style = "group flex min-w-0 flex-col " + (index ? "" : "md:row-span-2");
+        return project.url ? (
+          <a key={project.name} className={style} href={project.url} target="_blank" rel="noopener noreferrer">{content}</a>
+        ) : <article key={project.name} className={style}>{content}</article>;
+      })}
     </div>
-  );
-}
-
-function HomeProjectStack({ projects }: { projects: HomeProject[] }) {
-  return (
-    <HomeProjectMasonry>
-      {projects.map((project, index) => (
-        <HomeProjectDesktopCard key={`${project.name}-${index}`} project={project} index={index} />
-      ))}
-    </HomeProjectMasonry>
   );
 }
 
@@ -258,23 +199,19 @@ async function CurrentProjectsSection() {
       <div className="max-w-7xl mx-auto px-5 md:px-8">
         <AnimatedSection className="mb-10 flex items-end justify-between flex-wrap gap-4">
           <div>
-            <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Selected projects</h2>
+            <h2 className="font-display font-bold text-n-ink text-3xl md:text-5xl">Selected <em className="editorial-accent">projects</em></h2>
           </div>
-          <Link href="/showcase" className="font-body text-sm font-semibold text-n-purple hover:underline">
+          <Link href="/showcase" className="font-body text-sm font-semibold text-n-ink hover:underline">
             See all work →
           </Link>
         </AnimatedSection>
         {homeProjects.length > 0 ? (
-          <>
-            <HomeProjectMobileCarousel projects={homeProjects} />
-
-            <HomeProjectStack projects={homeProjects} />
-          </>
+          <ProjectSpread projects={homeProjects} />
         ) : (
           <div className="border border-n-border rounded-xl bg-white px-6 py-8 text-center">
             <p className="font-display text-lg font-bold text-n-ink">New work is on the way.</p>
             <p className="mx-auto mt-2 max-w-md font-body text-sm leading-relaxed text-n-muted">Our teams are preparing the next set of project stories. Explore the full body of work while we update this selection.</p>
-            <Link href="/showcase" className="mt-4 inline-flex font-body text-sm font-semibold text-n-purple hover:underline">Explore our work →</Link>
+            <Link href="/showcase" className="mt-4 inline-flex font-body text-sm font-semibold text-n-ink hover:underline">Explore our work →</Link>
           </div>
         )}
       </div>
@@ -294,228 +231,89 @@ async function LiveHomeStats() {
   return <HomeStats stats={liveHomeStats} />;
 }
 
-function FlagshipPartnerCard({
-  partner,
-  className = "",
-  isDuplicate = false,
-}: {
-  partner: CommunityPartner;
-  className?: string;
-  isDuplicate?: boolean;
-}) {
-  return (
-    <a
-      href={partner.website}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={isDuplicate || !partner.website ? undefined : `Visit ${partner.name} website`}
-      aria-hidden={isDuplicate || undefined}
-      tabIndex={isDuplicate ? -1 : undefined}
-      className={`bg-white border-2 border-n-orange/35 rounded-xl px-5 py-5 min-h-[164px] flex flex-col items-center justify-center text-center no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange/50 focus-visible:ring-offset-2 ${className}`}
-    >
-      <div className="relative w-full h-[78px] mb-4">
-        <Image
-          src={partner.logo}
-          alt={isDuplicate ? "" : `${partner.name} logo`}
-          fill
-          sizes="(max-width: 640px) 45vw, 180px"
-          className={getPartnerLogoClass(partner, "object-contain p-1")}
-        />
-      </div>
-      <p className="font-body text-[9px] uppercase tracking-widest text-n-orange font-bold mb-1">
-        Flagship partner
-      </p>
-      <h3 className="font-display font-bold text-n-ink text-sm leading-tight">
-        {partner.name}
-      </h3>
-    </a>
-  );
-}
-
-function PartnerLogoCard({
-  partner,
-  important,
-  accent,
-  tabIndex,
-  isDuplicate = false,
-}: {
-  partner: CommunityPartner;
-  important: boolean;
-  accent: "purple" | "yellow";
-  tabIndex?: number;
-  isDuplicate?: boolean;
-}) {
-  const borderClass = accent === "purple" ? "border-n-purple/35" : "border-n-yellow/60";
-
-  return (
-    <a
-      href={partner.website}
-      target="_blank"
-      rel="noreferrer"
-      tabIndex={tabIndex}
-      aria-hidden={isDuplicate || undefined}
-      aria-label={partner.website ? `Visit ${partner.name} website` : undefined}
-      className={`partner-logo-card partner-logo-card--${accent} shrink-0 bg-white border-2 flex flex-col items-center justify-between text-center no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange/50 focus-visible:ring-offset-2 ${
-        important
-          ? `w-[230px] h-[168px] rounded-xl ${borderClass} px-4 py-5`
-          : `w-[230px] h-[168px] rounded-lg ${borderClass} px-4 py-5`
-      }`}
-    >
-      <div className="relative w-full h-[72px] shrink-0">
-        <Image
-          src={partner.logo}
-          alt={isDuplicate ? "" : `${partner.name} logo`}
-          fill
-          sizes="190px"
-          className={getPartnerLogoClass(partner, "object-contain partner-logo-image p-1")}
-        />
-      </div>
-      <div className="min-w-0 w-full">
-        {important && (
-          <p className="font-body text-[9px] uppercase tracking-widest text-n-orange font-bold mb-1">
-            Key partner
-          </p>
-        )}
-        <p className="font-display font-bold text-n-ink leading-tight text-xs partner-logo-label">
-          {partner.name}
-        </p>
-      </div>
-    </a>
-  );
-}
-
-function PartnerMarquee({
-  partners,
-  important = false,
-  reverse = false,
-  accent,
-}: {
-  partners: CommunityPartner[];
-  important?: boolean;
-  reverse?: boolean;
-  accent: "purple" | "yellow";
-}) {
-  return (
-    <div className="partner-marquee -mx-5 overflow-hidden py-1 md:-mx-8">
-      <div className={`partner-marquee-track flex gap-3 md:gap-4 ${reverse ? "partner-marquee-track-reverse" : ""}`}>
-        {[0, 1].map((copy) => (
-          <div key={copy} className="flex gap-3 md:gap-4" aria-hidden={copy === 1}>
-            {partners.map((partner) => (
-              <PartnerLogoCard
-                key={`${copy}-${partner.name}`}
-                partner={partner}
-                important={important}
-                accent={accent}
-                tabIndex={copy === 1 ? -1 : undefined}
-                isDuplicate={copy === 1}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Mobile-only. Five full-width cards stacked vertically pushed the scrolling
-// partner rows most of a screen further down, so on narrow viewports the same
-// cards ride a marquee instead. Runs rightward because the two rows beneath it
-// run left then right, and a shared direction reads as one sliding mass.
-function FlagshipPartnerMarquee({ partners }: { partners: CommunityPartner[] }) {
-  return (
-    <div className="partner-marquee -mx-5 overflow-hidden py-1 sm:hidden">
-      <div className="partner-marquee-track partner-marquee-track-reverse partner-marquee-track-flagship flex gap-3">
-        {[0, 1].map((copy) => (
-          <div key={copy} className="flex gap-3" aria-hidden={copy === 1}>
-            {partners.map((partner) => (
-              <FlagshipPartnerCard
-                key={`${copy}-${partner.name}`}
-                partner={partner}
-                className="w-[240px] shrink-0"
-                isDuplicate={copy === 1}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 async function CommunityPartnersSection() {
   const partners = await getPublicCommunityPartners();
   const partnerByName = new Map(partners.map((partner) => [partner.name, partner]));
   const flagshipPartners = FLAGSHIP_PARTNER_ORDER
     .map((name) => partnerByName.get(name))
     .filter((partner): partner is CommunityPartner => Boolean(partner));
-  const scrollingPartners = partners.filter((partner) => !FLAGSHIP_PARTNER_NAMES.has(partner.name));
-  const importantPartners = scrollingPartners.filter((partner) => partner.important);
-  const neighborhoodPartners = scrollingPartners.filter((partner) => !partner.important);
+  const otherPartners = partners.filter((partner) => !FLAGSHIP_PARTNER_NAMES.has(partner.name));
+  const importantPartners = otherPartners.filter((partner) => partner.important);
+  const neighborhoodPartners = otherPartners.filter((partner) => !partner.important);
+
+  const groups = [
+    { label: "Flagship", entries: flagshipPartners },
+    { label: "Key", entries: importantPartners },
+    { label: "Neighborhood", entries: neighborhoodPartners },
+  ].filter(group => group.entries.length);
 
   return (
-    <section className="home-depth-section home-partners-depth py-16 md:py-20 bg-white overflow-hidden">
-      <div className="max-w-7xl mx-auto px-5 md:px-8">
-        <div className="mb-8 md:mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
-          <div>
-            <p className="font-body text-xs uppercase tracking-[0.22em] text-n-orange font-bold mb-3">
-              Community partners
-            </p>
-            <h2 className="font-display font-bold text-n-ink text-3xl md:text-5xl max-w-3xl leading-tight">
-              Working with the organizations trusted by NYC small businesses.
-            </h2>
+    <section id="community-partners" className="home-depth-section home-partners-depth py-16 md:py-20">
+      <div className="partner-wall">
+        <header>
+          <h2 className="font-display text-4xl font-bold leading-none tracking-tight text-n-ink lg:text-5xl">
+            Community <em className="editorial-accent text-n-orange-ink">partners</em>
+          </h2>
+          <Link href="/partners" className="font-display text-sm font-bold text-n-orange-ink hover:underline">
+            Explore the partner network →
+          </Link>
+        </header>
+        {groups.map(({ label, entries }) => (
+          <div key={label} className={label.toLowerCase()}>
+            <h3>{label} partners</h3>
+            <ul>
+              {entries.map(partner => {
+                const mark = (
+                  <>
+                    <span className="mark relative block w-full motion-safe:transition-transform">
+                      <Image src={partner.logo} alt="" fill sizes={label === "Flagship" ? "210px" : "130px"} className={getPartnerLogoClass(partner, "object-contain p-1")} />
+                    </span>
+                    <span className="mark-name">{partner.name}</span>
+                  </>
+                );
+                const layout = "flex flex-col items-center gap-2 px-2 text-center font-display font-bold text-n-ink";
+                return (
+                  <li key={partner.name}>
+                    {partner.website ? (
+                      <a href={partner.website} target="_blank" rel="noreferrer" className={layout + " underline-offset-4 hover:underline"}>{mark}</a>
+                    ) : <div className={layout}>{mark}</div>}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <div className="max-w-md">
-            <p className="font-body text-n-muted text-sm md:text-base leading-relaxed">
-              Chambers, BIDs, local development corporations, and merchant groups connect Novus teams directly with the businesses that need support.
-            </p>
-            <Link
-              href="/partners"
-              className="mt-3 inline-flex items-center font-display text-sm font-bold text-n-orange-ink underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange/50"
-            >
-              See what each partnership involves
-              <span aria-hidden="true" className="ml-1.5">→</span>
-            </Link>
-          </div>
-        </div>
-        <div>
-          <div className="relative isolate">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-x-16 top-12 bottom-0 z-0 bg-[radial-gradient(ellipse_at_center,rgba(35,31,36,0.08)_0%,rgba(35,31,36,0.035)_40%,transparent_72%)] blur-2xl"
-            />
-            <div className="relative z-10 space-y-2 md:space-y-3">
-              <FlagshipPartnerMarquee partners={flagshipPartners} />
-              <div className="hidden gap-3 py-1 sm:grid sm:grid-cols-2 md:gap-4 lg:grid-cols-5">
-                {flagshipPartners.map((partner, index) => (
-                  <AnimatedSection
-                    key={partner.name}
-                    delay={index * 0.055}
-                    duration={0.32}
-                    // An odd count leaves the last card alone on the bottom row of
-                    // the two-column band, hugging the left edge as if a sibling
-                    // failed to load. Span both columns and centre it at exactly
-                    // one column's width so it still matches the cards above.
-                    className={
-                      flagshipPartners.length % 2 === 1 && index === flagshipPartners.length - 1
-                        ? "sm:col-span-2 sm:mx-auto sm:w-[calc(50%-0.375rem)] md:w-[calc(50%-0.5rem)] lg:col-span-1 lg:mx-0 lg:w-auto"
-                        : undefined
-                    }
-                  >
-                    <FlagshipPartnerCard partner={partner} />
-                  </AnimatedSection>
-                ))}
-              </div>
-              <AnimatedSection delay={0.3} duration={0.32}>
-                <PartnerMarquee partners={importantPartners} important accent="purple" />
-              </AnimatedSection>
-              <AnimatedSection delay={0.37} duration={0.32}>
-                <PartnerMarquee partners={neighborhoodPartners} reverse accent="yellow" />
-              </AnimatedSection>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
     </section>
+  );
+}
+
+function TrackArtwork({ tech }: { tech: boolean }) {
+  return (
+    <div aria-hidden="true" className={`relative aspect-[16/10] overflow-hidden ${tech ? "bg-[#d9cce0]" : "bg-[#f6c69e]"}`}>
+      {tech ? (
+        <div className="absolute inset-x-[6%] top-[16%] bottom-0 overflow-hidden rounded-t-xl bg-white shadow-xl">
+          <div className="flex h-[10%] items-center gap-1 px-3">
+            {["#eb957b", "#e9ce74", "#91b987"].map(color => <span key={color} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />)}
+          </div>
+          <div className="relative h-[90%]">
+            <Image fill src="/delcourt.webp" alt="" sizes="(min-width: 768px) 410px, 85vw" className="object-cover" />
+          </div>
+        </div>
+      ) : (
+        ["/breakfast-tacos.webp", "/buttermilk-pancakes-deluxe.webp"].map((src, index) => (
+          <div key={src} className={`absolute w-[41%] rounded-lg bg-white p-[1.5%] shadow-xl motion-safe:transition-transform motion-safe:duration-500 ${index === 0 ? "left-[13%] top-[17%] -rotate-[10deg] group-hover:-rotate-[13deg]" : "right-[13%] top-[10%] rotate-[8deg] group-hover:rotate-[11deg]"}`}>
+            <div className="relative aspect-square">
+              <Image fill src={src} alt="" sizes="240px" className="object-cover" />
+            </div>
+            <svg className="mt-[4%] w-full" viewBox="0 0 180 18" stroke="#302936" fill="none" strokeWidth="1.5" strokeLinejoin="round">
+              <path d="M9 16 2 9C-2 3 5-1 9 4C13-1 20 3 16 9Z" fill="#ed9777" stroke="none" />
+              <path d="M26 12a7 7 0 1 1 4 3l-5 1Z M46 6l15-4-5 14-3-6Z M53 10l8-8 M165 2h11v14l-5.5-4-5.5 4Z" />
+            </svg>
+          </div>
+        ))
+      )}
+    </div>
   );
 }
 
@@ -526,7 +324,7 @@ export default async function Home() {
       <div aria-hidden="true" className="home-scroll-backdrop" />
       <HomeScrollProgress />
       <HeroSection>
-        <section aria-label="Novus impact at a glance" data-home-dark-end="true" className="relative pb-6 pt-10 sm:pb-8 sm:pt-12 z-20">
+        <section id="impact" aria-label="Novus impact at a glance" data-home-dark-end="true" className="relative pb-6 pt-10 sm:pb-8 sm:pt-12 z-20">
           <LiveHomeStats />
         </section>
       </HeroSection>
@@ -536,7 +334,7 @@ export default async function Home() {
         eyebrow="THE RIGHT CONNECTIONS"
         title="A citywide network of local partnerships."
         detail="Novus works with neighborhood organizations that know the businesses they serve and help us connect with owners who could use support."
-        imageSrc="/brooklyn-bridge.jpg"
+        film="crossing"
       />
 
       <Suspense fallback={<div className="h-72 bg-white" />}>
@@ -546,34 +344,48 @@ export default async function Home() {
       <HomeScrollBridge
         index={1}
         eyebrow="SUPPORT WITH A PURPOSE"
-        title="One small business stronger. One city moving forward."
-        detail="We turn a business owner’s priorities into websites, marketing, and other practical work they can use."
-        imageSrc="/soho-streetscape.webp"
+        title="Behind every storefront"
+        detail="Our students help local owners put menus online, take bookings and make opening hours easy to find."
+        film="cafe"
       />
 
       <Suspense fallback={<CurrentProjectsFallback />}>
         <CurrentProjectsSection />
       </Suspense>
 
+      {/* Chinatown storefronts by Annie Spratt, https://unsplash.com/photos/tLDmad6tXNI */}
       <HomeScrollBridge
         index={2}
         eyebrow="FIND YOUR PLACE"
         title="Work with local businesses."
         detail="Join Tech or Marketing to build websites, create social content, or write grant proposals."
-        imageSrc="/student-collaboration-wide.webp"
+        imageSrc="/chinatown-storefronts.webp"
       />
 
       {/* ── STUDENT TRACKS ─────────────────────────────────────── */}
-      <section className="home-depth-section home-tracks-depth py-16 bg-white">
+      <section id="student-tracks" className="home-depth-section home-tracks-depth py-16 bg-white">
         <div className="max-w-5xl mx-auto px-5 md:px-8">
           <AnimatedSection className="mb-8">
-            <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Choose your track</h2>
+            <h2 className="font-display font-bold text-n-ink text-3xl md:text-4xl">Choose your <em className="editorial-accent">track</em></h2>
             <p className="font-body text-n-muted mt-3 max-w-xl">
               Explore Tech and Marketing to find the work that fits your skills and interests.
             </p>
           </AnimatedSection>
           <AnimatedSection>
-            <TracksTabbed />
+            <div className="grid gap-6 md:grid-cols-2">
+              {[
+                { name: "Tech", detail: "Build websites, mobile menus and booking forms for local businesses." },
+                { name: "Marketing", detail: "Plan and design social posts, write grants or recruit students." },
+              ].map(({ name, detail }) => (
+                <Link key={name} href={`/join#${name.toLowerCase()}`} className="group overflow-hidden rounded-2xl border border-n-border bg-white text-n-ink">
+                  <TrackArtwork tech={name === "Tech"} />
+                  <div className="p-6 md:p-8">
+                    <h3 className="flex justify-between font-display text-3xl font-bold">{name}<span className={name === "Tech" ? "text-n-purple-dark" : "text-n-orange-dark"} aria-hidden="true">→</span></h3>
+                    <p className="mt-3 font-body leading-relaxed text-n-muted">{detail}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </AnimatedSection>
         </div>
       </section>

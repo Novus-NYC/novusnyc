@@ -34,7 +34,7 @@ export default async function Apply() {
                   Student application
                 </p>
                 <h1 className="mb-5 max-w-[12ch] font-display text-[clamp(2.8rem,5vw,4.4rem)] font-bold leading-[0.98] tracking-[-0.04em] text-n-ink">
-                  Start your Novus application.
+                  Start your <span className="editorial-accent text-n-purple-dark">Novus application.</span>
                 </h1>
                 <p className="mb-6 font-body text-lg leading-relaxed text-n-muted">
                   Join a student-led team doing real client work. The application takes about five minutes.

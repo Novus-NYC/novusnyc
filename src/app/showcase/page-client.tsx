@@ -1,5 +1,6 @@
 "use client";
 
+import BackgroundFilm from "@/components/BackgroundFilm";
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -315,17 +316,6 @@ function ShowcaseMobileCarousel({ projects }: { projects: ShowcaseProject[] }) {
   );
 }
 
-function ShowcaseScrollProgress() {
-  return (
-    <div aria-hidden="true" className="home-scroll-rail">
-      <span className="home-scroll-rail-label">NYC / IN MOTION</span>
-      <span className="home-scroll-rail-track">
-        <span className="home-scroll-rail-fill" />
-      </span>
-    </div>
-  );
-}
-
 export default function ShowcaseClient({
   projects,
   mapProjects,
@@ -341,43 +331,36 @@ export default function ShowcaseClient({
 
   return (
     <>
-      <ShowcaseScrollProgress />
       {/* ── INTRO ─────────────────────────────────────────────── */}
-      <section id="showcase-overview" className="section-flush-bottom bg-n-dark pt-32 pb-0 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-5 md:px-8 pb-10 md:pb-14">
-          <AnimatedSection>
-            <p className="font-body text-sm font-semibold text-n-orange uppercase tracking-widest mb-4">
-              Our Work
-            </p>
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <section id="showcase-overview" className="section-flush-bottom pb-0 relative overflow-hidden">
+        <div className="relative isolate overflow-hidden bg-n-dark pt-[calc(var(--public-nav-height)+2.5rem)] md:pt-[calc(var(--public-nav-height)+3.5rem)]">
+          <BackgroundFilm name="avenue" priority />
+          <div className="w-full max-w-7xl mx-auto px-5 pb-9 md:px-8 md:pb-12">
+            <AnimatedSection>
+              <p className="font-body text-sm font-semibold text-n-orange uppercase tracking-widest mb-4">
+                Our Work
+              </p>
               <h1
                 className="font-display font-bold text-white leading-none tracking-tight"
                 style={{ fontSize: "clamp(2.5rem, 7vw, 5rem)" }}
               >
                 Projects across<br />
-                <span className="text-n-orange">New York City</span>
+                <span className="editorial-accent text-n-orange">New York City</span>
               </h1>
-              <div className="flex gap-8 md:pb-2">
-                <div className="text-center">
-                  <p className="font-display font-bold text-n-orange text-3xl leading-none">{totalBusinesses}</p>
-                  <p className="font-body text-xs text-white/60 uppercase tracking-widest mt-1">Businesses</p>
+              <div className="mt-7 flex items-start gap-6 font-body text-sm text-white sm:gap-10 md:mt-9 md:text-lg">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+                  <strong className="font-display text-3xl text-n-orange md:text-4xl">{totalBusinesses}</strong>
+                  businesses
                 </div>
-                <Link
-                  href="/partners"
-                  className="group rounded-md text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-n-orange"
-                >
-                  <p className="font-display font-bold text-n-orange text-3xl leading-none">{orgPartners}</p>
-                  <p className="font-body text-xs text-white/60 uppercase tracking-widest mt-1 transition-colors group-hover:text-white">
-                    Community organizations <span aria-hidden="true">→</span>
-                  </p>
+                <Link className="flex flex-col gap-1 border-l border-white/40 pl-6 hover:underline sm:flex-row sm:items-baseline sm:gap-3 sm:pl-10" href="/partners">
+                  <strong className="font-display text-3xl text-n-orange md:text-4xl">{orgPartners}</strong>
+                  <span>community organizations&nbsp;→</span>
                 </Link>
               </div>
-            </div>
-          </AnimatedSection>
+            </AnimatedSection>
+          </div>
         </div>
-
-        {/* ── MAP ───────────────────────────────────────────────── */}
-        <div id="showcase-map" className="w-full h-[520px] md:h-[600px] relative z-0">
+        <div id="showcase-map" className="scroll-mt-24 relative h-[460px] w-full overflow-hidden md:h-[580px]">
           <NeighborhoodMap projects={mapProjects} />
         </div>
       </section>

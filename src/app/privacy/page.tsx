@@ -30,7 +30,7 @@ export default function PrivacyPage() {
               Privacy policy · Updated August 10, 2026
             </p>
             <h1 className="mt-4 max-w-[13ch] font-display text-[clamp(2.8rem,6vw,4.8rem)] font-bold leading-[0.98] tracking-[-0.04em]">
-              How we handle your information.
+              How we handle <span className="editorial-accent text-n-orange">your information.</span>
             </h1>
             <p className="mt-6 max-w-[56ch] font-body text-lg leading-[1.6] text-white/80 md:text-xl">
               What we collect, why we use it, who helps us operate, and the choices you have.

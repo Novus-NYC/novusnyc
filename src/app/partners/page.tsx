@@ -1,3 +1,4 @@
+import BackgroundFilm from "@/components/BackgroundFilm";
 import type { Metadata } from "next";
 import Image from "next/image";
 import AnimatedSection from "@/components/AnimatedSection";
@@ -47,12 +48,13 @@ export default async function PartnersPage() {
 
   return (
     <>
-      <section className="blueprint-dark relative overflow-hidden bg-n-dark pb-6 pt-32" data-home-dark-end="true">
+      <section className="map-film relative isolate overflow-hidden bg-n-dark pb-12 md:pb-16 pt-32" data-home-dark-end="true">
+        <BackgroundFilm name="network" priority />
         <div className="mx-auto max-w-7xl px-4 sm:px-5 md:px-8">
           <AnimatedSection>
             <p className="mb-4 font-body text-sm font-semibold uppercase tracking-widest text-n-orange">Partners</p>
             <h1 className="max-w-4xl font-display font-bold leading-[1.02] tracking-tight text-white" style={{ fontSize: "clamp(2.3rem, 5.4vw, 4.2rem)" }}>
-              The organizations behind our work.
+              The organizations behind <span className="editorial-accent text-n-orange">our work.</span>
             </h1>
             <p className="mt-6 max-w-2xl font-body text-lg leading-relaxed text-white/80">
               Community partners help us reach local businesses, while student programs connect young people with work they can own. Our network began in New York and now reaches Chicago.
@@ -61,7 +63,7 @@ export default async function PartnersPage() {
         </div>
       </section>
 
-      <section id="introductions" className="blueprint-dark relative scroll-mt-20 bg-n-dark pb-8 pt-4">
+      <section id="introductions" className="blueprint-dark relative scroll-mt-20 bg-n-dark pb-8">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <a
             href="#student-pipeline"

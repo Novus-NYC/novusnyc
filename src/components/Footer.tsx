@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import BridgeIllustration from "@/components/BridgeIllustration";
 import Wordmark from "@/components/Wordmark";
 import { ArrowUpRightIcon, InstagramIcon, LinkedInIcon, MailIcon } from "@/components/Icons";
 import { EMAIL } from "@/lib/mail";
@@ -18,27 +17,17 @@ const footerLinks = [
 
 export default function Footer() {
   return (
-    <footer className="site-footer relative isolate overflow-hidden bg-n-dark py-14 text-white/70 md:py-16">
-      {/*
-        The top-left glow used to center at 8% 0% — exactly on the seam where a
-        preceding bg-n-dark section (showcase/services CTAs) meets the
-        footer. That put the gradient's steepest falloff right on the boundary
-        line, which read as a visible seam between two "identical" dark
-        surfaces. Moving the center down and widening the falloff keeps the
-        glow but removes the hard edge at the exact seam.
-      */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_8%_18%,rgba(190,162,186,0.12),transparent_42%),radial-gradient(circle_at_90%_100%,rgba(246,183,141,0.12),transparent_34%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 w-full min-w-[56rem] max-w-[90rem] lg:top-[38%] -translate-x-1/2 -translate-y-1/2 origin-bottom scale-y-[1.22] text-white opacity-[0.09] [--bridge-surface:var(--brand-dark)]">
-        <BridgeIllustration />
-      </div>
+    <footer className="site-footer relative isolate overflow-hidden bg-n-dark pt-9 pb-5 text-white/70 md:pt-10">
+      <div className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(transparent,black_50%)] bg-[radial-gradient(circle_at_8%_18%,rgba(190,162,186,0.12),transparent_42%),radial-gradient(circle_at_90%_100%,rgba(246,183,141,0.12),transparent_34%)]" />
+      <div aria-hidden="true" className="footer-span pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-7xl px-5 md:px-8">
-        <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="max-w-md">
             <Link href="/" className="inline-flex items-center gap-3">
               <Image src="/logo.png" alt="Novus NYC logo" width={223} height={200} className="h-16 w-auto object-contain sm:h-[4.5rem]" />
               <Wordmark className="text-4xl text-n-orange sm:text-5xl" />
             </Link>
-            <p className="mt-5 font-body text-sm leading-relaxed text-white/55">
+            <p className="mt-5 font-body text-sm leading-relaxed text-white/75">
               A New York nonprofit connecting student teams with NYC small businesses.
             </p>
           </div>
@@ -48,17 +37,17 @@ export default function Footer() {
             <p className="mt-2 font-display text-xl font-semibold leading-snug text-white sm:text-2xl">
               Support for businesses. Real client work for students.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3 lg:justify-end">
+            <div className="mt-5 flex flex-wrap gap-2 sm:gap-3 lg:justify-end">
               <Link
                 href="/services"
-                className="inline-flex items-center gap-2 rounded-full bg-n-yellow hover:bg-n-yellow-dark px-4 py-2.5 font-body text-sm font-semibold text-n-ink transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-full bg-n-yellow hover:bg-n-yellow-dark px-3 sm:px-4 py-2.5 font-body text-sm font-semibold text-n-ink transition-transform hover:-translate-y-0.5"
               >
                 Get business support
                 <ArrowUpRightIcon className="h-4 w-4" />
               </Link>
               <Link
                 href="/join"
-                className="inline-flex items-center rounded-full bg-n-purple px-4 py-2.5 font-body text-sm font-semibold text-n-ink transition-transform hover:-translate-y-0.5 hover:bg-n-purple-dark"
+                className="inline-flex items-center rounded-full bg-n-purple px-3 sm:px-4 py-2.5 font-body text-sm font-semibold text-n-ink transition-transform hover:-translate-y-0.5 hover:bg-n-purple-dark"
               >
                 Join as a student
               </Link>
@@ -66,22 +55,22 @@ export default function Footer() {
           </div>
         </div>
 
-        <nav aria-label="Footer" className="mt-12 border-y border-white/10 py-5">
+        <nav aria-label="Footer" className="mt-6 border-y border-white/10 py-4">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {footerLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="font-body text-sm text-white/60 transition-colors hover:text-n-orange">
+              <Link key={link.href} href={link.href} className="font-body text-sm text-white/75 transition-colors hover:text-n-orange">
                 {link.label}
               </Link>
             ))}
           </div>
         </nav>
 
-        <div className="flex flex-col gap-5 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-body text-xs text-white/35">© 2026 Novus Inc.</p>
+        <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-body text-xs text-white/65">© 2026 Novus Inc.</p>
           <div className="flex flex-wrap items-center gap-3">
             <a
               href={`mailto:${EMAIL.info}`}
-              className="inline-flex items-center gap-2 font-body text-xs text-n-orange/85 transition-colors hover:text-n-orange"
+              className="inline-flex items-center gap-2 font-body text-xs text-n-orange underline-offset-4 hover:underline"
             >
               <MailIcon className="h-4 w-4" />
               {EMAIL.info}
@@ -105,7 +94,7 @@ export default function Footer() {
               <InstagramIcon className="h-4 w-4" />
             </a>
             <span className="hidden h-4 w-px bg-white/10 sm:block" />
-            <Link href="/privacy" className="font-body text-xs text-n-orange/75 transition-colors hover:text-n-orange">Privacy Policy</Link>
+            <Link href="/privacy" className="font-body text-xs text-n-orange underline-offset-4 hover:underline">Privacy Policy</Link>
           </div>
         </div>
       </div>

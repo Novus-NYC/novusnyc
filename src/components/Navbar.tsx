@@ -27,6 +27,15 @@ const mobileGroups = [
 ];
 
 export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 32);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
   const [open, setOpen] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
   const mobileButtonRef = useRef<HTMLButtonElement>(null);
@@ -101,15 +110,17 @@ export default function Navbar() {
     return () => desktop.removeEventListener("change", close);
   }, [open]);
 
+  const overHero = ["/", "/services", "/about", "/join", "/showcase", "/partners"].includes(currentPathname);
   const isActive = (href: string) => currentPathname === href;
 
   return (
     <>
       <header
+        data-clear={overHero && !scrolled && !open}
         className="fixed left-0 right-0 z-[70] isolate border-b border-white/10 novus-glass text-white backdrop-blur-xl backdrop-saturate-150 shadow-[0_10px_30px_rgba(0,0,0,0.22)]"
         style={{ top: "var(--banner-h, 0px)" }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-5 md:px-8 h-[3.75rem] flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-5 md:px-8 h-[var(--public-nav-height)] flex items-center justify-between gap-4">
           <Link href="/" className="flex min-h-11 shrink-0 items-center gap-1.5 md:gap-2 group" aria-label="Novus NYC home">
             <Image
               src="/logo.png"
@@ -121,13 +132,13 @@ export default function Navbar() {
             <Wordmark className="text-[1.375rem] text-n-orange" />
           </Link>
 
-          <nav aria-label="Main" className="hidden lg:flex items-center gap-4 xl:gap-5">
+          <nav aria-label="Main" className="hidden h-full lg:flex items-center gap-4 xl:gap-5">
             {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(l.href) ? "page" : undefined}
-                className={`relative flex h-[3.75rem] items-center font-body text-base font-semibold transition-colors duration-150 ${
+                className={`relative flex h-full items-center font-body text-base font-semibold transition-colors duration-150 ${
                   isActive(l.href) ? "text-n-orange" : "text-white/80 hover:text-white"
                 }`}
               >
@@ -137,7 +148,7 @@ export default function Navbar() {
 
             <Link
               href={memberLink.href}
-              className={`flex h-[3.75rem] items-center gap-1.5 font-body text-[0.9375rem] font-medium transition-colors duration-150 ${
+              className={`flex h-full items-center gap-1.5 font-body text-[0.9375rem] font-medium transition-colors duration-150 ${
                 currentPathname.startsWith("/members") ? "text-n-orange" : "text-white/60 hover:text-white"
               }`}
             >
@@ -205,7 +216,7 @@ export default function Navbar() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             className="fixed inset-x-0 bottom-0 z-[65] flex flex-col overflow-y-auto bg-n-dark px-5 pb-6 pt-4 lg:hidden"
-            style={{ top: "calc(var(--banner-h, 0px) + 3.75rem)" }}
+            style={{ top: "calc(var(--banner-h, 0px) + var(--public-nav-height))" }}
           >
             <nav aria-label="Main" className="flex flex-1 flex-col gap-6">
               {mobileGroups.map((group) => (
