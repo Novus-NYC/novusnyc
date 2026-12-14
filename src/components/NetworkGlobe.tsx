@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { feature } from "topojson-client";
 import countriesTopology from "world-atlas/countries-110m.json";
 import landTopology from "world-atlas/land-110m.json";
-import type { ChapterConnection, ChapterLocation } from "@/data/network";
+import { chapterColor, memberColor, isChapterLocation, type MemberConnection, type MemberLocation } from "@/data/network";
 
 type Tooltip = {
   name: string;
@@ -16,16 +16,11 @@ type Tooltip = {
 };
 
 type Props = {
-  locations: ChapterLocation[];
-  connections: ChapterConnection[];
+  locations: MemberLocation[];
+  connections: MemberConnection[];
 };
 
 const GLOBE_RADIUS = 2.15;
-const HUB_COLOR = "#BEA2BA";
-const CHAPTER_COLOR = "#F6B78D";
-// A dimmer, greyer lavender. Same family as the hub so it still reads as
-// "not a chapter", but never mistakable for the hub itself.
-const INTERNATIONAL_COLOR = "#9B8FA8";
 const NETWORK_ACCENT = "#F3E28D";
 
 type Coordinate = [number, number];
@@ -274,23 +269,19 @@ export default function NetworkGlobe({ locations, connections }: Props) {
     const glowTexture = createGlowTexture();
     const locationsByName = new Map(locations.map((location) => [location.name, location]));
     const markerTargets: THREE.Mesh[] = [];
-    const hubGlows: Array<{ sprite: THREE.Sprite; scale: number }> = [];
+    const chapterGlows: Array<{ sprite: THREE.Sprite; scale: number }> = [];
     const curves: Array<{ curve: THREE.CatmullRomCurve3; pulse: THREE.Mesh; phase: number }> = [];
 
     locations.forEach((location) => {
-      const isHub = location.type === "hub";
-      // Members abroad are real but few, and no arc runs out to them, so they
-      // read as a quieter tier: lavender rather than peach, and dimmer and
-      // smaller than a domestic pin.
-      const isInternational = location.type === "international";
-      const color = isHub ? HUB_COLOR : isInternational ? INTERNATIONAL_COLOR : CHAPTER_COLOR;
+      const isChapter = isChapterLocation(location);
+      const color = isChapter ? chapterColor : memberColor;
       const point = toSpherePoint(location.lat, location.lng, GLOBE_RADIUS + 0.085);
-      const glowScale = isHub ? 0.18 : isInternational ? 0.08 : 0.105;
+      const glowScale = isChapter ? 0.18 : 0.105;
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({
         map: glowTexture,
         color,
         transparent: true,
-        opacity: isHub ? 0.46 : isInternational ? 0.16 : 0.22,
+        opacity: isChapter ? 0.46 : 0.22,
         depthWrite: false,
       }));
       glow.position.copy(point.clone().multiplyScalar(1.025));
@@ -298,16 +289,16 @@ export default function NetworkGlobe({ locations, connections }: Props) {
       globe.add(glow);
 
       const marker = new THREE.Mesh(
-        new THREE.SphereGeometry(isHub ? 0.046 : isInternational ? 0.024 : 0.034, 16, 16),
+        new THREE.SphereGeometry(isChapter ? 0.046 : 0.034, 16, 16),
         new THREE.MeshBasicMaterial({ color }),
       );
       marker.position.copy(point);
       globe.add(marker);
 
-      // Keep visual nodes compact while making each chapter easy to identify
+      // Keep visual nodes compact while making each location easy to identify
       // on hover or tap, including in the dense Northeast cluster.
       const hitTarget = new THREE.Mesh(
-        new THREE.SphereGeometry(isHub ? 0.11 : 0.085, 12, 12),
+        new THREE.SphereGeometry(isChapter ? 0.11 : 0.085, 12, 12),
         new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
       );
       hitTarget.position.copy(point.clone().multiplyScalar(1.02));
@@ -315,7 +306,7 @@ export default function NetworkGlobe({ locations, connections }: Props) {
       globe.add(hitTarget);
       markerTargets.push(hitTarget);
 
-      if (isHub) hubGlows.push({ sprite: glow, scale: glowScale });
+      if (isChapter) chapterGlows.push({ sprite: glow, scale: glowScale });
     });
 
     connections.forEach(([fromName, toName], index) => {
@@ -331,7 +322,7 @@ export default function NetworkGlobe({ locations, connections }: Props) {
       const curve = new THREE.CatmullRomCurve3([start, middle, end]);
       const line = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(curve.getPoints(compactViewport ? 56 : 80)),
-        new THREE.LineBasicMaterial({ color: CHAPTER_COLOR, transparent: true, opacity: 0.27 }),
+        new THREE.LineBasicMaterial({ color: memberColor, transparent: true, opacity: 0.27 }),
       );
       globe.add(line);
 
@@ -419,13 +410,13 @@ export default function NetworkGlobe({ locations, connections }: Props) {
         return false;
       }
 
-      const location = hit.object.userData.location as ChapterLocation;
+      const location = hit.object.userData.location as MemberLocation;
       autoRotate = false;
       activeLocation = location.name;
       renderer.domElement.style.cursor = "pointer";
       setTooltip({
         name: location.globeLabel ?? location.name,
-        state: location.globeLabel ? undefined : (location.type === "chapter" ? location.state : undefined),
+        state: location.globeLabel ? undefined : (location.type === "hub" ? undefined : location.state),
         subtitle: location.subtitle,
         x: event.clientX - bounds.left,
         y: event.clientY - bounds.top,
@@ -549,7 +540,7 @@ export default function NetworkGlobe({ locations, connections }: Props) {
       if (autoRotate && !reducedMotion) {
         globe.rotation.y = homeYaw + Math.sin(elapsed * 0.15) * 0.1;
       }
-      hubGlows.forEach(({ sprite, scale }) => {
+      chapterGlows.forEach(({ sprite, scale }) => {
         const pulse = 1 + Math.sin(elapsed * 2) * 0.11;
         sprite.scale.setScalar(scale * pulse);
       });

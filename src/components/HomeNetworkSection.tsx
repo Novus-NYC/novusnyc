@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import AnimatedSection from "@/components/AnimatedSection";
-import { chapterConnections, chapterLocations } from "@/data/network";
+import { chapterColor, memberColor, memberConnections, memberLocations } from "@/data/network";
 
 const NetworkGlobe = dynamic(() => import("@/components/NetworkGlobe"), {
   ssr: false,
@@ -34,9 +34,7 @@ export default function HomeNetworkSection() {
     return () => observer.disconnect();
   }, []);
 
-  // The globe carries international members too; this column does not, because
-  // the sentence above it says "across the country".
-  const listedLocations = chapterLocations.filter((location) => location.type !== "international");
+  const listedLocations = memberLocations.filter((location) => location.type !== "international");
 
   return (
     <section ref={sectionRef} className="home-network-section relative overflow-hidden py-16 sm:py-20 md:py-24">
@@ -44,20 +42,20 @@ export default function HomeNetworkSection() {
         <AnimatedSection>
           <p className="font-body text-xs font-bold uppercase tracking-[0.22em] text-white">Our network</p>
           <h2 className="mt-4 font-display text-4xl font-bold leading-tight text-white md:text-5xl">
-            From New York City to new communities.
+            Our members come from across the U.S.
           </h2>
           <p className="mt-5 max-w-xl font-body text-base leading-relaxed text-white/85 md:text-lg">
-            Novus began in New York City and is growing through student-led teams in communities across the country.
+            Novus started in New York City. We’re now focused on building student-led chapters in Michigan, Chicago, and Boston.
           </p>
 
-          <div className="mt-8 border-y border-white/10 py-4" aria-label="Novus chapter locations">
+          <div className="mt-8 border-y border-white/10 py-4">
             <p className="font-body text-xs font-bold uppercase tracking-[0.18em] text-white/75">
-              {listedLocations.length} locations
+              U.S. member locations
             </p>
-            <p className="mt-2 font-body text-sm leading-6 text-white/90">
+            <p aria-hidden="true" className="mt-2 font-body text-sm leading-6 text-white/90">
               {listedLocations.map((location, index) => (
                 <span key={location.name}>
-                  {index > 0 && <span aria-hidden="true"> · </span>}
+                  {index > 0 && <span> · </span>}
                   <span className={location.type === "hub" ? "font-semibold text-white" : "text-white/85"}>
                     {location.name}
                   </span>
@@ -65,6 +63,16 @@ export default function HomeNetworkSection() {
                 </span>
               ))}
             </p>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-body text-sm text-white/90">
+              <span className="inline-flex items-center gap-2">
+                <span className="size-2.5 rounded-full" style={{ backgroundColor: chapterColor }} />
+                NYC and chapters in development
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <span className="size-2.5 rounded-full" style={{ backgroundColor: memberColor }} />
+                Other member locations
+              </span>
+            </div>
             <ul className="sr-only">
               {listedLocations.map((location) => (
                 <li key={location.name}>
@@ -77,7 +85,7 @@ export default function HomeNetworkSection() {
 
         <AnimatedSection delay={0.08} direction="right" className="network-globe-frame">
           {shouldLoadVisuals ? (
-            <NetworkGlobe locations={chapterLocations} connections={chapterConnections} />
+            <NetworkGlobe locations={memberLocations} connections={memberConnections} />
           ) : (
             <div className="h-[360px] sm:h-[460px] lg:h-[560px]" aria-hidden="true" />
           )}
