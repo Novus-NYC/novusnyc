@@ -9,7 +9,6 @@ import {
   type PartnerTone,
   type PublicPartnership,
 } from "@/data/partnerships";
-import PartnerDetail from "./PartnerDetail";
 import PartnerSheet from "./PartnerSheet";
 import { usePanZoom } from "./usePanZoom";
 import { CENTER, NOVUS_RADIUS, VIEW_HEIGHT, VIEW_WIDTH, computeLayout, type EdgeLayout, type NodeLayout } from "./mapLayout";
@@ -24,8 +23,7 @@ const BASE_EDGE_OPACITY: Record<EdgeLayout["type"], number> = { spoke: 0.2, intr
 const ACTIVE_EDGE_OPACITY: Record<EdgeLayout["type"], number> = { spoke: 0.7, intro: 1 };
 const DIM = 0.15;
 
-// Phones and tablets open an organization in a full-screen sheet; mouse
-// screens keep the hover preview and the panel under the map.
+// Touch devices skip the hover summary and open the full partner sheet.
 const COMPACT_QUERY = "(max-width: 767px), (pointer: coarse)";
 
 function useCompact(): boolean {
@@ -153,7 +151,7 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
 
   const selectNode = (id: string) => {
     setSelectedId(id);
-    if (compact) setSheetId(id);
+    setSheetId(id);
   };
   const closeSheet = useCallback(() => {
     const node = sheetId ? nodeById.get(sheetId) : undefined;
@@ -183,8 +181,18 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
   ];
 
   const focused = focusedId ? byId.get(focusedId) : undefined;
+  const previewOnRight = focused && (nodeById.get(focused.id)?.x ?? CENTER.x) < CENTER.x;
   return (
     <div ref={frameRef} className="scroll-mt-20">
+      {!compact && focused && !sheetId && (
+        <div className="pointer-events-none sticky top-24 z-10 h-0" aria-live="polite">
+          <div className={`absolute top-2 w-[36%] max-w-sm rounded-2xl border border-white/15 bg-n-dark/95 p-5 shadow-xl ${previewOnRight ? "right-2" : "left-2"}`}>
+            <p className="font-body text-xs font-semibold uppercase tracking-widest text-n-orange">{sectorLabel(focused.sector)}</p>
+            <h3 className="mt-1 font-display text-xl font-bold leading-tight text-white">{focused.name}</h3>
+            <p className="mt-2 font-body text-sm leading-relaxed text-white/85">{focused.summary}</p>
+          </div>
+        </div>
+      )}
       <div
         className="relative overflow-hidden"
         style={compact ? { height: "min(74svh, 760px)" } : { aspectRatio: `${VIEW_WIDTH} / ${VIEW_HEIGHT}` }}
@@ -401,12 +409,6 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
               </button>
             ))}
           </div>
-        </div>
-      )}
-
-      {!compact && focused && (
-        <div aria-live="polite" className="mt-6 border-t border-white/10 pt-7">
-          <PartnerDetail partner={focused} partnersById={byId} surface="dark" />
         </div>
       )}
 

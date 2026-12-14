@@ -12,7 +12,7 @@ import { currentProjects as fallbackCurrentProjects, findCommunityPartner } from
 import { getPublicShowcaseCards } from "@/lib/server/publicShowcase";
 import { getPublicStatSnapshot, PUBLISHED_IMPACT_TOTALS } from "@/lib/server/publicStats";
 import { getPublicPartnerships } from "@/lib/server/publicPartnerships";
-import PartnerExplorer from "@/components/partnerships/PartnerExplorer";
+import BoroughMap from "@/components/partnerships/BoroughMap";
 
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -207,9 +207,8 @@ async function LiveHomeStats() {
 async function CommunityPartnersSection() {
   const partners = (await getPublicPartnerships()).map(partner => {
     const entry = findCommunityPartner(partner.name);
-    return { ...partner, important: entry?.important, website: entry?.website, fallbackLogo: entry?.logo };
+    return { ...partner, important: entry?.important, fallbackLogo: entry?.logo };
   });
-  const jamaica = findCommunityPartner("Greater Jamaica Development Corporation");
 
   return (
     <section id="community-partners" className="blueprint-dark relative scroll-mt-16 bg-n-dark py-12 md:py-16">
@@ -222,7 +221,7 @@ async function CommunityPartnersSection() {
             Explore the partner network →
           </Link>
         </header>
-        <PartnerExplorer partners={partners} extra={jamaica} />
+        <BoroughMap partners={partners} />
       </div>
     </section>
   );

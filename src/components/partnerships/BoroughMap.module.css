@@ -2,7 +2,6 @@
 .layout {
   margin-top: 24px;
   display: grid;
-  grid-template-columns: minmax(182px, 16%) minmax(0, 1fr) minmax(208px, 18%);
   align-items: center;
   gap: 10px;
 }
@@ -24,7 +23,7 @@
   padding-left: 1em;
 }
 .directory li + li { margin-top: 5px; }
-.directory :is(button, a) {
+.directory a {
   vertical-align: top;
   text-align: left;
   color: #ffffffd9;
@@ -32,27 +31,40 @@
 }
 .directory [data-active=true] { color: inherit; }
 @media (min-width: 1024px) {
-  .layout { container-type: inline-size; }
-  .directory {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(224px, 21vw, 280px);
+    gap: 22px;
+    max-width: 1230px;
+    margin-inline: auto;
+  }
+  .directory:last-child {
     align-self: stretch;
     align-content: space-evenly;
     gap: 18px;
   }
+  .scene, .directory:first-child { grid-area: 1 / 1; }
   .directory:first-child {
-    grid-template-rows: 1fr 1fr;
+    width: 100%;
+    aspect-ratio: 800 / 680;
+    grid-template-rows: 25% 27%;
+    gap: 0;
     align-items: center;
+    pointer-events: none;
     z-index: 1;
   }
-  .directory [data-borough="Manhattan"] {
-    width: max(100%, 19cqw);
-    translate: 15cqw 0;
-  }
+  .directory:first-child > div { pointer-events: auto; width: 34%; }
+  .directory [data-borough="Manhattan"] { margin-left: 10%; }
+  .directory [data-borough="Staten Island"] { margin-left: 1%; }
   .directory li + li { margin-top: 4px; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .directory:first-child { font-size: 13px; }
+  .directory:first-child li + li { margin-top: 2px; }
 }
 @media (max-width: 1023px) {
   .layout { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .scene { grid-column: 1 / -1; grid-row: 1; }
-  .directory :is(button, a) { display: block; padding-block: 4px; }
+  .directory a { display: block; padding-block: 4px; }
 }
 @media (max-width: 500px) {
   .layout { grid-template-columns: 1fr; }
@@ -82,7 +94,7 @@
   aspect-ratio: 1;
   display: block;
   translate: -50% -50%;
-  transition: scale .16s ease-out, filter .16s;
+  transition: scale .16s ease-out;
   border-radius: 50%;
   cursor: pointer;
   box-shadow: 0 2px 6px #231f2438;
@@ -95,45 +107,7 @@
   padding: calc(var(--size) * .07);
   background: var(--flagship);
 }
-.partner[data-active=true] { z-index: 2; scale: 1.16; filter: drop-shadow(0 3px 6px #231f2455); }
-.anchor {
-  --half: 95px;
-  position: absolute;
-  width: 0;
-  height: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-.card {
-  position: absolute;
-  bottom: calc(var(--size) / 2 + 10px);
-  left: calc(-1 * var(--half));
-  width: calc(2 * var(--half));
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 9px 12px;
-  border-radius: 16px;
-  background: white;
-  color: rgb(var(--color-ink));
-  text-align: center;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.3;
-  box-shadow: 0 10px 36px #17111b40;
-  transform-origin: bottom;
-}
-.card::after {
-  content: "";
-  position: absolute;
-  bottom: -5px;
-  width: 12px;
-  height: 12px;
-  transform: rotate(45deg);
-  background: white;
-}
-.anchor[data-below=true] .card { bottom: auto; top: calc(var(--size) / 2 + 10px); transform-origin: top; }
-.anchor[data-below=true] .card::after { bottom: auto; top: -5px; }
+.partner[data-active=true] { z-index: 2; scale: 1.06; }
 .mark {
   display: grid;
   place-items: center;
@@ -146,10 +120,6 @@
   color: #302735;
 }
 .mark img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-@media (max-width: 640px) {
-  .anchor { --half: 68px; }
-  .card { font-size: 12px; padding: 8px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .partner { transition: none; }
 }

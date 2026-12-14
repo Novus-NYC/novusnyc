@@ -1,9 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
-import type { CommunityPartner } from "@/data";
 import type { PublicPartnership } from "@/data/partnerships";
 import styles from "./BoroughMap.module.css";
 
@@ -54,7 +53,7 @@ function tier(partner: { id: string; important?: boolean }) {
   return flagship.has(partner.id) ? "Flagship" : partner.important ? "Key" : "Neighborhood";
 }
 
-export type MapPartner = PublicPartnership & { important?: boolean; website?: string; fallbackLogo?: string };
+type MapPartner = PublicPartnership & { important?: boolean; fallbackLogo?: string };
 
 function Mark({ partner }: { partner: Pick<MapPartner, "logo" | "name" | "fallbackLogo"> }) {
   const [failed, setFailed] = useState(false);
@@ -68,19 +67,21 @@ function Mark({ partner }: { partner: Pick<MapPartner, "logo" | "name" | "fallba
   );
 }
 
-export default function BoroughMap({ partners, extra, onSelect }: {
-  partners: MapPartner[];
-  extra?: CommunityPartner;
-  onSelect: (partner: MapPartner) => void;
-}) {
-  const reduced = useReducedMotion();
+export default function BoroughMap({ partners }: { partners: MapPartner[] }) {
+  const local = partners.filter(p => positions[p.id]);
   const [active, setActive] = useState<string | null>(null);
-  const locations = [
-    ...partners.map(partner => ({ ...partner, detail: partner })),
-    ...(extra ? [{ ...extra, sector: "Queens", id: "greater-jamaica", detail: null }] : []),
-  ];
-  const local = locations.filter(p => positions[p.id]);
-  const preview = local.find(p => p.id === active);
+  function linkProps(id: string) {
+    return {
+      href: `/partners#${id}`,
+      prefetch: false,
+      "data-active": active === id,
+      onMouseEnter: () => setActive(id),
+      onMouseLeave: () => setActive(null),
+      onFocus: () => setActive(id),
+      onBlur: () => setActive(null),
+    };
+  }
+
   function directory(boroughs: (keyof typeof boroughColors)[]) {
     return (
       <div className={styles.directory}>
@@ -88,37 +89,17 @@ export default function BoroughMap({ partners, extra, onSelect }: {
           <div key={borough} data-borough={borough} style={{ color: boroughColors[borough] }}>
             <h3 className="font-display">{borough}</h3>
             <ul>
-              {local.filter(p => (p.detail?.mapSector ?? p.sector) === borough).map(p => {
-                const detail = p.detail;
-                const props = {
-                  "data-active": active === p.id,
-                  onMouseEnter: () => setActive(p.id),
-                  onMouseLeave: () => setActive(null),
-                  onFocus: () => setActive(p.id),
-                  onBlur: () => setActive(null),
-                };
-                return (
-                  <li key={p.id}>
-                    {detail ? (
-                      <button {...props} type="button" aria-haspopup="dialog"
-                        onClick={() => { setActive(null); onSelect(detail); }}>
-                        {detail.shortName}
-                      </button>
-                    ) : (
-                      <a {...props} href={p.website} target="_blank" rel="noopener noreferrer">{p.name}</a>
-                    )}
-                  </li>
-                );
-              })}
+              {local.filter(p => (p.mapSector ?? p.sector) === borough).map(p => (
+                <li key={p.id}>
+                  <Link {...linkProps(p.id)}>{p.shortName}</Link>
+                </li>
+              ))}
             </ul>
           </div>
         ))}
       </div>
     );
   }
-
-  const left = (x: number) => x / 8;
-  const top = (y: number) => y / 6.8;
 
   return (
     <div className={styles.map} onKeyDown={e => { if (e.key === "Escape") setActive(null); }}>
@@ -128,40 +109,14 @@ export default function BoroughMap({ partners, extra, onSelect }: {
           <div className={styles.land} />
           {local.map(p => {
             const [x, y] = positions[p.id];
-            const props = {
-              className: styles.partner,
-              "aria-label": p.name,
-              "aria-description": tier(p) + " partner · " + p.sector,
-              "data-tier": tier(p),
-              "data-active": p.id === active,
-              style: { left: left(x) + "%", top: top(y) + "%" },
-              onMouseEnter: () => setActive(p.id),
-              onMouseLeave: () => setActive(null),
-              onFocus: () => setActive(p.id),
-              onBlur: () => setActive(null),
-            };
-            const detail = p.detail;
-            return detail ? (
-              <button key={p.id} {...props} type="button" aria-haspopup="dialog"
-                onClick={() => { setActive(null); onSelect(detail); }}>
+            return (
+              <Link key={p.id} {...linkProps(p.id)} className={styles.partner}
+                aria-label={p.name} data-tier={tier(p)}
+                style={{ left: x / 8 + "%", top: y / 6.8 + "%" }}>
                 <Mark partner={p} />
-              </button>
-            ) : (
-              <a key={p.id} {...props} href={p.website} target="_blank" rel="noopener noreferrer">
-                <Mark partner={p} />
-              </a>
+              </Link>
             );
           })}
-          {preview && (
-            <div className={styles.anchor} data-tier={tier(preview)} aria-hidden="true"
-              data-below={top(positions[preview.id][1]) < 30}
-              style={{ left: `clamp(var(--half), ${left(positions[preview.id][0])}%, 100% - var(--half))`, top: top(positions[preview.id][1]) + "%" }}>
-              <motion.div className={styles.card} key={preview.id}
-                initial={reduced ? false : { y: 3 }} animate={{ y: 0 }} transition={{ duration: 0.12 }}>
-                <span>{preview.name}</span>
-              </motion.div>
-            </div>
-          )}
         </div>
         {directory(["Bronx", "Queens", "Brooklyn"])}
       </div>
