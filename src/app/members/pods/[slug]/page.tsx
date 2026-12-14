@@ -37,7 +37,7 @@ import {
 } from "@/lib/members/storage";
 import { useAuth } from "@/lib/members/authContext";
 import { useChapterScope } from "@/lib/members/chapterScope";
-import { getPodDivision, POD_DIVISION_META } from "@/lib/members/constants";
+import { isFinancePod, MARKETING_POD_META } from "@/lib/members/constants";
 import AttendanceGrid from "./AttendanceGrid";
 import PodAssignments from "./PodAssignments";
 import GrantTracker from "./GrantTracker";
@@ -240,9 +240,7 @@ export default function PodDetailPage() {
   const reviewAssignments = activeAssignments.filter(
     (assignment) => assignment.status === "In Review",
   );
-  const division = getPodDivision(pod.name);
-  const divisionMeta = POD_DIVISION_META[division];
-  const isFinancePod = division === "Finance";
+  const hasGrantTracker = isFinancePod(pod.name);
   const isOutreachPod = /outreach|ambassador/i.test(pod.name);
   const isSocialPod = /social|brand/i.test(pod.name);
 
@@ -260,7 +258,7 @@ export default function PodDetailPage() {
         : "Work",
     },
     { key: "schedule", label: "Schedule" },
-    ...(isFinancePod ? [{ key: "grants" as Tab, label: "Grant tracker" }] : []),
+    ...(hasGrantTracker ? [{ key: "grants" as Tab, label: "Grant tracker" }] : []),
     ...(isOutreachPod
       ? [{ key: "outreach" as Tab, label: "Outreach tracker" }]
       : []),
@@ -291,9 +289,9 @@ export default function PodDetailPage() {
         action={
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${divisionMeta.soft} ${divisionMeta.accent} ${divisionMeta.border}`}
+              className={`rounded-full border px-3 py-1 text-[11px] font-semibold ${MARKETING_POD_META.soft} ${MARKETING_POD_META.accent} ${MARKETING_POD_META.border}`}
             >
-              {division}
+              {hasGrantTracker ? "Marketing · Finance" : "Marketing"}
             </span>
             {pod.calendarUrl && (
               <a
@@ -442,7 +440,7 @@ export default function PodDetailPage() {
         />
       )}
 
-      {tab === "grants" && isFinancePod && (
+      {tab === "grants" && hasGrantTracker && (
         <GrantTracker
           pod={pod}
           roster={roster}

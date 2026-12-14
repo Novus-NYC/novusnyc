@@ -1084,7 +1084,6 @@ export default function TeamPage() {
               <option value="—">—</option>
               <option value="Tech">Tech</option>
               <option value="Marketing">Marketing</option>
-              <option value="Finance">Finance</option>
               <option value="Other">Other</option>
             </Select>
           </Field>

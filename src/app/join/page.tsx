@@ -134,7 +134,7 @@ export default async function Join() {
           <AnimatedSection className="mb-8">
             <h2 className="page-section-heading text-white">Choose your track</h2>
             <p className="font-body text-white/80 mt-3 max-w-xl">
-              Explore Tech and Marketing, including finance and operations. Pick the work that fits your skills and interests.
+              Explore Tech and Marketing to find the work that fits your skills and interests.
             </p>
           </AnimatedSection>
           <AnimatedSection>

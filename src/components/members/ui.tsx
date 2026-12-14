@@ -39,6 +39,11 @@ const BADGE_COLORS: Record<string, string> = {
   Live:                "bg-green-500/15 text-green-400 border-green-500/20",
   Dropped:             "bg-red-900/30 text-red-500 border-red-900/20",
   Maybe:               "bg-gray-500/15 text-gray-400 border-gray-500/20",
+  // marketing tracker
+  "Offered to student":  "bg-gray-500/15 text-gray-400 border-gray-500/20",
+  "Student confirmed":   "bg-indigo-500/15 text-indigo-300 border-indigo-500/20",
+  Introduced:            "bg-cyan-500/15 text-cyan-400 border-cyan-500/20",
+  "Owner not replying":  "bg-red-500/15 text-red-400 border-red-500/20",
   // pod attendance
   Present:             "bg-green-500/15 text-green-400 border-green-500/20",
   Late:                "bg-orange-500/15 text-orange-400 border-orange-500/20",
@@ -89,6 +94,7 @@ const BADGE_COLORS: Record<string, string> = {
   Associate:   "bg-purple-500/15 text-purple-400 border-purple-500/20",
   Alumni:      "bg-gray-500/15 text-gray-400 border-gray-500/20",
   Inactive:    "bg-gray-700/40 text-gray-500 border-gray-700/20",
+  "Left Novus": "bg-gray-700/40 text-gray-500 border-gray-700/20",
 };
 
 export function Badge({ label }: { label: string }) {

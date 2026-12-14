@@ -38,13 +38,19 @@ const OWNER_NAV_ITEMS: NavItem[] = [
     icon: <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="3" y1="13" x2="21" y2="13"/></svg>,
   },
   {
+    href: "/members/marketing",
+    label: "Marketing Projects",
+    activeMatchRoots: ["/members/marketing"],
+    icon: <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l7 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M18 8a5 5 0 0 1 0 8"/></svg>,
+  },
+  {
     href: "/members/orgs",
     label: "Partner Organizations",
     icon: <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01"/><path d="M10 21v-4h4v4"/></svg>,
   },
   {
     href: "/members/pods",
-    label: "Marketing & Finance",
+    label: "Marketing Pods",
     activeMatchRoots: ["/members/pods"],
     icon: <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="7" r="2.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M17 13a4 4 0 0 1 4 4v1"/></svg>,
   },
@@ -72,7 +78,7 @@ const OWNER_NAV_ITEMS: NavItem[] = [
   },
 ];
 
-const ADMIN_NAV_HREFS = new Set(["/members/projects", "/members/pods", "/members/team", "/members/email"]);
+const ADMIN_NAV_HREFS = new Set(["/members/projects", "/members/marketing", "/members/pods", "/members/team", "/members/email"]);
 const ADMIN_NAV_ITEMS: NavItem[] = OWNER_NAV_ITEMS.filter((item) => ADMIN_NAV_HREFS.has(item.href));
 
 const MEMBER_NAV_ITEMS: NavItem[] = [
@@ -144,6 +150,7 @@ function getAllowedRootsForRole(role: AuthRole | null, isTechLead: boolean): str
   if (role === "owner") {
     return [
       "/members/projects",
+      "/members/marketing",
       "/members/pods",
       "/members/orgs",
       "/members/team",
@@ -155,6 +162,7 @@ function getAllowedRootsForRole(role: AuthRole | null, isTechLead: boolean): str
   if (role === "admin") {
     return [
       "/members/projects",
+      "/members/marketing",
       "/members/pods",
       "/members/team",
       "/members/email",

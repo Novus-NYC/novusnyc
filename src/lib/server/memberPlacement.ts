@@ -1,7 +1,8 @@
 import "server-only";
 
+import type { Track } from "@/lib/tracks";
 
-export type MemberTrack = "Tech" | "Marketing" | "Finance" | "Other";
+export type MemberTrack = Track | "Other";
 
 
 function normalize(value: unknown): string {
@@ -21,11 +22,8 @@ export function pickPrimaryTrack(rawTracks: unknown): MemberTrack {
   const hasTech = /(digital|tech|website|seo|development|software|engineer|coding|code)/.test(text);
   if (hasTech) return "Tech";
 
-  const hasMarketing = /(marketing|strategy|social|content|brand|outreach media)/.test(text);
+  const hasMarketing = /(marketing|strategy|social|content|brand|outreach media|finance|operation|grant|fundraising|fund raising|report)/.test(text);
   if (hasMarketing) return "Marketing";
-
-  const hasFinance = /(finance|operation|grant|fundraising|fund raising|report)/.test(text);
-  if (hasFinance) return "Finance";
 
   return "Other";
 }

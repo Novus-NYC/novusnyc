@@ -10,7 +10,7 @@ import {
   type Pod, type PodAssignment, type PodMeeting,
   type PodMember, type TeamMember,
 } from "@/lib/members/storage";
-import { getPodDivision, POD_DIVISION_META } from "@/lib/members/constants";
+import { isFinancePod, MARKETING_POD_META } from "@/lib/members/constants";
 import { useAuth } from "@/lib/members/authContext";
 import { useChapterScope, inChapter } from "@/lib/members/chapterScope";
 
@@ -79,7 +79,7 @@ export default function PodsPage() {
   return (
     <MembersLayout>
       <PageHeader
-        title="Marketing & Finance"
+        title="Marketing Pods"
         subtitle={isAdmin
           ? `Pods, attendance, assignments, deadlines, grants, and service hours for ${scope.name}.`
           : "Your meetings, assignments, deadlines, and service hours."}
@@ -112,8 +112,7 @@ export default function PodsPage() {
 
           <div className="grid gap-3 lg:grid-cols-2">
             {visible.map((row) => {
-                    const division = getPodDivision(row.pod.name);
-                    const meta = POD_DIVISION_META[division];
+                    const meta = MARKETING_POD_META;
                     const primaryAlert = row.attendanceDue
                       ? `${row.attendanceDue} attendance sheet${row.attendanceDue === 1 ? "" : "s"} to finish`
                       : row.overdueTasks
@@ -128,11 +127,11 @@ export default function PodsPage() {
                         href={scope.scopedHref(`/members/pods/${row.pod.slug}`)}
                         className={`group relative overflow-hidden rounded-xl border bg-[#111418] p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg ${meta.border}`}
                       >
-                        <div className={`absolute inset-y-0 left-0 w-1 ${division === "Finance" ? "bg-n-yellow" : "bg-n-orange"}`} />
+                        <div className={`absolute inset-y-0 left-0 w-1 bg-n-orange`} />
                         <div className="flex items-start justify-between gap-4 pl-1">
                           <div className="min-w-0">
                             <div className="mb-2 flex flex-wrap items-center gap-2">
-                              <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${meta.soft} ${meta.accent}`}>{meta.label}</span>
+                              <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${meta.soft} ${meta.accent}`}>{isFinancePod(row.pod.name) ? "Marketing · Finance" : "Marketing"}</span>
                               {row.iLead && <Badge label="lit" />}
                             </div>
                             <h3 className="font-display text-lg font-semibold text-white group-hover:text-[#8B5E48]">{row.pod.name}</h3>
