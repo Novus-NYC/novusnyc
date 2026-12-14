@@ -2857,14 +2857,15 @@ header.novus-glass[data-clear="true"] {
 .footer-span {
   background: linear-gradient(90deg, #cba8c9, #ffc29b);
   mask: url('/footer-bridge.svg') center bottom / max(100%, 86rem) 100% no-repeat;
-  opacity: .105;
+  transform: scale(.94);
+  opacity: .09;
 }
 @media (max-width: 1023px) {
   .footer-span {
     /* Frame one tower near the right edge on narrow screens. */
     mask-position: 76% bottom;
     mask-size: 120rem 100%;
-    opacity: .075;
+    opacity: .065;
   }
 }
 
