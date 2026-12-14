@@ -891,7 +891,9 @@ body:has(.film-midtown) {
 }
 
 .film-avenue {
-  --film-shade: linear-gradient(90deg, #17151ab5, #17151a70 38%, transparent 78%);
+  z-index: -1;
+  --film-shade: linear-gradient(0deg, #17151ac9, transparent 48%),
+    linear-gradient(90deg, #17151ac9, #17151a85 38%, transparent 78%);
 }
 
 .timeline-parallax {
@@ -2837,24 +2839,6 @@ em.editorial-accent { font-style: italic; }
   mask-image: linear-gradient(transparent, black 9rem, black 80%, transparent);
 }
 
-/* Keep the headline on the footage, then ease into the light map behind the totals. */
-#showcase-overview .map-film .text-n-orange {
-  color: rgb(var(--color-orange));
-}
-#showcase-overview .film-avenue {
-  mask-image: none;
-}
-#showcase-overview .map-film::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -2px;
-  height: 5rem;
-  pointer-events: none;
-  background: linear-gradient(#fafaf800, #fafaf822 30%, #fafaf8cc 75%, #fafaf8 96%);
-}
-#showcase-map .maplibregl-canvas {
-  mask-image: linear-gradient(transparent, black 44px);
-}
 .impact-type {
   font-size: clamp(2.75rem, 7vw, 5.6rem);
   line-height: 1;
@@ -2869,6 +2853,6 @@ em.editorial-accent { font-style: italic; }
 
 @media (max-width: 640px) {
   .film-avenue {
-    --film-shade: linear-gradient(90deg, #17151abd, #17151a66 68%, #17151a1c);
+    --film-shade: linear-gradient(0deg, #17151ae6, #17151a66 60%, #17151a33);
   }
 }
