@@ -5,11 +5,11 @@ import Image from "next/image";
 import { useState } from "react";
 import type { PublicPartnership } from "@/data/partnerships";
 import { cityPartnerGroups } from "@/data/partnerGroups";
-import PartnerLines from "./PartnerLines";
+import PartnerExplorer from "./PartnerExplorer";
 import IntroductionMapSection from "./IntroductionMapSection";
 
 export default function CityNetwork({ partners }: { partners: PublicPartnership[] }) {
-  const [web, setWeb] = useState(false);
+  const [view, setView] = useState<"Map" | "Lines" | "Web">("Map");
   const [city, setCity] = useState<"New York City" | "Chicago">("New York City");
   const reduced = useReducedMotion();
   const chicago = cityPartnerGroups.find((group) => group.city === "Chicago");
@@ -19,17 +19,17 @@ export default function CityNetwork({ partners }: { partners: PublicPartnership[
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 px-5 md:px-0">
         <div>
-          <p className="font-body text-xs font-semibold uppercase tracking-[0.18em] text-n-orange">Community network</p>
+          <p className="font-body text-xs font-semibold uppercase tracking-[0.18em] text-n-orange">Community partners</p>
           <h2 className="mt-1 font-display text-2xl font-bold text-white" aria-live="polite">{city}</h2>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {city === "New York City" && (
             <div className="flex rounded-full border border-white/20 p-1" role="group" aria-label="Network view">
-              {["Lines", "Web"].map((label, i) => (
-                <button key={label} type="button" aria-pressed={web === Boolean(i)} onClick={() => setWeb(Boolean(i))}
-                  className={`flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors sm:px-4 ${web === Boolean(i) ? "bg-n-orange text-n-ink" : "text-white/80 hover:text-white"}`}>
+              {(["Map", "Lines", "Web"] as const).map(label => (
+                <button key={label} type="button" aria-pressed={view === label} onClick={() => setView(label)}
+                  className={`flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition-colors sm:px-4 ${view === label ? "bg-n-orange text-n-ink" : "text-white/80 hover:text-white"}`}>
                   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" strokeWidth="1.5">
-                    {i === 0 ? <path d="M1 8h3c4 0 3-5 7-5h4M1 8h14M4 8c4 0 3 5 7 5h4"/> : <><circle cx="8" cy="8" r="6.5"/><path d="M2 6l12 4M4 13l8-10M3 4l9 9"/></>}
+                    {label === "Map" ? <><path d="M8 15S2.5 9.5 2.5 6a5.5 5.5 0 1 1 11 0C13.5 9.5 8 15 8 15Z"/><circle cx="8" cy="6" r="1.7"/></> : label === "Lines" ? <path d="M1 8h3c4 0 3-5 7-5h4M1 8h14M4 8c4 0 3 5 7 5h4"/> : <><circle cx="8" cy="8" r="6.5"/><path d="M2 6l12 4M4 13l8-10M3 4l9 9"/></>}
                   </svg>
                   {label}
                 </button>
@@ -49,7 +49,7 @@ export default function CityNetwork({ partners }: { partners: PublicPartnership[
       <AnimatePresence mode="wait" initial={false}>
         {city === "New York City" ? (
           <motion.div key="nyc" initial={reduced ? false : { opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? undefined : { opacity: 0, x: -24 }} transition={{ duration: reduced ? 0 : 0.25 }}>
-            {web ? <IntroductionMapSection partners={partners} /> : <PartnerLines partners={partners} />}
+            {view === "Web" ? <IntroductionMapSection partners={partners} /> : <PartnerExplorer partners={partners} view={view} />}
           </motion.div>
         ) : (
           <motion.div key="chicago" initial={reduced ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={reduced ? undefined : { opacity: 0, x: 24 }} transition={{ duration: reduced ? 0 : 0.25 }}>

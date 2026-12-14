@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { sectorLabel, type PartnerSector, type PublicPartnership } from "@/data/partnerships";
+import BoroughMap from "./BoroughMap";
 import PartnerDetail from "./PartnerDetail";
 import styles from "./PartnerLines.module.css";
 
@@ -40,38 +41,12 @@ function connections(partner: PublicPartnership, partners: PublicPartnership[]) 
   }));
 }
 
-export default function PartnerLines({ partners }: { partners: PublicPartnership[] }) {
+function PartnerLines({ partners, onSelect }: { partners: PublicPartnership[]; onSelect: (partner: PublicPartnership) => void }) {
   const reduced = useReducedMotion();
   const [hovered, setHovered] = useState<PublicPartnership | null>(null);
-  const [selected, setSelected] = useState<PublicPartnership | null>(null);
-  const byId = useMemo(() => new Map(partners.map(p => [p.id, p])), [partners]);
   const map = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
   const [arcs, setArcs] = useState<string[]>([]);
   const related = useMemo(() => hovered ? connections(hovered, partners) : [], [hovered, partners]);
-  const routes = selected ? connections(selected, partners) : [];
-
-  useEffect(() => {
-    function followHash() {
-      const partner = byId.get(location.hash.slice(1));
-      if (partner) {
-        map.current?.scrollIntoView({ block: "center" });
-        setSelected(partner);
-      }
-    }
-    followHash();
-    window.addEventListener("hashchange", followHash);
-    return () => window.removeEventListener("hashchange", followHash);
-  }, [byId]);
-
-  useEffect(() => {
-    const el = dialog.current;
-    if (!selected || !el) return;
-    if (!el.open) el.showModal();
-    el.scrollTop = 0;
-    el.querySelector("button")?.focus({ preventScroll: true });
-  }, [selected]);
-
   useEffect(() => {
     const board = map.current;
     // Citywide hubs already reach every station. Highlight the rails instead
@@ -134,7 +109,7 @@ export default function PartnerLines({ partners }: { partners: PublicPartnership
                         onPointerLeave={() => setHovered(null)}
                         onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setHovered(p); }}
                         onBlur={() => setHovered(null)}
-                        onClick={() => { setHovered(null); setSelected(p); }}>
+                        onClick={() => { setHovered(null); onSelect(p); }}>
                         <StationLogo partner={p} />
                         <span>{stationNames[p.id] ?? p.shortName}</span>
                       </button>
@@ -152,11 +127,49 @@ export default function PartnerLines({ partners }: { partners: PublicPartnership
           </g>)}
         </svg>
       </div>
+    </div>
+  );
+}
+
+export default function PartnerExplorer({ partners, view }: { partners: PublicPartnership[]; view: "Map" | "Lines" }) {
+  const reduced = useReducedMotion();
+  const [selected, setSelected] = useState<PublicPartnership | null>(null);
+  const byId = useMemo(() => new Map(partners.map(p => [p.id, p])), [partners]);
+  const frame = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const routes = selected ? connections(selected, partners) : [];
+
+  useEffect(() => {
+    function followHash() {
+      const partner = byId.get(location.hash.slice(1));
+      if (partner) {
+        frame.current?.scrollIntoView({ block: "center" });
+        setSelected(partner);
+      }
+    }
+    followHash();
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, [byId]);
+
+  useEffect(() => {
+    const el = dialog.current;
+    if (!selected || !el) return;
+    if (!el.open) el.showModal();
+    el.scrollTop = 0;
+    el.querySelector("button")?.focus({ preventScroll: true });
+  }, [selected]);
+
+  return (
+    <div ref={frame}>
+      {view === "Map"
+        ? <BoroughMap partners={partners} onSelect={setSelected} />
+        : <PartnerLines partners={partners} onSelect={setSelected} />}
       <dialog ref={dialog} className={styles.detail} aria-label={selected?.name}
-        onClose={() => { setSelected(null); setHovered(null); }}
+        onClose={() => setSelected(null)}
         onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
         <div className="p-5 sm:p-8">
-          <button type="button" className="mb-6 rounded text-sm font-semibold text-n-orange hover:underline" onClick={() => dialog.current?.close()}>← Back to all lines</button>
+          <button type="button" className="mb-6 rounded text-sm font-semibold text-n-orange hover:underline" onClick={() => dialog.current?.close()}>← Back to {view.toLowerCase()}</button>
           {selected && (
             <motion.div key={selected.id} initial={reduced ? false : { opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}>
               <PartnerDetail partner={selected} partnersById={byId} surface="dark" showIntroductions={false} />
