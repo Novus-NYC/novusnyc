@@ -1,3 +1,4 @@
+import RestaurantPreview from "./RestaurantPreview";
 import Image from "next/image";
 import type { Metadata } from "next";
 import AnimatedSection from "@/components/AnimatedSection";
@@ -37,6 +38,53 @@ const exampleTeam = [
   },
 ];
 
+const technologyTeam = [
+  {
+    role: "Product Manager",
+    task: "Meet with the restaurant owner to understand their needs, establish project requirements, and coordinate development. Review progress with the team and gather feedback from the owner before launch.",
+  },
+  {
+    role: "Frontend Engineer",
+    task: "Translate the team’s ideas into a responsive website. Build the interactive menu, design the catering inquiry experience, and ensure the website works seamlessly across desktop and mobile devices.",
+  },
+  {
+    role: "Backend Engineer",
+    task: "Build the systems behind the website. Handle catering form submissions, organize menu data, and develop an interface that allows the restaurant owner to update menu items and prices without editing code.",
+  },
+];
+
+function ProjectExample({ id, track, title, description, roles, children }: {
+  id: string;
+  track: string;
+  title: string;
+  description: string;
+  roles: typeof exampleTeam;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className={`relative isolate overflow-hidden py-14 student-team ${id === "team" ? "bg-n-purple/10" : "bg-[#fff9ef]"}`}>
+      <div className="mx-auto max-w-5xl px-5 md:px-8">
+        <p className="mb-3 font-body text-xs font-bold uppercase tracking-widest text-n-purple-dark">{track} · Example project</p>
+        <h2 className="page-section-heading text-n-ink">{title}</h2>
+        <p className="mt-3 max-w-2xl font-body leading-relaxed text-n-muted">
+          {description}
+        </p>
+        <div className="mt-8 grid items-center gap-8 md:grid-cols-[2fr_3fr] md:gap-14">
+          {children}
+          <dl className="divide-y divide-n-purple/40">
+            {roles.map(({ role, task }) => (
+              <div key={role} className="py-5 first:pt-0 last:pb-0">
+                <dt className="font-display text-lg font-bold text-n-ink">{role}</dt>
+                <dd className="mt-1 font-body leading-relaxed text-n-muted">{task}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export const revalidate = 3600;
 
 const JOIN_FAQ_CATEGORIES = [
@@ -63,6 +111,7 @@ export default async function Join() {
     <>
       <SectionProgressNav accent="purple" sections={[
         { id: "tracks", label: "Tracks" },
+        { id: "restaurant", label: "Restaurant example" },
         { id: "team", label: "Bakery example" },
         { id: "journey", label: "Your journey" },
         { id: "faq", label: "FAQ" },
@@ -141,41 +190,39 @@ export default async function Join() {
         </div>
       </TracksParallax>
 
-      <section id="team" className="relative isolate overflow-hidden bg-n-purple/10 py-14 student-team">
-        <div className="mx-auto max-w-5xl px-5 md:px-8">
-          <p className="mb-3 font-body text-xs font-bold uppercase tracking-widest text-n-purple-dark">Social Media · Example project</p>
-          <h2 className="page-section-heading text-n-ink">A bakery’s week on Instagram</h2>
-          <p className="mt-3 max-w-2xl font-body leading-relaxed text-n-muted">
-            A neighborhood bakery wants to sell more croissant boxes for Saturday pickup.
-            The Content Writer and Designer create two posts together before orders close on Friday.
-          </p>
-          <div className="mt-8 grid items-center gap-8 md:grid-cols-[2fr_3fr] md:gap-14">
-            <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-n-border bg-white font-body text-n-ink">
-              <div className="flex items-center gap-2 px-4 py-3 text-sm">
-                <InstagramIcon className="h-5 w-5" />
-                <span className="font-semibold">Feed post</span>
-                <span className="ml-auto text-n-muted">Wednesday · 6 PM</span>
-              </div>
-              <div className="relative isolate flex aspect-square items-end overflow-hidden p-5">
-                <Image src="/bakery-croissants.jpg" alt="Fresh croissants cooling on a tray" fill sizes="(min-width: 768px) 360px, 90vw" className="-z-20 object-cover" />
-                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#291109]/95 via-transparent to-transparent" />
-                <p className="font-serif text-4xl italic leading-none text-[#fff4dc]">Saturday’s<br />croissant box</p>
-              </div>
-              <figcaption className="px-4 py-4 text-sm leading-relaxed">
-                Four butter croissants for $16. Order through the link in our bio by noon Friday and pick up your box Saturday from 8 to 11 AM.
-              </figcaption>
-            </figure>
-            <dl className="divide-y divide-n-purple/40">
-              {exampleTeam.map(({ role, task }) => (
-                <div key={role} className="py-5 first:pt-0 last:pb-0">
-                  <dt className="font-display text-lg font-bold text-n-ink">{role}</dt>
-                  <dd className="mt-1 font-body leading-relaxed text-n-muted">{task}</dd>
-                </div>
-              ))}
-            </dl>
+      <ProjectExample
+        id="restaurant"
+        track="Technology"
+        title="A neighborhood restaurant goes online"
+        description="A family-owned restaurant wants to make its menu accessible online and give customers a way to submit catering inquiries. The technology team works together to design, develop, and launch a website that the owner can easily maintain."
+        roles={technologyTeam}
+      >
+        <RestaurantPreview />
+      </ProjectExample>
+
+      <ProjectExample
+        id="team"
+        track="Social Media"
+        title="A bakery’s week on Instagram"
+        description="A neighborhood bakery wants to sell more croissant boxes for Saturday pickup. The Content Writer and Designer create two posts together before orders close on Friday."
+        roles={exampleTeam}
+      >
+        <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-n-border bg-white font-body text-n-ink">
+          <div className="flex items-center gap-2 px-4 py-3 text-sm">
+            <InstagramIcon className="h-5 w-5" />
+            <span className="font-semibold">Feed post</span>
+            <span className="ml-auto text-n-muted">Wednesday · 6 PM</span>
           </div>
-        </div>
-      </section>
+          <div className="relative isolate flex aspect-square items-end overflow-hidden p-5">
+            <Image src="/bakery-croissants.jpg" alt="Fresh croissants cooling on a tray" fill sizes="(min-width: 768px) 360px, 90vw" className="-z-20 object-cover" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#291109]/95 via-transparent to-transparent" />
+            <p className="font-serif text-4xl italic leading-none text-[#fff4dc]">Saturday’s<br />croissant box</p>
+          </div>
+          <figcaption className="px-4 py-4 text-sm leading-relaxed">
+            Four butter croissants for $16. Order through the link in our bio by noon Friday and pick up your box Saturday from 8 to 11 AM.
+          </figcaption>
+        </figure>
+      </ProjectExample>
 
       <ApplicationJourney />
 

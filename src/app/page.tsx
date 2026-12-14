@@ -353,12 +353,13 @@ export default async function Home() {
         <CurrentProjectsSection />
       </Suspense>
 
+      {/* Chinatown storefronts by Annie Spratt, https://unsplash.com/photos/tLDmad6tXNI */}
       <HomeScrollBridge
         index={2}
         eyebrow="FIND YOUR PLACE"
         title="Work with local businesses."
         detail="Join Tech or Marketing to build websites, create social content, or write grant proposals."
-        imageSrc="/petite-dumpling-storefront.jpg"
+        imageSrc="/chinatown-storefronts.webp"
       />
 
       {/* ── STUDENT TRACKS ─────────────────────────────────────── */}

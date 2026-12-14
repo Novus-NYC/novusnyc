@@ -1132,7 +1132,7 @@ body:has(.film-midtown) {
 
 .home-scroll-bridge-2 {
   background-color: #273733;
-  background-position: center 42%;
+  background-position: center 78%;
 }
 
 
@@ -2860,17 +2860,12 @@ header.novus-glass[data-clear="true"] {
 
 /* Let the bridge deck meet the footer rule. Keep the cables in their own space. */
 .footer-span {
-  height: clamp(5rem, 10vw, 8.5rem);
-  margin: 1.25rem -2rem 0;
-  background: linear-gradient(90deg, transparent, #d9b8d7 30%, #ffc29b 55%, transparent);
-  mask: url('/footer-bridge.svg') center top / auto 150% no-repeat;
-  opacity: .42;
-}
-@media (min-width: 1152px) {
-  .footer-span {
-    margin-top: -3.5rem;
-    background: linear-gradient(90deg, transparent 25%, #d9b8d7 44%, #ffc29b 56%, transparent 75%);
-  }
+  width: min(100%, 29rem);
+  aspect-ratio: 640 / 136;
+  margin: .75rem auto 0;
+  background: linear-gradient(90deg, transparent, #d9b8d7 22%, #ffc29b 78%, transparent);
+  mask: url('/footer-bridge.svg') center bottom / contain no-repeat;
+  opacity: .5;
 }
 
 /* Fade the film independently of its moving parallax layer. */
