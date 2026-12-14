@@ -122,15 +122,8 @@ export default function BoroughMap({ partners, extra, onSelect }: {
 
   return (
     <div className={styles.map} onKeyDown={e => { if (e.key === "Escape") setActive(null); }}>
-      <div className={styles.tools}>
-        <ul className={styles.legend} aria-label="Partner tiers">
-          {["Flagship", "Key", "Neighborhood"].map(label => (
-            <li key={label}><span aria-hidden="true" data-tier={label} />{label}</li>
-          ))}
-        </ul>
-      </div>
       <div className={styles.layout}>
-        {directory(["Manhattan", "Staten Island"])}
+        {directory(["Bronx", "Manhattan", "Staten Island"])}
         <div className={styles.scene}>
           <div className={styles.land} />
           {local.map(p => {
@@ -170,7 +163,7 @@ export default function BoroughMap({ partners, extra, onSelect }: {
             </div>
           )}
         </div>
-        {directory(["Bronx", "Queens", "Brooklyn"])}
+        {directory(["Queens", "Brooklyn"])}
       </div>
     </div>
   );

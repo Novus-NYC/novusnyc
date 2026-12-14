@@ -213,7 +213,7 @@ async function CommunityPartnersSection() {
 
   return (
     <section id="community-partners" className="blueprint-dark relative scroll-mt-16 bg-n-dark py-12 md:py-16">
-      <div className="mx-auto max-w-6xl px-4 md:px-8">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-6 xl:px-10">
         <header className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="font-display text-4xl font-bold leading-none tracking-tight text-white lg:text-5xl">
             Community <span className="text-n-orange">partners</span>
