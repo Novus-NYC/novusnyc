@@ -2049,6 +2049,27 @@ details[open] > .accordion-body {
 .maplibregl-ctrl-bottom-right {
   z-index: 1;
 }
+#showcase-map .maplibregl-ctrl-group,
+#showcase-map .maplibregl-ctrl-attrib,
+#showcase-map .maplibregl-popup-content {
+  background: #29262e;
+  color: #fff9f2;
+  box-shadow: 0 0 0 1px #ffffff30, 0 3px 12px #0005;
+}
+#showcase-map .maplibregl-ctrl-icon,
+#showcase-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+#showcase-map .maplibregl-ctrl-group button + button {
+  border-color: #ffffff30;
+}
+#showcase-map .maplibregl-ctrl-attrib a,
+#showcase-map .maplibregl-popup-close-button {
+  color: inherit;
+}
+#showcase-map .maplibregl-popup-tip {
+  filter: brightness(0.16);
+}
 .novus-map-marker {
   display: grid;
   width: 24px;
@@ -2061,8 +2082,8 @@ details[open] > .accordion-body {
 }
 .novus-map-marker__dot {
   display: block;
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border: 1.25px solid;
   border-radius: 9999px;
 }
@@ -2079,12 +2100,12 @@ details[open] > .accordion-body {
 }
 .novus-map-popup__title {
   padding-right: 12px;
-  color: #111827;
+  color: #fff9f2;
   font-size: 14px;
   font-weight: 700;
 }
 .novus-map-popup__muted {
-  color: #6B7280;
+  color: #c6bdcb;
   font-size: 11px;
 }
 .novus-map-popup__details {
@@ -2092,7 +2113,7 @@ details[open] > .accordion-body {
   align-items: center;
   gap: 6px;
   margin-top: 6px;
-  color: #374151;
+  color: #e4dce6;
   font-size: 11px;
 }
 .novus-map-popup__status,

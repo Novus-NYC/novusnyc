@@ -360,7 +360,7 @@ export default function ShowcaseClient({
             <strong className="font-display text-3xl text-n-orange md:text-4xl">{orgPartners}</strong> community organizations →
           </Link>
         </div>
-        <div id="showcase-map" className="relative h-[460px] w-full overflow-hidden md:h-[580px]">
+        <div id="showcase-map" className="scroll-mt-24 relative h-[460px] w-full overflow-hidden md:h-[580px]">
           <NeighborhoodMap projects={mapProjects} />
         </div>
       </section>
