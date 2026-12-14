@@ -29,11 +29,11 @@
   position: relative;
   aspect-ratio: 800 / 680;
   isolation: isolate;
-  --size: clamp(20px, 4cqw, 38px);
+  --size: 5.6cqw;
 }
 .scene[data-zoom=true] {
 
-  --size: clamp(26px, 6cqw, 40px);
+  --size: clamp(32px, 8cqw, 70px);
 }
 .crop { position: absolute; inset: 0; overflow: hidden; border-radius: 18px; }
 .land {
@@ -56,19 +56,21 @@
   color: #fff6e5;
   transform: translate(-40%, -50%) rotate(-58deg);
 }
-.pin {
+.partner {
   position: absolute;
   width: var(--size);
-  aspect-ratio: 4/5;
-  transform: translate(-50%, -96%);
-  color: #302735;
-  cursor: pointer;
-  filter: drop-shadow(0 2px 3px #24182844);
+  aspect-ratio: 1;
+  display: block;
+  transform: translate(-50%, -50%);
   border-radius: 50%;
-  transition: color .16s, filter .16s;
+  cursor: pointer;
+  box-shadow: 0 2px 6px #231f2438;
 }
-.pin svg { display: block; width: 100%; height: 100%; }
-.pin[data-active=true] { color: #ac411d; z-index: 2; filter: drop-shadow(0 2px 6px #431c1366); }
+.partner[data-active=true] { z-index: 2; }
+.partner[data-active=true] .mark {
+  transform: scale(1.24);
+  box-shadow: 0 0 0 2px #33293c, 0 4px 12px #231f2440;
+}
 .anchor {
   --half: 95px;
   position: absolute;
@@ -79,13 +81,13 @@
 }
 .card {
   position: absolute;
-  bottom: calc(var(--size) * 1.25 + 6px);
+  bottom: calc(var(--size) / 2 + 10px);
   left: calc(-1 * var(--half));
   width: calc(2 * var(--half));
   display: grid;
   justify-items: center;
   gap: 6px;
-  padding: 14px;
+  padding: 9px 12px;
   border-radius: 16px;
   background: white;
   color: rgb(var(--color-ink));
@@ -105,13 +107,17 @@
   transform: rotate(45deg);
   background: white;
 }
-.anchor[data-below=true] .card { bottom: auto; top: 8px; transform-origin: top; }
+.anchor[data-below=true] .card { bottom: auto; top: calc(var(--size) / 2 + 10px); transform-origin: top; }
 .anchor[data-below=true] .card::after { bottom: auto; top: -5px; }
 .mark {
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 54px;
+  width: 100%;
+  height: 100%;
+  padding: 12%;
+  border-radius: 50%;
+  overflow: hidden;
+  transition: transform .16s ease-out, box-shadow .16s;
   background: white;
   color: #302735;
 }
@@ -152,9 +158,9 @@
   .tools select { max-width: 47%; }
   .anchor { --half: 68px; }
   .card { font-size: 12px; padding: 8px; }
-  .card .mark { width: 42px; height: 36px; }
+
   .label { font-size: 1.85cqw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pin { transition: none; }
+  .mark { transition: none; }
 }

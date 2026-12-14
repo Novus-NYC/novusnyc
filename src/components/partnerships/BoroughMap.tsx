@@ -3,69 +3,80 @@
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
+import type { CommunityPartner } from "@/data";
 import type { Borough, PublicPartnership } from "@/data/partnerships";
 import styles from "./BoroughMap.module.css";
 
 // Neighborhood anchors in the simplified 800 × 680 illustration. Nearby
 // organizations are spaced apart so each one has its own touch target.
-const pins: Record<string, [number, number]> = {
+const positions: Record<string, [number, number]> = {
   "bayside-village-bid": [684, 247],
-  "brooklyn-chamber": [354, 406],
-  "chldc": [505, 375],
-  "cypress-hills-fulton-bid": [467, 375],
-  "atlantic-avenue-bid": [392, 352],
-  "forest-avenue-bid": [175, 458],
-  "siboc": [233, 476],
+  "brooklyn-chamber": [355, 402],
+  "chldc": [521, 377],
+  "cypress-hills-fulton-bid": [473, 362],
+  "atlantic-avenue-bid": [391, 353],
+  "forest-avenue-bid": [152, 457],
+  "siboc": [248, 486],
   "staten-island-sbdc": [183, 510],
-  "sunnyside-shines": [484, 287],
-  "park-slope-bid": [395, 417],
+  "sunnyside-shines": [490, 294],
+  "park-slope-bid": [399, 432],
   "bronx-chamber": [589, 129],
   "third-avenue-bid": [478, 171],
   "queens-chamber": [514, 248],
-  "manhattan-chamber": [394, 260],
+  "manhattan-chamber": [400, 244],
   "si-chamber": [128, 516],
-  "ldceny": [466, 420],
-  "enyma": [508, 418],
-  "north-flatbush-bid": [426, 374],
+  "ldceny": [457, 435],
+  "enyma": [513, 428],
+  "north-flatbush-bid": [430, 386],
   "bay-ridge-bid": [330, 456],
   "camo": [209, 439],
   "qedc": [605, 324],
-  "licp": [442, 269],
-  "lower-east-side-partnership": [380, 318],
-  "rdrc": [700, 495]
+  "licp": [443, 270],
+  "lower-east-side-partnership": [371, 301],
+  "rdrc": [700, 495],
+  "greater-jamaica": [658, 302],
 };
 
 const labels: Record<Borough, [number, number]> = {
-  Bronx: [539, 92],
+  Bronx: [537, 81],
   Manhattan: [310, 198],
   Queens: [649, 356],
-  Brooklyn: [424, 476],
-  "Staten Island": [132, 557],
+  Brooklyn: [428, 485],
+  "Staten Island": [140, 568],
 };
 
-function Mark({ partner }: { partner: PublicPartnership }) {
+export type MapPartner = PublicPartnership & { website?: string; fallbackLogo?: string };
+
+function Mark({ partner }: { partner: Pick<MapPartner, "logo" | "name" | "fallbackLogo"> }) {
+  const [failed, setFailed] = useState(false);
+  const src = failed ? partner.fallbackLogo : partner.logo ?? partner.fallbackLogo;
   return (
     <span className={styles.mark}>
-      {partner.logo
-        ? <Image src={partner.logo} width={60} height={60} alt="" />
-        : partner.monogram ?? partner.shortName[0]}
+      {src ? (
+        <Image src={src} width={64} height={64} loading="eager" alt="" onError={() => setFailed(true)} />
+      ) : partner.name[0]}
     </span>
   );
 }
 
-export default function BoroughMap({ partners, onSelect }: {
-  partners: PublicPartnership[];
-  onSelect: (partner: PublicPartnership) => void;
+export default function BoroughMap({ partners, extra, onSelect }: {
+  partners: MapPartner[];
+  extra?: CommunityPartner;
+  onSelect: (partner: MapPartner) => void;
 }) {
   const reduced = useReducedMotion();
   const [active, setActive] = useState<string | null>(null);
   const [area, setArea] = useState("All boroughs");
-  const local = partners.filter(p => pins[p.id] && (area === "All boroughs" || p.sector === area));
-  const citywide = partners.filter(p => !pins[p.id]);
+  const locations = [
+    ...partners.map(partner => ({ ...partner, detail: partner })),
+    ...(extra ? [{ ...extra, sector: "Queens", id: "greater-jamaica", detail: null }] : []),
+  ];
+  const local = locations.filter(p => positions[p.id] && (area === "All boroughs" || p.sector === area));
+  const citywide = partners.filter(p => p.sector === "citywide");
   const preview = local.find(p => p.id === active);
   const zoom = area !== "All boroughs" && local.length > 0;
-  const xs = local.map(p => pins[p.id][0]);
-  const ys = local.map(p => pins[p.id][1]);
+  const xs = local.map(p => positions[p.id][0]);
+  const ys = local.map(p => positions[p.id][1]);
   const scale = zoom ? Math.min(3.7, 630 / (Math.max(...xs) - Math.min(...xs)), 400 / (Math.max(...ys) - Math.min(...ys))) : 1;
   const cx = zoom ? (Math.max(...xs) + Math.min(...xs)) / 2 : 400;
   const cy = zoom ? (Math.max(...ys) + Math.min(...ys)) / 2 : 340;
@@ -76,7 +87,7 @@ export default function BoroughMap({ partners, onSelect }: {
   return (
     <div className={styles.map} onKeyDown={e => { if (e.key === "Escape") setActive(null); }}>
       <div className={styles.tools}>
-        <p>Select a pin to explore a partnership.</p>
+        <p>Select a logo to explore a partnership.</p>
         <select aria-label="Zoom to a borough" value={area} onChange={e => { setActive(null); setArea(e.target.value); }}>
           {["All boroughs", ...Object.keys(labels)].map(name => <option key={name}>{name}</option>)}
         </select>
@@ -91,33 +102,38 @@ export default function BoroughMap({ partners, onSelect }: {
             <span key={name} className={styles.label} data-outside={name === "Manhattan"}
               style={{ left: x / 8 + "%", top: y / 6.8 + "%" }}>{name}</span>
           ))}
-          {local.map((p, index) => {
-            const [x, y] = pins[p.id];
-            return (
-              <motion.button key={p.id} type="button" aria-label={p.name} aria-haspopup="dialog"
-                className={styles.pin} data-active={p.id === active}
-                initial={false} animate={{ left: left(x) + "%", top: top(y) + "%" }} transition={travel}
-                onPointerEnter={e => { if (e.pointerType !== "touch") setActive(p.id); }}
-                onPointerLeave={() => setActive(null)}
-                onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setActive(p.id); }} onBlur={() => setActive(null)}
-                onClick={() => { setActive(null); onSelect(p); }}>
-                <motion.svg aria-hidden="true" viewBox="0 0 32 40"
-                  initial={reduced ? false : { y: -14, opacity: 0 }}
-                  whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 320, damping: 16, delay: reduced || zoom ? 0 : index * 0.023 }}>
-                  <path d="M16 38C13 35 2 24 2 16a14 14 0 1 1 28 0C30 24 19 35 16 38Z" stroke="white" strokeWidth="2" fill="currentColor" />
-                  <circle cx="16" cy="16" r="5.5" fill="white" />
-                </motion.svg>
+          {local.map(p => {
+            const [x, y] = positions[p.id];
+            const props = {
+              className: styles.partner,
+              "aria-label": p.name,
+              "data-active": p.id === active,
+              initial: false as const,
+              animate: { left: left(x) + "%", top: top(y) + "%" },
+              transition: travel,
+              onMouseEnter: () => setActive(p.id),
+              onMouseLeave: () => setActive(null),
+              onFocus: () => setActive(p.id),
+              onBlur: () => setActive(null),
+            };
+            const detail = p.detail;
+            return detail ? (
+              <motion.button key={p.id} {...props} type="button" aria-haspopup="dialog"
+                onClick={() => { setActive(null); onSelect(detail); }}>
+                <Mark partner={p} />
               </motion.button>
+            ) : (
+              <motion.a key={p.id} {...props} href={p.website} target="_blank" rel="noopener noreferrer">
+                <Mark partner={p} />
+              </motion.a>
             );
           })}
           {preview && (
             <div className={styles.anchor} aria-hidden="true"
-              data-below={top(pins[preview.id][1]) < 30}
-              style={{ left: `clamp(var(--half), ${left(pins[preview.id][0])}%, 100% - var(--half))`, top: top(pins[preview.id][1]) + "%" }}>
+              data-below={top(positions[preview.id][1]) < 30}
+              style={{ left: `clamp(var(--half), ${left(positions[preview.id][0])}%, 100% - var(--half))`, top: top(positions[preview.id][1]) + "%" }}>
               <motion.div className={styles.card} key={preview.id}
-                initial={reduced ? false : { opacity: 0, y: 6, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.16 }}>
-                <Mark partner={preview} />
+                initial={reduced ? false : { y: 3 }} animate={{ y: 0 }} transition={{ duration: 0.12 }}>
                 <span>{preview.name}</span>
               </motion.div>
             </div>

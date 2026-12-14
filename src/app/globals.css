@@ -1122,37 +1122,6 @@ body:has(.film-midtown) {
   }
 }
 
-.partner-wall { max-width: 1240px; margin: auto; padding-inline: clamp(1.25rem, 6vw, 5rem); }
-.partner-wall header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.75rem; }
-.partner-wall h3 {
-  display:flex; align-items:center; gap:1.25rem; margin:1.75rem 0 1rem;
-  font:700 .75rem var(--font-space-grotesk), sans-serif;
-  text-transform:uppercase; letter-spacing:.14em; color:#70576d;
-}
-.partner-wall h3::after, .partner-wall h3::before { content:""; flex:1; height:1px; background:#decebd; }
-.partner-wall .flagship h3 { color:#98451e; font-size:.9rem; margin-bottom:1.5rem; }
-.partner-wall ul { display:flex; flex-wrap:wrap; justify-content:center; row-gap:1rem; }
-.partner-wall li { width:12.5%; text-wrap:balance; }
-.partner-wall .key li { width:14.285%; }
-.partner-wall .flagship li { width:20%; }
-.partner-wall .mark { height:3rem; }
-.partner-wall .key .mark { height:4rem; }
-.partner-wall .flagship .mark { height:5rem; }
-.partner-wall a:hover .mark, .partner-wall a:focus-visible .mark { transform:translateY(-3px); }
-.partner-wall .mark-name { font-size:.75rem; line-height:1.25; }
-.partner-wall .flagship .mark-name { font-size:1rem; }
-@media (max-width: 950px) {
-  .partner-wall li, .partner-wall .key li { width:25%; }
-  .partner-wall .flagship li { width:33.333%; }
-}
-@media (max-width: 600px) {
-  .partner-wall li, .partner-wall .key li { width:33.333%; }
-  .partner-wall .flagship li { width:50%; }
-  .partner-wall .flagship .mark { height:4rem; }
-  .partner-wall .flagship .mark-name { font-size:.875rem; }
-  .partner-wall .mark-name { overflow-wrap:anywhere; }
-}
-
 .school-logo-marquee {
   mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
