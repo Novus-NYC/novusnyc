@@ -40,6 +40,14 @@ const positions: Record<string, [number, number]> = {
   "greater-jamaica": [658, 302],
 };
 
+const boroughColors = {
+  Manhattan: "#ffcf72",
+  "Staten Island": "#c7b1da",
+  Bronx: "#f2a399",
+  Queens: "#b5d7c7",
+  Brooklyn: "#f5b78b",
+};
+
 const flagship = new Set(["nyc-sbs", "sbrn", "queens-chamber", "brooklyn-chamber", "manhattan-chamber"]);
 
 function tier(partner: { id: string; important?: boolean }) {
@@ -73,6 +81,42 @@ export default function BoroughMap({ partners, extra, onSelect }: {
   ];
   const local = locations.filter(p => positions[p.id]);
   const preview = local.find(p => p.id === active);
+  function directory(boroughs: (keyof typeof boroughColors)[]) {
+    return (
+      <div className={styles.directory}>
+        {boroughs.map(borough => (
+          <div key={borough} style={{ color: boroughColors[borough] }}>
+            <h3 className="font-display">{borough}</h3>
+            <ul>
+              {local.filter(p => (p.detail?.mapSector ?? p.sector) === borough).map(p => {
+                const detail = p.detail;
+                const props = {
+                  "data-active": active === p.id,
+                  onMouseEnter: () => setActive(p.id),
+                  onMouseLeave: () => setActive(null),
+                  onFocus: () => setActive(p.id),
+                  onBlur: () => setActive(null),
+                };
+                return (
+                  <li key={p.id}>
+                    {detail ? (
+                      <button {...props} type="button" aria-haspopup="dialog"
+                        onClick={() => { setActive(null); onSelect(detail); }}>
+                        {detail.shortName}
+                      </button>
+                    ) : (
+                      <a {...props} href={p.website} target="_blank" rel="noopener noreferrer">{p.name}</a>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   const left = (x: number) => x / 8;
   const top = (y: number) => y / 6.8;
 
@@ -86,6 +130,7 @@ export default function BoroughMap({ partners, extra, onSelect }: {
         </ul>
       </div>
       <div className={styles.layout}>
+        {directory(["Manhattan", "Staten Island"])}
         <div className={styles.scene}>
           <div className={styles.land} />
           {local.map(p => {
@@ -125,6 +170,7 @@ export default function BoroughMap({ partners, extra, onSelect }: {
             </div>
           )}
         </div>
+        {directory(["Bronx", "Queens", "Brooklyn"])}
       </div>
     </div>
   );
