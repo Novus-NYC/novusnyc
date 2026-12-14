@@ -1,3 +1,4 @@
+import ProjectTabs from "./ProjectTabs";
 import RestaurantPreview from "./RestaurantPreview";
 import Image from "next/image";
 import type { Metadata } from "next";
@@ -10,7 +11,7 @@ import BackgroundFilm from "@/components/BackgroundFilm";
 import SectionProgressNav from "@/components/SectionProgressNav";
 import { CodeIcon, InstagramIcon, MegaphoneIcon } from "@/components/Icons";
 import TracksParallax from "@/components/TracksParallax";
-import { joinFaqs, marqueeSchools, MARKETING_SUBTRACKS, MARKETING_TRACK, TRACK_NAMES } from "@/data";
+import { joinFaqs, MARKETING_SUBTRACKS, MARKETING_TRACK, TRACK_NAMES } from "@/data";
 
 export const metadata: Metadata = {
   title: "Volunteer and Internship Opportunities for NYC Students",
@@ -53,35 +54,30 @@ const technologyTeam = [
   },
 ];
 
-function ProjectExample({ id, track, title, description, roles, children }: {
-  id: string;
-  track: string;
+function ProjectExample({ title, description, roles, children }: {
   title: string;
   description: string;
   roles: typeof exampleTeam;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className={`relative isolate overflow-hidden py-14 student-team ${id === "team" ? "bg-n-purple/10" : "bg-[#fff9ef]"}`}>
-      <div className="mx-auto max-w-5xl px-5 md:px-8">
-        <p className="mb-3 font-body text-xs font-bold uppercase tracking-widest text-n-purple-dark">{track} · Example project</p>
-        <h2 className="page-section-heading text-n-ink">{title}</h2>
-        <p className="mt-3 max-w-2xl font-body leading-relaxed text-n-muted">
-          {description}
-        </p>
-        <div className="mt-8 grid items-center gap-8 md:grid-cols-[2fr_3fr] md:gap-14">
-          {children}
-          <dl className="divide-y divide-n-purple/40">
-            {roles.map(({ role, task }) => (
-              <div key={role} className="py-5 first:pt-0 last:pb-0">
-                <dt className="font-display text-lg font-bold text-n-ink">{role}</dt>
-                <dd className="mt-1 font-body leading-relaxed text-n-muted">{task}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+    <>
+      <h2 className="page-section-heading text-n-ink">{title}</h2>
+      <p className="mt-3 max-w-2xl font-body leading-relaxed text-n-muted">
+        {description}
+      </p>
+      <div className="mt-8 grid items-center gap-8 md:grid-cols-[2fr_3fr] md:gap-14">
+        {children}
+        <dl className="divide-y divide-n-purple/40">
+          {roles.map(({ role, task }) => (
+            <div key={role} className="py-5 first:pt-0 last:pb-0">
+              <dt className="font-display text-lg font-bold text-n-ink">{role}</dt>
+              <dd className="mt-1 font-body leading-relaxed text-n-muted">{task}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-    </section>
+    </>
   );
 }
 
@@ -111,8 +107,7 @@ export default async function Join() {
     <>
       <SectionProgressNav accent="purple" sections={[
         { id: "tracks", label: "Tracks" },
-        { id: "team", label: "Bakery example" },
-        { id: "restaurant", label: "Restaurant example" },
+        { id: "examples", label: "Example projects" },
         { id: "journey", label: "Your journey" },
         { id: "faq", label: "FAQ" },
       ]} />
@@ -121,7 +116,6 @@ export default async function Join() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      {/* ── HERO + MARQUEE ─────────────────────────────────── */}
       <section className="public-initial-viewport relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-n-dark pt-32" data-home-dark-end="true">
         <BackgroundFilm name="campus" priority />
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-5 pb-16 md:px-8">
@@ -133,20 +127,6 @@ export default async function Join() {
             secondaryAction={{ href: "#tracks", label: "Explore the tracks" }}
             accent="purple"
           />
-        </div>
-        {/* Marquee sits over footage, separated by a subtle top border */}
-        <div className="relative border-t border-white/10 overflow-hidden py-3">
-          <div className="marquee-track">
-            {[...marqueeSchools, ...marqueeSchools].map((school, i) => (
-              <span
-                key={`${school}-${i}`}
-                className="inline-flex items-center gap-4 font-body text-xs text-white/75 whitespace-nowrap px-2 select-none"
-              >
-                {school}
-                <span className="w-1.5 h-1.5 rounded-full bg-n-purple opacity-80 flex-shrink-0" />
-              </span>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -190,39 +170,37 @@ export default async function Join() {
         </div>
       </TracksParallax>
 
-      <ProjectExample
-        id="team"
-        track="Social Media"
-        title="A bakery’s week on Instagram"
-        description="A neighborhood bakery wants to sell more croissant boxes for Saturday pickup. The Content Writer and Designer create two posts together before orders close on Friday."
-        roles={exampleTeam}
-      >
-        <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-n-border bg-white font-body text-n-ink">
-          <div className="flex items-center gap-2 px-4 py-3 text-sm">
-            <InstagramIcon className="h-5 w-5" />
-            <span className="font-semibold">Feed post</span>
-            <span className="ml-auto text-n-muted">Wednesday · 6 PM</span>
-          </div>
-          <div className="relative isolate flex aspect-square items-end overflow-hidden p-5">
-            <Image src="/bakery-croissants.jpg" alt="Fresh croissants cooling on a tray" fill sizes="(min-width: 768px) 360px, 90vw" className="-z-20 object-cover" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#291109]/95 via-transparent to-transparent" />
-            <p className="font-serif text-4xl italic leading-none text-[#fff4dc]">Saturday’s<br />croissant box</p>
-          </div>
-          <figcaption className="px-4 py-4 text-sm leading-relaxed">
-            Four butter croissants for $16. Order through the link in our bio by noon Friday and pick up your box Saturday from 8 to 11 AM.
-          </figcaption>
-        </figure>
-      </ProjectExample>
+      <ProjectTabs>
+        <ProjectExample
+          title="A bakery’s week on Instagram"
+          description="A neighborhood bakery wants to sell more croissant boxes for Saturday pickup. The Content Writer and Designer create two posts together before orders close on Friday."
+          roles={exampleTeam}
+        >
+          <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-n-border bg-white font-body text-n-ink">
+            <div className="flex items-center gap-2 px-4 py-3 text-sm">
+              <InstagramIcon className="h-5 w-5" />
+              <span className="font-semibold">Feed post</span>
+              <span className="ml-auto text-n-muted">Wednesday · 6 PM</span>
+            </div>
+            <div className="relative isolate flex aspect-square items-end overflow-hidden p-5">
+              <Image src="/bakery-croissants.jpg" alt="Fresh croissants cooling on a tray" fill sizes="(min-width: 768px) 360px, 90vw" className="-z-20 object-cover" />
+              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#291109]/95 via-transparent to-transparent" />
+              <p className="font-serif text-4xl italic leading-none text-[#fff4dc]">Saturday’s<br />croissant box</p>
+            </div>
+            <figcaption className="px-4 py-4 text-sm leading-relaxed">
+              Four butter croissants for $16. Order through the link in our bio by noon Friday and pick up your box Saturday from 8 to 11 AM.
+            </figcaption>
+          </figure>
+        </ProjectExample>
 
-      <ProjectExample
-        id="restaurant"
-        track="Technology"
-        title="A neighborhood restaurant goes online"
-        description="A family-owned restaurant wants to make its menu accessible online and give customers a way to submit catering inquiries. The technology team works together to design, develop, and launch a website that the owner can easily maintain."
-        roles={technologyTeam}
-      >
-        <RestaurantPreview />
-      </ProjectExample>
+        <ProjectExample
+          title="A neighborhood restaurant goes online"
+          description="A family-owned restaurant wants to make its menu accessible online and give customers a way to submit catering inquiries. The technology team works together to design, develop, and launch a website that the owner can easily maintain."
+          roles={technologyTeam}
+        >
+          <RestaurantPreview />
+        </ProjectExample>
+      </ProjectTabs>
 
       <ApplicationJourney />
 

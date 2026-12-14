@@ -18,7 +18,7 @@ const steps = [
 function Crossing({ index }: { index: number }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 320 106" className="w-full text-[#64445b]" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinejoin="round" strokeLinecap="round">
-      <circle cx={[119, 199, 218][index]} cy="46" r="31" fill={["#ffd1ae", "#f7e291", "#e3cedf"][index]} stroke="none" />
+      <circle cx={[119, 199, 218][index]} cy="41" r="31" fill={["#ffd1ae", "#f7e291", "#e3cedf"][index]} stroke="none" />
       <path d="M0 78H320M0 82H320" />
       {index === 0 ? (
         <>

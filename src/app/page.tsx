@@ -377,11 +377,11 @@ export default async function Home() {
                 { name: "Tech", detail: "Build websites, mobile menus and booking forms for local businesses." },
                 { name: "Marketing", detail: "Plan and design social posts, write grants or recruit students." },
               ].map(({ name, detail }) => (
-                <Link key={name} href={`/join#${name.toLowerCase()}`} className="group overflow-hidden rounded-2xl bg-[#252127] text-white">
+                <Link key={name} href={`/join#${name.toLowerCase()}`} className="group overflow-hidden rounded-2xl border border-n-border bg-white text-n-ink">
                   <TrackArtwork tech={name === "Tech"} />
                   <div className="p-6 md:p-8">
-                    <h3 className="flex justify-between font-display text-3xl font-bold">{name}<span className="text-[#f6b78d]" aria-hidden="true">→</span></h3>
-                    <p className="mt-3 font-body leading-relaxed text-white/85">{detail}</p>
+                    <h3 className="flex justify-between font-display text-3xl font-bold">{name}<span className={name === "Tech" ? "text-n-purple-dark" : "text-n-orange-dark"} aria-hidden="true">→</span></h3>
+                    <p className="mt-3 font-body leading-relaxed text-n-muted">{detail}</p>
                   </div>
                 </Link>
               ))}
