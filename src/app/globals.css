@@ -837,6 +837,9 @@ main {
 }
 
 #showcase-overview.section-flush-bottom {
+  /* Match the land color in CARTO Dark Matter. */
+  --map-land: #0e0e0e;
+  background-color: var(--map-land);
   padding-top: 0 !important;
 }
 
@@ -2048,6 +2051,12 @@ details[open] > .accordion-body {
 .maplibregl-ctrl-top-right,
 .maplibregl-ctrl-bottom-right {
   z-index: 1;
+}
+#showcase-map .maplibregl-map {
+  background-color: var(--map-land);
+}
+#showcase-map .maplibregl-canvas {
+  mask-image: linear-gradient(transparent, black 36px);
 }
 #showcase-map .maplibregl-ctrl-group,
 #showcase-map .maplibregl-ctrl-attrib,

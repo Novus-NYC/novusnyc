@@ -16,7 +16,7 @@ setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
 function MapLoadingState() {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-[#19191c]" role="status" aria-label="Loading project map">
+    <div className="flex h-full w-full items-center justify-center bg-[var(--map-land)]" role="status" aria-label="Loading project map">
       <div className="w-full max-w-xl px-8">
         <div className="mb-5 flex items-center gap-3">
           <span className="h-3 w-3 animate-pulse rounded-full bg-n-orange" />
@@ -369,7 +369,7 @@ export default function NeighborhoodMap({ projects }: NeighborhoodMapProps) {
   }, [markers]);
 
   return (
-    <div className="relative z-0 h-full w-full bg-[#19191c]">
+    <div className="relative z-0 h-full w-full bg-[var(--map-land)]">
       <div
         ref={containerRef}
         className="h-full w-full"
@@ -378,7 +378,7 @@ export default function NeighborhoodMap({ projects }: NeighborhoodMapProps) {
       />
 
       {mapUnavailable ? (
-        <div className="absolute inset-0 z-[2] flex items-center justify-center bg-[#19191c] px-6 text-center">
+        <div className="absolute inset-0 z-[2] flex items-center justify-center bg-[var(--map-land)] px-6 text-center">
           <p className="max-w-sm font-body text-sm leading-relaxed text-white/80">
             This map needs WebGL, which your browser has turned off. Our projects are listed below.
           </p>
