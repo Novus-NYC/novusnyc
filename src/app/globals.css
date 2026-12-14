@@ -2775,9 +2775,9 @@ header.novus-glass[data-clear="true"] {
 .editorial-accent {
   font-family: var(--font-dm-sans), sans-serif;
   font-weight: 700;
-  font-style: italic;
   letter-spacing: -.045em;
 }
+em.editorial-accent { font-style: italic; }
 .project-spread > * > :first-child { aspect-ratio: 16/9; }
 @media (min-width: 768px) {
   .project-spread > :first-child > :first-child {

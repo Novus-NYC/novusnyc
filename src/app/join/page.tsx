@@ -111,8 +111,8 @@ export default async function Join() {
     <>
       <SectionProgressNav accent="purple" sections={[
         { id: "tracks", label: "Tracks" },
-        { id: "restaurant", label: "Restaurant example" },
         { id: "team", label: "Bakery example" },
+        { id: "restaurant", label: "Restaurant example" },
         { id: "journey", label: "Your journey" },
         { id: "faq", label: "FAQ" },
       ]} />
@@ -191,16 +191,6 @@ export default async function Join() {
       </TracksParallax>
 
       <ProjectExample
-        id="restaurant"
-        track="Technology"
-        title="A neighborhood restaurant goes online"
-        description="A family-owned restaurant wants to make its menu accessible online and give customers a way to submit catering inquiries. The technology team works together to design, develop, and launch a website that the owner can easily maintain."
-        roles={technologyTeam}
-      >
-        <RestaurantPreview />
-      </ProjectExample>
-
-      <ProjectExample
         id="team"
         track="Social Media"
         title="A bakery’s week on Instagram"
@@ -222,6 +212,16 @@ export default async function Join() {
             Four butter croissants for $16. Order through the link in our bio by noon Friday and pick up your box Saturday from 8 to 11 AM.
           </figcaption>
         </figure>
+      </ProjectExample>
+
+      <ProjectExample
+        id="restaurant"
+        track="Technology"
+        title="A neighborhood restaurant goes online"
+        description="A family-owned restaurant wants to make its menu accessible online and give customers a way to submit catering inquiries. The technology team works together to design, develop, and launch a website that the owner can easily maintain."
+        roles={technologyTeam}
+      >
+        <RestaurantPreview />
       </ProjectExample>
 
       <ApplicationJourney />
