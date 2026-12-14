@@ -158,7 +158,7 @@ export default async function About() {
       </section>
 
       {/* ── CORE VALUES ────────────────────────────────────── */}
-      <section id="values" className="public-surface py-16 bg-n-bg">
+      <section id="values" className="public-surface public-surface-sand before:content-none py-16 bg-n-bg">
         <div className="max-w-7xl mx-auto px-5 md:px-8">
           <AnimatedSection className="mb-10">
             <h2 className="page-section-heading text-n-ink">Our core values</h2>

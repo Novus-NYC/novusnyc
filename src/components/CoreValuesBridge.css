@@ -6,8 +6,12 @@
 .bridge-illustration .bridge-tower .bridge-fine,
 .bridge-illustration .bridge-deck .bridge-fine { stroke-width: 0.9; opacity: 0.5; }
 .bridge-illustration .bridge-hangers path { stroke-width: 1; opacity: 0.7; }
+.bridge-illustration .bridge-stays path { stroke-width: 0.9; opacity: 0.4; }
+.bridge-illustration .bridge-water path { stroke-width: 1.1; opacity: 0.3; }
 .bridge-illustration .bridge-shade { fill: currentColor; fill-opacity: 0.18; stroke-width: 1.2; }
+.bridge-illustration .bridge-shade--light { fill-opacity: 0.07; }
 .bridge-illustration .bridge-face { fill: var(--bridge-surface, rgb(var(--color-bg))); }
+.bridge-illustration .bridge-plane--back { opacity: 0.42; }
 
 .bridge-illustration .bridge-selected .bridge-face { fill: var(--brand-orange); }
 .bridge-illustration .bridge-selected .bridge-shade { fill-opacity: 0.38; }
