@@ -10,15 +10,6 @@
   color: #ffffffc7;
   font-size: 14px;
 }
-.tools select {
-  background: rgb(var(--color-dark));
-  border-radius: 10px;
-  border: 1px solid #ffffff45;
-  padding: 9px 12px;
-  color: white;
-  font: inherit;
-  cursor: pointer;
-}
 .layout {
   max-width: 950px;
   margin: 0 auto;
@@ -36,10 +27,6 @@
 .scene [data-tier] { --size: 5cqw; }
 .scene [data-tier="Key"] { --size: 6cqw; }
 .scene [data-tier="Flagship"] { --size: 7.25cqw; }
-.scene[data-zoom=true] [data-tier] { --size: min(8cqw, 70px); }
-.scene[data-zoom=true] [data-tier="Key"] { --size: min(9cqw, 78px); }
-.scene[data-zoom=true] [data-tier="Flagship"] { --size: min(10cqw, 86px); }
-.crop { position: absolute; inset: 0; overflow: hidden; border-radius: 18px; }
 .land {
   position: absolute;
   inset: 0;
@@ -159,7 +146,6 @@
   .legend { gap: 8px 14px; }
   .legend li { gap: 6px; }
   .legend span { width: 10px; height: 10px; }
-  .tools select { padding: 7px 9px; }
   .anchor { --half: 68px; }
   .card { font-size: 12px; padding: 8px; }
 }

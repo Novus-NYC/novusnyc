@@ -40,7 +40,6 @@ const positions: Record<string, [number, number]> = {
   "greater-jamaica": [658, 302],
 };
 
-const boroughs = ["Bronx", "Manhattan", "Queens", "Brooklyn", "Staten Island"];
 const flagship = new Set(["nyc-sbs", "sbrn", "queens-chamber", "brooklyn-chamber", "manhattan-chamber"]);
 
 function tier(partner: { id: string; important?: boolean }) {
@@ -68,22 +67,14 @@ export default function BoroughMap({ partners, extra, onSelect }: {
 }) {
   const reduced = useReducedMotion();
   const [active, setActive] = useState<string | null>(null);
-  const [area, setArea] = useState("All boroughs");
   const locations = [
     ...partners.map(partner => ({ ...partner, detail: partner })),
     ...(extra ? [{ ...extra, sector: "Queens", id: "greater-jamaica", detail: null }] : []),
   ];
-  const local = locations.filter(p => positions[p.id] && (area === "All boroughs" || p.sector === area));
+  const local = locations.filter(p => positions[p.id]);
   const preview = local.find(p => p.id === active);
-  const zoom = area !== "All boroughs" && local.length > 0;
-  const xs = local.map(p => positions[p.id][0]);
-  const ys = local.map(p => positions[p.id][1]);
-  const scale = zoom ? Math.min(3.7, 630 / (Math.max(...xs) - Math.min(...xs)), 400 / (Math.max(...ys) - Math.min(...ys))) : 1;
-  const cx = zoom ? (Math.max(...xs) + Math.min(...xs)) / 2 : 400;
-  const cy = zoom ? (Math.max(...ys) + Math.min(...ys)) / 2 : 340;
-  const left = (x: number) => 50 + (x - cx) * scale / 8;
-  const top = (y: number) => 50 + (y - cy) * scale / 6.8;
-  const travel = { duration: reduced ? 0 : 0.48, ease: "easeInOut" as const };
+  const left = (x: number) => x / 8;
+  const top = (y: number) => y / 6.8;
 
   return (
     <div className={styles.map} onKeyDown={e => { if (e.key === "Escape") setActive(null); }}>
@@ -93,17 +84,11 @@ export default function BoroughMap({ partners, extra, onSelect }: {
             <li key={label}><span aria-hidden="true" data-tier={label} />{label}</li>
           ))}
         </ul>
-        <select aria-label="Zoom to a borough" value={area} onChange={e => { setActive(null); setArea(e.target.value); }}>
-          {["All boroughs", ...boroughs].map(name => <option key={name}>{name}</option>)}
-        </select>
       </div>
       <div className={styles.layout}>
-        <div className={styles.scene} data-zoom={zoom}>
-          <div className={styles.crop}>
-            <motion.div className={styles.land} initial={false}
-              animate={{ x: (left(400) - 50) + "%", y: (top(340) - 50) + "%", scale }} transition={travel} />
-          </div>
-          {!zoom && <h3 className={styles.city}>Citywide</h3>}
+        <div className={styles.scene}>
+          <div className={styles.land} />
+          <h3 className={styles.city}>Citywide</h3>
           {local.map(p => {
             const [x, y] = positions[p.id];
             const props = {
@@ -112,9 +97,7 @@ export default function BoroughMap({ partners, extra, onSelect }: {
               "aria-description": tier(p) + " partner · " + p.sector,
               "data-tier": tier(p),
               "data-active": p.id === active,
-              initial: false as const,
-              animate: { left: left(x) + "%", top: top(y) + "%" },
-              transition: travel,
+              style: { left: left(x) + "%", top: top(y) + "%" },
               onMouseEnter: () => setActive(p.id),
               onMouseLeave: () => setActive(null),
               onFocus: () => setActive(p.id),
@@ -122,14 +105,14 @@ export default function BoroughMap({ partners, extra, onSelect }: {
             };
             const detail = p.detail;
             return detail ? (
-              <motion.button key={p.id} {...props} type="button" aria-haspopup="dialog"
+              <button key={p.id} {...props} type="button" aria-haspopup="dialog"
                 onClick={() => { setActive(null); onSelect(detail); }}>
                 <Mark partner={p} />
-              </motion.button>
+              </button>
             ) : (
-              <motion.a key={p.id} {...props} href={p.website} target="_blank" rel="noopener noreferrer">
+              <a key={p.id} {...props} href={p.website} target="_blank" rel="noopener noreferrer">
                 <Mark partner={p} />
-              </motion.a>
+              </a>
             );
           })}
           {preview && (
