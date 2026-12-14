@@ -5,10 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import AnimatedSection from "@/components/AnimatedSection";
 import { chapterConnections, chapterLocations } from "@/data/network";
 
-const NetworkFluidBackground = dynamic(() => import("@/components/NetworkFluidBackground"), {
-  ssr: false,
-});
-
 const NetworkGlobe = dynamic(() => import("@/components/NetworkGlobe"), {
   ssr: false,
   loading: () => <div className="h-[360px] sm:h-[460px] lg:h-[560px]" aria-hidden="true" />,
@@ -44,7 +40,6 @@ export default function HomeNetworkSection() {
 
   return (
     <section ref={sectionRef} className="home-network-section relative overflow-hidden py-16 sm:py-20 md:py-24">
-      {shouldLoadVisuals && <NetworkFluidBackground />}
       <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 sm:gap-8 sm:px-5 md:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-12">
         <AnimatedSection>
           <p className="font-body text-xs font-bold uppercase tracking-[0.22em] text-white">Our network</p>

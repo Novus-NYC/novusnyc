@@ -80,7 +80,7 @@ function addGlobeGrid(group: THREE.Group) {
   });
 
   for (let latitude = -60; latitude <= 60; latitude += 30) {
-    const points = Array.from({ length: 97 }, (_, index) => toSpherePoint(latitude, -180 + index * 3, GLOBE_RADIUS + 0.006));
+    const points = Array.from({ length: 121 }, (_, index) => toSpherePoint(latitude, -180 + index * 3, GLOBE_RADIUS + 0.006));
     group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), material));
   }
 
@@ -194,7 +194,7 @@ export default function NetworkGlobe({ locations, connections }: Props) {
     const compactViewport = window.matchMedia("(max-width: 639px)").matches;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(compactViewport ? 52 : 45, 1, 0.1, 100);
-    const cameraDirection = toSpherePoint(38, -98).normalize();
+    const cameraDirection = new THREE.Vector3(0, 0, 1);
     const defaultCameraDistance = compactViewport ? 6.6 : 6.4;
     const minCameraDistance = compactViewport ? 5.2 : 4.9;
     const maxCameraDistance = compactViewport ? 9.2 : 8.8;
@@ -204,23 +204,18 @@ export default function NetworkGlobe({ locations, connections }: Props) {
     camera.updateMatrixWorld();
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, compactViewport ? 1.25 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, compactViewport ? 1.25 : 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.touchAction = "none";
     mount.appendChild(renderer.domElement);
 
-    const globeSweep = new THREE.Group();
-    scene.add(globeSweep);
-
+    // Spin around geographic north first, then tilt around screen X.
+    // The camera faces -Z, so longitude -90 is centered at zero yaw.
     const globe = new THREE.Group();
-    // YXZ applies yaw about world up and pitch about the already-yawed local
-    // right, which is what a turntable does. The previous code composed two
-    // rotateOnWorldAxis calls per frame, and those accumulate roll: after a
-    // little dragging the poles were no longer vertical, so a vertical drag
-    // stopped changing latitude and started tumbling the globe instead.
-    globe.rotation.order = "YXZ";
-    globeSweep.add(globe);
+    const homeYaw = THREE.MathUtils.degToRad(5);
+    globe.rotation.set(THREE.MathUtils.degToRad(38), homeYaw, 0, "XYZ");
+    scene.add(globe);
 
     const landTexture = createLandTexture();
 
@@ -237,12 +232,10 @@ export default function NetworkGlobe({ locations, connections }: Props) {
           uniform sampler2D landMap;
           varying vec3 vNormal;
           varying vec2 vMapUv;
-          const float PI = 3.14159265359;
           void main() {
             vec3 radialNormal = normalize(normal);
-            float longitude = atan(-radialNormal.z, radialNormal.x);
-            float latitude = asin(clamp(radialNormal.y, -1.0, 1.0));
-            vMapUv = vec2((longitude + PI) / (2.0 * PI), 0.5 + latitude / PI);
+            // SphereGeometry splits the date line so UVs never interpolate across the map.
+            vMapUv = uv;
             float land = texture2D(landMap, vMapUv).r;
             vNormal = radialNormal;
             vec3 raisedPosition = position + radialNormal * land * 0.05;
@@ -355,35 +348,10 @@ export default function NetworkGlobe({ locations, connections }: Props) {
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     const dragStart = new THREE.Vector2();
-    // Latitude stops short of the pole. Letting it pass 90 degrees turns the
-    // globe upside down, at which point dragging right spins it left and there
-    // is no cue explaining why.
-    const MAX_PITCH = 1.25;
-    // Past the stop the globe keeps moving, but each pixel of drag buys
-    // exponentially less of it, and it springs back on release. A hard clamp
-    // reads as the page having frozen; resistance reads as a limit.
-    const MAX_OVERSHOOT = 0.14;
-    let globeYaw = 0;
-    let globePitch = 0;
+    let autoRotate = true;
     const applyGlobeRotation = (yawDelta: number, pitchDelta: number) => {
-      globeYaw += yawDelta;
-      const next = globePitch + pitchDelta;
-      const over = Math.abs(next) - MAX_PITCH;
-      globePitch = over <= 0
-        ? next
-        : Math.sign(next) * (MAX_PITCH + MAX_OVERSHOOT * (1 - Math.exp(-over * 2.4)));
-      globe.rotation.y = globeYaw;
-      globe.rotation.x = globePitch;
-    };
-    // Eases the overshoot away once nothing is holding the globe. Returns true
-    // while it still has distance to travel, so the caller knows to keep drawing.
-    const settleGlobePitch = () => {
-      if (Math.abs(globePitch) <= MAX_PITCH) return false;
-      const target = Math.sign(globePitch) * MAX_PITCH;
-      globePitch += (target - globePitch) * 0.16;
-      if (Math.abs(globePitch - target) < 0.0006) globePitch = target;
-      globe.rotation.x = globePitch;
-      return true;
+      globe.rotation.y += yawDelta;
+      globe.rotation.x = THREE.MathUtils.clamp(globe.rotation.x + pitchDelta, -1.35, 1.35);
     };
     const activePointers = new Map<number, THREE.Vector2>();
     let activeLocation = "";
@@ -395,7 +363,8 @@ export default function NetworkGlobe({ locations, connections }: Props) {
     let animationFrame = 0;
     let isVisible = !("IntersectionObserver" in window);
     let pageVisible = !document.hidden;
-    const startedAt = performance.now();
+    let lastFrame = 0;
+    let elapsed = 0;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const resize = () => {
@@ -404,7 +373,7 @@ export default function NetworkGlobe({ locations, connections }: Props) {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
-      if (reducedMotion) renderer.render(scene, camera);
+      renderer.render(scene, camera);
     };
 
     const resizeObserver = new ResizeObserver(resize);
@@ -440,7 +409,10 @@ export default function NetworkGlobe({ locations, connections }: Props) {
       pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
       pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObjects(markerTargets, false)[0];
+      const hit = raycaster.intersectObjects(markerTargets, false).find(({ object }) => {
+        const point = object.getWorldPosition(new THREE.Vector3());
+        return point.dot(camera.position) > point.lengthSq();
+      });
 
       if (!hit) {
         if (activeLocation) clearTooltip();
@@ -448,6 +420,7 @@ export default function NetworkGlobe({ locations, connections }: Props) {
       }
 
       const location = hit.object.userData.location as ChapterLocation;
+      autoRotate = false;
       activeLocation = location.name;
       renderer.domElement.style.cursor = "pointer";
       setTooltip({
@@ -501,14 +474,13 @@ export default function NetworkGlobe({ locations, connections }: Props) {
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
       if (event.pointerType === "touch") event.preventDefault();
+      autoRotate = false;
       activePointers.set(event.pointerId, new THREE.Vector2(event.clientX, event.clientY));
       if (activePointers.size === 2) {
         const gesture = getPinchGesture();
         pinchDistance = gesture.distance;
         pinchAngle = gesture.angle;
         pinchCenter.copy(gesture.center);
-        // A two-finger gesture owns the viewport, so the idle sweep must pause
-        // until both pointers are released.
         isDragging = true;
         renderer.domElement.setPointerCapture(event.pointerId);
         renderer.domElement.style.cursor = "grabbing";
@@ -527,14 +499,6 @@ export default function NetworkGlobe({ locations, connections }: Props) {
       const wasDragging = isDragging;
       activePointers.delete(event.pointerId);
       isDragging = false;
-      // With reduced motion the render loop does not run between events, so
-      // there is no frame in which to spring back. Snap instead, which is the
-      // right behaviour for that preference anyway.
-      if (reducedMotion && activePointers.size === 0 && Math.abs(globePitch) > MAX_PITCH) {
-        globePitch = Math.sign(globePitch) * MAX_PITCH;
-        globe.rotation.x = globePitch;
-        renderer.render(scene, camera);
-      }
       if (renderer.domElement.hasPointerCapture(event.pointerId)) {
         renderer.domElement.releasePointerCapture(event.pointerId);
       }
@@ -559,7 +523,10 @@ export default function NetworkGlobe({ locations, connections }: Props) {
     };
 
     const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
+      autoRotate = false;
+      clearTooltip();
       updateCameraDistance(cameraDistance + event.deltaY * 0.006);
     };
 
@@ -576,19 +543,18 @@ export default function NetworkGlobe({ locations, connections }: Props) {
 
     const render = () => {
       animationFrame = 0;
-      const elapsed = (performance.now() - startedAt) / 1000;
-      const motionElapsed = reducedMotion ? 0 : elapsed;
-      if (!reducedMotion && !isDragging) {
-        globeSweep.rotation.y = Math.sin(elapsed * 0.09) * (compactViewport ? 0.32 : 0.44);
-        globeSweep.rotation.z = Math.sin(elapsed * 0.075) * 0.028;
+      const now = performance.now();
+      if (lastFrame && !reducedMotion) elapsed += Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      if (autoRotate && !reducedMotion) {
+        globe.rotation.y = homeYaw + Math.sin(elapsed * 0.15) * 0.1;
       }
-      if (!isDragging && activePointers.size === 0) settleGlobePitch();
       hubGlows.forEach(({ sprite, scale }) => {
-        const pulse = 1 + Math.sin(motionElapsed * 2) * 0.11;
+        const pulse = 1 + Math.sin(elapsed * 2) * 0.11;
         sprite.scale.setScalar(scale * pulse);
       });
       curves.forEach(({ curve, pulse, phase }) => {
-        pulse.position.copy(curve.getPoint((motionElapsed * 0.055 + phase) % 1));
+        pulse.position.copy(curve.getPoint((elapsed * 0.055 + phase) % 1));
       });
       renderer.render(scene, camera);
       if (!reducedMotion && isVisible && pageVisible) {
@@ -602,6 +568,7 @@ export default function NetworkGlobe({ locations, connections }: Props) {
     };
 
     const stopRendering = () => {
+      lastFrame = 0;
       window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
     };
