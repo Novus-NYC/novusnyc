@@ -123,7 +123,7 @@ export default function BoroughMap({ partners, extra, onSelect }: {
   return (
     <div className={styles.map} onKeyDown={e => { if (e.key === "Escape") setActive(null); }}>
       <div className={styles.layout}>
-        {directory(["Bronx", "Manhattan", "Staten Island"])}
+        {directory(["Manhattan", "Staten Island"])}
         <div className={styles.scene}>
           <div className={styles.land} />
           {local.map(p => {
@@ -163,7 +163,7 @@ export default function BoroughMap({ partners, extra, onSelect }: {
             </div>
           )}
         </div>
-        {directory(["Queens", "Brooklyn"])}
+        {directory(["Bronx", "Queens", "Brooklyn"])}
       </div>
     </div>
   );

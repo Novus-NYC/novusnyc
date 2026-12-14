@@ -2,19 +2,15 @@
 .layout {
   margin-top: 24px;
   display: grid;
-  grid-template-columns: clamp(185px, 17vw, 235px) minmax(0, 1fr) clamp(185px, 17vw, 235px);
+  grid-template-columns: minmax(182px, 16%) minmax(0, 1fr) minmax(208px, 18%);
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 .directory {
   display: grid;
   gap: 24px;
   font-size: 14px;
   line-height: 1.4;
-}
-.directory:first-child {
-  align-content: space-around;
-  align-self: stretch;
 }
 .directory h3 {
   width: fit-content;
@@ -37,14 +33,25 @@
 .directory [data-active=true] { color: inherit; }
 @media (min-width: 1024px) {
   .layout { container-type: inline-size; }
-  .directory:first-child { z-index: 1; }
-  .directory [data-borough="Bronx"] { translate: 29cqw 0; }
-  .directory [data-borough="Manhattan"] { translate: clamp(0px, 55cqw - 500px, 18cqw) 0; }
+  .directory {
+    align-self: stretch;
+    align-content: space-evenly;
+    gap: 18px;
+  }
+  .directory:first-child {
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    z-index: 1;
+  }
+  .directory [data-borough="Manhattan"] {
+    width: max(100%, 19cqw);
+    translate: 15cqw 0;
+  }
+  .directory li + li { margin-top: 4px; }
 }
 @media (max-width: 1023px) {
   .layout { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .scene { grid-column: 1 / -1; grid-row: 1; }
-  .directory:first-child { align-content: start; }
   .directory :is(button, a) { display: block; padding-block: 4px; }
 }
 @media (max-width: 500px) {
