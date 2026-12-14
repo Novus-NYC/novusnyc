@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 136" fill="none" stroke="white" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 136" preserveAspectRatio="none" fill="none" stroke="white" stroke-linejoin="round">
   <defs>
     <g id="pier" stroke-width="2">
       <path d="M-7 18H7L10 126H-10ZM-10 10H10V18H-10ZM-6 5H6V10H-6Z"/>

@@ -316,11 +316,6 @@ body {
     line-height: 1.55;
   }
 
-  .site-footer {
-    padding-top: 3rem;
-    padding-bottom: 1.25rem;
-  }
-
   .mobile-scroll-row {
     width: max-content;
     max-width: none;
@@ -2858,14 +2853,19 @@ header.novus-glass[data-clear="true"] {
 
 .public-site h1 { text-wrap: balance; }
 
-/* Let the bridge deck meet the footer rule. Keep the cables in their own space. */
+/* Keep the deck behind the bottom row and the cables clear of the foreground. */
 .footer-span {
-  width: min(100%, 29rem);
-  aspect-ratio: 640 / 136;
-  margin: .75rem auto 0;
-  background: linear-gradient(90deg, transparent, #d9b8d7 22%, #ffc29b 78%, transparent);
-  mask: url('/footer-bridge.svg') center bottom / contain no-repeat;
-  opacity: .5;
+  background: linear-gradient(90deg, #cba8c9, #ffc29b);
+  mask: url('/footer-bridge.svg') center bottom / max(100%, 86rem) 100% no-repeat;
+  opacity: .105;
+}
+@media (max-width: 1023px) {
+  .footer-span {
+    /* Frame one tower near the right edge on narrow screens. */
+    mask-position: 76% bottom;
+    mask-size: 120rem 100%;
+    opacity: .075;
+  }
 }
 
 /* Fade the film independently of its moving parallax layer. */
