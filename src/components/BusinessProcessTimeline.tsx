@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 const paths = [
   {
     title: "Tech",
@@ -29,13 +27,11 @@ export default function BusinessProcessTimeline() {
           <h3 className="font-display text-2xl font-bold">Build and review</h3>
           <p className="mt-3 leading-relaxed text-n-muted">Your student team shares progress and revises the work with your feedback.</p>
         </div>
-        <div className="my-8 grid lg:my-4 items-center gap-7 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr] lg:gap-5">
-          <Image src="/project-bridge.svg" width={440} height={330} alt=""
-            className="mx-auto w-full max-w-sm sm:col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-none" />
+        <div className="mx-auto my-8 grid max-w-2xl gap-y-6 sm:grid-cols-2 sm:divide-x sm:divide-[#e3d4c8]">
           {paths.map(({ title, color, task }) => (
-            <div key={title} className="self-start lg:self-center">
-              <h4 className={`font-display text-2xl font-bold ${color}`}>{title}</h4>
-              <p className="mt-3 leading-relaxed text-n-muted">{task}</p>
+            <div key={title} className="sm:first:pr-8 sm:last:pl-8">
+              <h4 className={`font-display text-xl font-bold ${color}`}>{title}</h4>
+              <p className="mt-2 leading-relaxed text-n-muted">{task}</p>
             </div>
           ))}
         </div>
