@@ -1,6 +1,6 @@
 "use client";
 
-import { autoUpdate, computePosition, flip, hide, offset, shift } from "@floating-ui/dom";
+import { autoUpdate, computePosition, detectOverflow, flip, hide, offset, shift, type Middleware, type Rect } from "@floating-ui/dom";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
@@ -77,6 +77,56 @@ function monogram(partner: PublicPartnership): string {
   return partner.monogram ?? partner.shortName.split(" ").filter((word) => /^[A-Z]/.test(word)).map((word) => word[0]).join("").slice(0, 4);
 }
 
+// Keep the preview close to its partner without covering the central logo or
+// its label. Both SVG elements share the pan/zoom transform.
+function avoidNovus(hub: SVGGElement): Middleware {
+  return {
+    name: "avoidNovus",
+    async fn(state) {
+      const { x, y, rects: { reference, floating: { width, height } } } = state;
+      const anchor = state.elements.reference.getBoundingClientRect();
+      const bounds = hub.getBoundingClientRect();
+      const center = {
+        x: reference.x + bounds.left - anchor.left,
+        y: reference.y + bounds.top - anchor.top,
+        width: bounds.width,
+        height: bounds.height,
+      };
+      const gap = 14;
+      const clear = (left: number, top: number, rect: Rect) =>
+        left <= rect.x - width - gap || left >= rect.x + rect.width + gap ||
+        top <= rect.y - height - gap || top >= rect.y + rect.height + gap;
+      const overflow = await detectOverflow(state, { padding: 12 });
+      if (clear(x, y, center) && Object.values(overflow).every(value => value <= 0)) return {};
+
+      // Try sliding against the edges of either obstacle. Prefer a fully
+      // visible card, then the shortest move from Floating UI's placement.
+      const obstacles = [center, reference];
+      const xs = [x, x + overflow.left, x - overflow.right, ...obstacles.flatMap(r => [r.x - width - gap, r.x + r.width + gap])];
+      const ys = [y, y + overflow.top, y - overflow.bottom, ...obstacles.flatMap(r => [r.y - height - gap, r.y + r.height + gap])];
+      let best = { x, y };
+      let leastClipped = Infinity;
+      let shortest = Infinity;
+      for (const left of xs) {
+        for (const top of ys) {
+          if (!obstacles.every(rect => clear(left, top, rect))) continue;
+          const dx = left - x;
+          const dy = top - y;
+          const clipped = Math.max(0, overflow.left - dx, overflow.right + dx)
+            + Math.max(0, overflow.top - dy, overflow.bottom + dy);
+          const distance = Math.hypot(dx, dy);
+          if (clipped < leastClipped || (clipped === leastClipped && distance < shortest)) {
+            best = { x: left, y: top };
+            leastClipped = clipped;
+            shortest = distance;
+          }
+        }
+      }
+      return best;
+    },
+  };
+}
+
 export default function IntroductionMap({ partners }: { partners: PublicPartnership[] }) {
   const reduced = useReducedMotion() ?? false;
   const frameRef = useRef<HTMLDivElement>(null);
@@ -103,6 +153,7 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
   const svgRef = useRef<SVGSVGElement>(null);
   const sceneRef = useRef<SVGGElement>(null);
   const anchorRef = useRef<SVGCircleElement>(null);
+  const hubRef = useRef<SVGGElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const { zoomedIn, zoomBy, showAll, centreOn, reveal } = usePanZoom({
     svgRef,
@@ -202,9 +253,10 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
   const showPreview = !compact && !sheetId && !!focused;
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
+    const hub = hubRef.current;
     const card = cardRef.current;
     const node = focusedId && nodeById.get(focusedId);
-    if (!showPreview || !anchor || !card || !node) return;
+    if (!showPreview || !anchor || !card || !node || !hub) return;
 
     const dx = node.x - CENTER.x;
     const dy = node.y - CENTER.y;
@@ -216,17 +268,10 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
       void computePosition(anchor, card, {
         placement,
         middleware: [
-          // Nudge the card toward the open middle of the ellipse so the
-          // nearest logos stay visible, even as the graph is zoomed.
-          offset(({ placement, rects: { reference, floating } }) => {
-            const vertical = placement === "top" || placement === "bottom";
-            const scale = reference.width / (2 * node.r);
-            const towardCenter = -(vertical ? dx : dy) * scale;
-            const limit = Math.max(0, (vertical ? floating.width : floating.height) / 2 - reference.width / 4);
-            return { mainAxis: 24, crossAxis: Math.max(-limit, Math.min(limit, towardCenter)) };
-          }),
+          offset(20),
           flip({ padding: 12, fallbackAxisSideDirection: "end" }),
           shift({ padding: 12 }),
+          avoidNovus(hub),
           hide(),
         ],
       }).then(({ x, y, middlewareData }) => {
@@ -333,7 +378,7 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
 
         <MapFlowDots nodes={layout.nodes} drawn={drawn} reduced={reduced} focusedId={focusedId} />
 
-        <g aria-hidden="true" className={`pointer-events-none ${fade}`} style={{ opacity: nodeOpacity("novus") }}>
+        <g ref={hubRef} aria-hidden="true" className={`pointer-events-none ${fade}`} style={{ opacity: nodeOpacity("novus") }}>
           <circle cx={CENTER.x} cy={CENTER.y} r={NOVUS_RADIUS} fill="rgb(var(--color-dark))" stroke={PEACH} strokeOpacity={0.85} strokeWidth={2} />
           <image
             href="/logo.png"
@@ -418,16 +463,16 @@ export default function IntroductionMap({ partners }: { partners: PublicPartners
 
       {showPreview && focused && (
         <div key={focused.id} ref={cardRef} role="tooltip" id="partner-preview"
-          className="pointer-events-none invisible absolute left-0 top-0 z-10 w-[min(320px,42%)]">
+          className="pointer-events-none invisible absolute left-0 top-0 z-10 w-[min(320px,39%)]">
           <motion.div
             initial={reduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.12 }}
-            className="rounded-2xl border border-white/15 bg-n-dark/95 p-4 shadow-xl backdrop-blur-md"
+            className="rounded-2xl border border-white/15 bg-n-dark/95 p-3 shadow-xl backdrop-blur-md lg:p-4"
           >
             <p className="font-body text-xs font-semibold uppercase tracking-widest text-n-orange">{sectorLabel(focused.sector)}</p>
-            <h3 className="mt-1 font-display text-lg font-bold leading-tight text-white">{focused.name}</h3>
-            <p className="mt-2 font-body text-sm leading-relaxed text-white/85">{focused.summary}</p>
+            <h3 className="mt-1 font-display text-base font-bold leading-tight text-white lg:text-lg lg:leading-tight">{focused.name}</h3>
+            <p className="mt-2 line-clamp-4 font-body text-sm leading-5 text-white/85 lg:line-clamp-none lg:leading-relaxed">{focused.summary}</p>
           </motion.div>
         </div>
       )}
