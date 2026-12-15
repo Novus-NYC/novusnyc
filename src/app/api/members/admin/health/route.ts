@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
       sb.from("automation_configs").select("automation_id,template_key,enabled"),
       sb.from("email_templates").select("key,active"),
       sb.from("handbook_pages").select("slug,title,content").eq("slug", "credit-infraction-policy").maybeSingle(),
-      sb.from("site_settings").select("applications_paused,public_banner_enabled,portal_banner_enabled,handbook_ack_required_at").eq("id", "singleton").maybeSingle(),
+      sb.from("site_settings").select("applications_paused,public_banner_enabled,portal_banner_enabled,handbook_ack_enabled,handbook_ack_required_at").eq("id", "singleton").maybeSingle(),
     ]);
 
     const team = required(teamResult, "team");
@@ -47,6 +47,7 @@ export async function GET(req: NextRequest) {
       applications_paused?: boolean;
       public_banner_enabled?: boolean;
       portal_banner_enabled?: boolean;
+      handbook_ack_enabled?: boolean;
       handbook_ack_required_at?: string | null;
     } | null;
 
@@ -119,7 +120,7 @@ export async function GET(req: NextRequest) {
         id: "handbook-content",
         label: "Member policy has no readable content",
         detail: "Add the conduct, attendance, service-hour, and infraction rules before asking members to acknowledge them.",
-        count: handbookHasContent ? 0 : 1,
+        count: handbookHasContent || settings?.handbook_ack_enabled === false ? 0 : 1,
         href: "/members/admin/policy",
         severity: "attention",
       },

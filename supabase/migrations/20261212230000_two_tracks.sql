@@ -21,7 +21,6 @@ revoke all on public.two_tracks_backup from anon, authenticated;
 -- The department pause blocks writes to Marketing rows, including this one.
 alter table public.team        disable trigger department_pause;
 alter table public.businesses  disable trigger department_pause;
-alter table public.assignments disable trigger department_pause;
 
 insert into public.two_tracks_backup (table_name, row_id, before)
 select 'team', id, jsonb_build_object('divisions', divisions, 'skills', skills)
@@ -72,22 +71,30 @@ begin
 end;
 $$;
 
-insert into public.two_tracks_backup (table_name, row_id, before)
-select 'assignments', id, jsonb_build_object('track', track)
-  from public.assignments where track = 'Finance'
-on conflict do nothing;
-update public.assignments set track = 'Marketing' where track = 'Finance';
+-- assignments was dropped by 20261215190000_remove_pods.sql, which may run first.
+do $$
+begin
+  if to_regclass('public.assignments') is not null then
+    execute $q$ alter table public.assignments disable trigger department_pause $q$;
+    execute $q$
+      insert into public.two_tracks_backup (table_name, row_id, before)
+      select 'assignments', id, jsonb_build_object('track', track)
+        from public.assignments where track = 'Finance' on conflict do nothing $q$;
+    execute $q$ update public.assignments set track = 'Marketing' where track = 'Finance' $q$;
+    execute $q$ alter table public.assignments enable trigger department_pause $q$;
+    execute $q$ alter table public.assignments drop constraint if exists assignments_two_tracks $q$;
+    execute $q$ alter table public.assignments add constraint assignments_two_tracks check (track <> 'Finance') $q$;
+  end if;
+end;
+$$;
 
 alter table public.team        enable trigger department_pause;
 alter table public.businesses  enable trigger department_pause;
-alter table public.assignments enable trigger department_pause;
 
 alter table public.team        drop constraint if exists team_two_tracks;
 alter table public.businesses  drop constraint if exists businesses_two_tracks;
-alter table public.assignments drop constraint if exists assignments_two_tracks;
 alter table public.team        add constraint team_two_tracks        check (not ('Finance' = any(divisions)));
 alter table public.businesses  add constraint businesses_two_tracks  check (not ('Finance' = any(project_tracks)));
-alter table public.assignments add constraint assignments_two_tracks check (track <> 'Finance');
 
 notify pgrst, 'reload schema';
 

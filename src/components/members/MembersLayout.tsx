@@ -180,6 +180,7 @@ function MembersLayoutInner({ children }: { children: ReactNode }) {
   const [showAckModal, setShowAckModal] = useState(false);
   const [portalBanner, setPortalBanner] = useState<{ message: string; bg: string; text: string } | null>(null);
   const [handbookAckRequiredAt, setHandbookAckRequiredAt] = useState<string | null | undefined>(undefined);
+  const [handbookAckEnabled, setHandbookAckEnabled] = useState(false);
 
   // Load collapse preference from localStorage after mount (avoids hydration mismatch).
   useEffect(() => {
@@ -215,6 +216,7 @@ function MembersLayoutInner({ children }: { children: ReactNode }) {
     setPortalBanner(s.portalBannerEnabled && s.portalBannerMessage.trim()
       ? { message: s.portalBannerMessage.trim(), bg: s.portalBannerBg, text: s.portalBannerText }
       : null);
+    setHandbookAckEnabled(s.handbookAckEnabled);
     setHandbookAckRequiredAt(s.handbookAckRequiredAt);
   }), []);
 
@@ -249,7 +251,7 @@ function MembersLayoutInner({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (loading || !user || !userProfile || authRole !== "member") return;
-    if (handbookAckRequiredAt === undefined) return;
+    if (handbookAckRequiredAt === undefined || !handbookAckEnabled) return;
     // Module-level guard: the check runs at most once per browser session
     // regardless of how many times MembersLayoutInner remounts (one per page).
     if (_ackSessionDone) return;
@@ -264,7 +266,7 @@ function MembersLayoutInner({ children }: { children: ReactNode }) {
   // pathname intentionally excluded: the check should fire once per session,
   // not re-run on every navigation.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, user, userProfile, authRole, handbookAckRequiredAt]);
+  }, [loading, user, userProfile, authRole, handbookAckRequiredAt, handbookAckEnabled]);
 
   const handleConfirmAck = async () => {
     setAckLoading(true);

@@ -1146,6 +1146,7 @@ export interface SiteSettings {
   portalBannerText:         string;
   permissions:              PortalPermissions;
   infractionThresholds:     { notice: number; warning: number; review: number };
+  handbookAckEnabled:       boolean;
   handbookAckRequiredAt:    string | null;
   publicStatOverrides:      Record<string, string>;
   acceptanceWhatsappLinks:  Record<string, string>;
@@ -1173,6 +1174,7 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   portalBannerText:      "#0D0D0D",
   permissions:           DEFAULT_PERMISSIONS,
   infractionThresholds:  { notice: 3, warning: 6, review: 10 },
+  handbookAckEnabled:    true,
   handbookAckRequiredAt: null,
   publicStatOverrides:    {},
   acceptanceWhatsappLinks: {},
@@ -1210,6 +1212,7 @@ function siteSettingsFromRow(r: Record<string, unknown>): SiteSettings {
     portalBannerText:      String(r.portal_banner_text ?? DEFAULT_SITE_SETTINGS.portalBannerText),
     permissions:           parsePermissions(r.permissions),
     infractionThresholds:  parseThresholds(r.infraction_thresholds),
+    handbookAckEnabled:    r.handbook_ack_enabled !== false,
     handbookAckRequiredAt: r.handbook_ack_required_at ? String(r.handbook_ack_required_at) : null,
     publicStatOverrides: typeof r.public_stat_overrides === "object" && r.public_stat_overrides !== null && !Array.isArray(r.public_stat_overrides)
       ? Object.fromEntries(Object.entries(r.public_stat_overrides as Record<string, unknown>).map(([key, value]) => [key, String(value ?? "")]))
@@ -1265,6 +1268,7 @@ export async function updateSiteSettings(patch: Partial<SiteSettings>): Promise<
   if (patch.portalBannerText      !== undefined) row.portal_banner_text      = patch.portalBannerText;
   if (patch.permissions           !== undefined) row.permissions             = patch.permissions;
   if (patch.infractionThresholds  !== undefined) row.infraction_thresholds   = patch.infractionThresholds;
+  if (patch.handbookAckEnabled    !== undefined) row.handbook_ack_enabled     = patch.handbookAckEnabled;
   if (patch.handbookAckRequiredAt !== undefined) row.handbook_ack_required_at = patch.handbookAckRequiredAt;
   if (patch.publicStatOverrides      !== undefined) row.public_stat_overrides      = patch.publicStatOverrides;
   if (patch.acceptanceWhatsappLinks  !== undefined) row.acceptance_whatsapp_links  = patch.acceptanceWhatsappLinks;

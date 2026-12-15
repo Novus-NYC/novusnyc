@@ -1017,6 +1017,22 @@ function HandbookTab() {
   const [resetting, setResetting] = useState(false);
   const [resetMessage, setResetMessage] = useState("");
   const { ask: askReset, Dialog: ResetDialog } = useConfirm();
+  const [ackEnabled, setAckEnabled] = useState<boolean | null>(null);
+  const [ackMessage, setAckMessage] = useState("");
+
+  useEffect(() => {
+    getSiteSettings().then((s) => setAckEnabled(s.handbookAckEnabled)).catch(() => setAckMessage("Could not load this setting."));
+  }, []);
+
+  const handleAckToggle = async (on: boolean) => {
+    setAckMessage("");
+    try {
+      await updateSiteSettings({ handbookAckEnabled: on });
+      setAckEnabled(on);
+    } catch {
+      setAckMessage("Failed to save. Please try again.");
+    }
+  };
 
   useEffect(() => {
     getHandbookPage("credit-infraction-policy")
@@ -1101,6 +1117,13 @@ function HandbookTab() {
             <SaveBtn saving={saving} onClick={() => void handleSave()} />
           </div>
           <StatusMsg msg={statusMessage} />
+        </Card>
+
+        <Card title="Ask members to acknowledge the policy" subtitle="When on, members see the policy popup until they acknowledge it. Off for now while the handbook is rewritten.">
+          {ackEnabled !== null && (
+            <Toggle checked={ackEnabled} onChange={(v) => void handleAckToggle(v)} label={ackEnabled ? "Popup is on" : "Popup is off"} />
+          )}
+          <StatusMsg msg={ackMessage} />
         </Card>
 
         <Card title="Re-show popup for all members" subtitle="Use this after updating the policy if you want every member to acknowledge it again. Clears all existing acknowledgments — members will see the policy popup again on their next login.">

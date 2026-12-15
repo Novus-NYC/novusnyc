@@ -171,7 +171,7 @@ Novus has exactly two tracks, `Tech` and `Marketing` (`src/lib/tracks.ts`).
 Students pick one Marketing focus: Social Media, Grant Writing or Novus
 Ambassadors (`MARKETING_SUBTRACKS` in `src/data/index.ts`). Small Business
 Outreach was retired in December 2026 and Finance is not a track or a focus, so
-do not offer either. Rows from before `20261212230000_two_tracks.sql` still say `Finance`; read them through `normalizeTrack` / `normalizeDivisions`.
+do not offer either. `20261212230000_two_tracks.sql` (applied Dec 15, 2026) moved every `Finance` track to `Marketing`, kept Finance as a skill, and added check constraints that reject a `Finance` track. Keep reading tracks through `normalizeTrack` / `normalizeDivisions`.
 
 ### Marketing work and hours
 
