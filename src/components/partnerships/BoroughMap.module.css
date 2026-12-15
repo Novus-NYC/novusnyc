@@ -89,25 +89,52 @@
   background: center / contain no-repeat url("/partners/boroughs.svg");
 }
 .partner {
+  --rim: #d9d5d4;
+  --depth: max(.5px, calc(var(--size) * .027));
   position: absolute;
   width: var(--size);
   aspect-ratio: 1;
   display: block;
   translate: -50% -50%;
-  transition: scale .16s ease-out;
+  transition: scale .16s ease-out, translate .16s ease-out, box-shadow .16s ease-out;
   border-radius: 50%;
   cursor: pointer;
-  box-shadow: 0 2px 6px #231f2438;
+  box-shadow:
+    0 var(--depth) 0 var(--rim),
+    0 calc(var(--depth) * 1.5) calc(var(--depth) * 1.5) #281b2b26,
+    var(--depth) calc(var(--depth) * 3) calc(var(--depth) * 5) #281b2b33;
+}
+/* Light catches the upper edge without tinting the artwork. */
+.partner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset .5px 1px 1px #ffffff63,
+    inset -.5px -1px 1px #36233b1f,
+    inset 0 -1px calc(var(--depth) * 3) #36233b12;
 }
 .partner[data-tier="Key"] {
+  --rim: #644475;
   padding: calc(var(--size) * .067);
   background: #805696;
 }
 .partner[data-tier="Flagship"] {
+  --rim: #d39872;
   padding: calc(var(--size) * .07);
   background: var(--flagship);
 }
-.partner[data-active=true] { z-index: 2; scale: 1.06; }
+.partner[data-active=true] {
+  z-index: 2;
+  scale: 1.03;
+  translate: -50% -51%;
+  box-shadow:
+    0 var(--depth) 0 var(--rim),
+    0 calc(var(--depth) * 2) calc(var(--depth) * 2.5) #281b2b20,
+    var(--depth) calc(var(--depth) * 4) calc(var(--depth) * 6) #281b2b40;
+}
 .mark {
   display: grid;
   place-items: center;
