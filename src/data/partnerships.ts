@@ -112,6 +112,16 @@ export const SECTOR_ORDER: PartnerSector[] = ["citywide", "Queens", "Brooklyn", 
 
 export const partnerships: Partnership[] = [
   {
+    id: "greater-jamaica",
+    name: "Greater Jamaica Development Corporation",
+    shortName: "Greater Jamaica",
+    sector: "Queens",
+    kind: "ldc",
+    depth: "active",
+    roles: [],
+    summary: "Greater Jamaica Development Corporation supports local businesses and community development in Jamaica, Queens.",
+  },
+  {
     id: "bayside-village-bid",
     name: "Bayside Village BID",
     shortName: "Bayside Village BID",
@@ -504,7 +514,8 @@ const NYC_SBS_ID = "nyc-sbs";
 export const visiblePartnerships = partnerships
   .filter((partner) => !partner.hidden)
   .map((partner) => {
-    if (partner.id === NYC_SBS_ID) return partner;
+    // No introduction source is recorded for Greater Jamaica.
+    if (partner.id === NYC_SBS_ID || partner.id === "greater-jamaica") return partner;
     const introducedBy = partner.introducedBy ?? [];
     if (introducedBy.some((introduction) => introduction.from === NYC_SBS_ID)) return partner;
     return { ...partner, introducedBy: [...introducedBy, { from: NYC_SBS_ID }] };

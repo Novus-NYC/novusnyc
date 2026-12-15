@@ -8,10 +8,11 @@ import HeroSection from "@/components/HeroSection";
 import HomeScrollBridge from "@/components/HomeScrollBridge";
 import HomeNetworkSection from "@/components/HomeNetworkSection";
 import { MapPinIcon } from "@/components/Icons";
-import { currentProjects as fallbackCurrentProjects, type CommunityPartner } from "@/data";
+import { currentProjects as fallbackCurrentProjects, findCommunityPartner } from "@/data";
 import { getPublicShowcaseCards } from "@/lib/server/publicShowcase";
 import { getPublicStatSnapshot, PUBLISHED_IMPACT_TOTALS } from "@/lib/server/publicStats";
-import { getPublicCommunityPartners } from "@/lib/server/publicPartners";
+import { getPublicPartnerships } from "@/lib/server/publicPartnerships";
+import BoroughMap from "@/components/partnerships/BoroughMap";
 
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -68,23 +69,6 @@ type HomeProject = {
   desc?: string;
   quote?: string;
 };
-
-const FLAGSHIP_PARTNER_ORDER = [
-  "NYC Small Business Services",
-  "NYC Small Business Resource Network",
-  "Queens Chamber of Commerce",
-  "Brooklyn Chamber of Commerce",
-  "Manhattan Chamber of Commerce",
-] as const;
-
-const FLAGSHIP_PARTNER_NAMES = new Set<string>(FLAGSHIP_PARTNER_ORDER);
-
-function getPartnerLogoClass(partner: CommunityPartner, baseClass: string): string {
-  if (partner.name === "NYC Small Business Services") {
-    return `${baseClass} scale-[1.42]`;
-  }
-  return baseClass;
-}
 
 const getHomeProjects = cache(async (): Promise<HomeProject[]> => {
   const publicShowcase = await getPublicShowcaseCards();
@@ -221,57 +205,23 @@ async function LiveHomeStats() {
 }
 
 async function CommunityPartnersSection() {
-  const partners = await getPublicCommunityPartners();
-  const partnerByName = new Map(partners.map((partner) => [partner.name, partner]));
-  const flagshipPartners = FLAGSHIP_PARTNER_ORDER
-    .map((name) => partnerByName.get(name))
-    .filter((partner): partner is CommunityPartner => Boolean(partner));
-  const otherPartners = partners.filter((partner) => !FLAGSHIP_PARTNER_NAMES.has(partner.name));
-  const importantPartners = otherPartners.filter((partner) => partner.important);
-  const neighborhoodPartners = otherPartners.filter((partner) => !partner.important);
-
-  const groups = [
-    { label: "Flagship", entries: flagshipPartners },
-    { label: "Key", entries: importantPartners },
-    { label: "Neighborhood", entries: neighborhoodPartners },
-  ].filter(group => group.entries.length);
+  const partners = (await getPublicPartnerships()).map(partner => {
+    const entry = findCommunityPartner(partner.name);
+    return { ...partner, important: entry?.important, fallbackLogo: entry?.logo };
+  });
 
   return (
-    <section id="community-partners" className="home-depth-section home-partners-depth py-16 md:py-20">
-      <div className="partner-wall">
-        <header>
-          <h2 className="font-display text-4xl font-bold leading-none tracking-tight text-n-ink lg:text-5xl">
-            Community <em className="editorial-accent text-n-orange-ink">partners</em>
+    <section id="community-partners" className="blueprint-dark relative scroll-mt-16 bg-n-dark py-12 md:py-16">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-6 xl:px-10">
+        <header className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="font-display text-4xl font-bold leading-none tracking-tight text-white lg:text-5xl">
+            Community <span className="text-n-orange">partners</span>
           </h2>
-          <Link href="/partners" className="font-display text-sm font-bold text-n-orange-ink hover:underline">
+          <Link href="/partners#introductions" className="font-display text-sm font-bold text-n-orange hover:underline">
             Explore the partner network →
           </Link>
         </header>
-        {groups.map(({ label, entries }) => (
-          <div key={label} className={label.toLowerCase()}>
-            <h3>{label} partners</h3>
-            <ul>
-              {entries.map(partner => {
-                const mark = (
-                  <>
-                    <span className="mark relative block w-full motion-safe:transition-transform">
-                      <Image src={partner.logo} alt="" fill sizes={label === "Flagship" ? "210px" : "130px"} className={getPartnerLogoClass(partner, "object-contain p-1")} />
-                    </span>
-                    <span className="mark-name">{partner.name}</span>
-                  </>
-                );
-                const layout = "flex flex-col items-center gap-2 px-2 text-center font-display font-bold text-n-ink";
-                return (
-                  <li key={partner.name}>
-                    {partner.website ? (
-                      <a href={partner.website} target="_blank" rel="noreferrer" className={layout + " underline-offset-4 hover:underline"}>{mark}</a>
-                    ) : <div className={layout}>{mark}</div>}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        <BoroughMap partners={partners} />
       </div>
     </section>
   );
@@ -325,7 +275,7 @@ export default async function Home() {
         film="crossing"
       />
 
-      <Suspense fallback={<div className="h-72 bg-white" />}>
+      <Suspense fallback={<div className="h-72 bg-n-dark" />}>
         <CommunityPartnersSection />
       </Suspense>
 

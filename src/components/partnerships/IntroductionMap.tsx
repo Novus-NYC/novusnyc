@@ -10,6 +10,7 @@ import {
   type PublicPartnership,
 } from "@/data/partnerships";
 import PartnerDetail from "./PartnerDetail";
+import { logoInset } from "./logoFit";
 import PartnerSheet from "./PartnerSheet";
 import { usePanZoom } from "./usePanZoom";
 import { CENTER, NOVUS_RADIUS, VIEW_HEIGHT, VIEW_WIDTH, computeLayout, type EdgeLayout, type NodeLayout } from "./mapLayout";
@@ -50,6 +51,7 @@ function initialScale({ h, fit }: { w: number; h: number; fit: number }): number
 // of next.config's images.qualities, or the optimizer answers 400 and every
 // logo on the map breaks at once.
 function optimizedLogo(src: string): string {
+  if (src.endsWith(".svg")) return src;
   return `/_next/image?url=${encodeURIComponent(src)}&w=128&q=75`;
 }
 
@@ -490,29 +492,28 @@ function MapFlowDots({
 
 function NodeMark({ partner, node }: { partner: PublicPartnership; node: NodeLayout }) {
   const src = partner.logo ? optimizedLogo(partner.logo) : null;
+  const [failed, setFailed] = useState<string | null>(null);
+  if (src && src !== failed) {
+    const radius = node.r * (1 - logoInset(partner.id) / 50);
+    return (
+      <image
+        href={src}
+        onError={() => setFailed(src)}
+        x={node.x - radius}
+        y={node.y - radius}
+        width={radius * 2}
+        height={radius * 2}
+        preserveAspectRatio="xMidYMid meet"
+        clipPath={`url(#pmap-clip-${node.id})`}
+      />
+    );
+  }
   const text = monogram(partner);
   return (
-    <>
-      <text
-        x={node.x}
-        y={node.y + 3}
-        textAnchor="middle"
-        className="fill-n-ink font-display font-bold"
-        style={{ fontSize: text.length > 4 ? 7.5 : 10 }}
-      >
-        {text}
-      </text>
-      {src && (
-        <image
-          href={src}
-          x={node.x - (node.r - 6)}
-          y={node.y - (node.r - 6)}
-          width={(node.r - 6) * 2}
-          height={(node.r - 6) * 2}
-          preserveAspectRatio="xMidYMid meet"
-          clipPath={`url(#pmap-clip-${node.id})`}
-        />
-      )}
-    </>
+    <text x={node.x} y={node.y + 3} textAnchor="middle"
+      className="fill-n-ink font-display font-bold"
+      style={{ fontSize: text.length > 4 ? 7.5 : 10 }}>
+      {text}
+    </text>
   );
 }
