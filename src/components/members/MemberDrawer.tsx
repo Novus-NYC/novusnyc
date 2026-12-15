@@ -2,15 +2,14 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
-  subscribeMemberStrikes, subscribeInfractions, subscribePods, subscribePodMembers,
+  subscribeMemberStrikes, subscribeInfractions,
   deleteMemberStrike, clearMemberStrikes, createMemberStrike,
   fetchMemberHours, createHoursAdjustment, updateTeamMember, fetchApplicationForMember,
   type Infraction, type MemberStrike, type TeamMember,
-  type Pod, type PodMember, type HoursEntry, type ApplicationRecord,
+  type HoursEntry, type ApplicationRecord,
 } from "@/lib/members/storage";
 import { TRACKS } from "@/lib/tracks";
 import { Btn, Field, Input, Modal, Select, useConfirm, useDialogBehavior } from "@/components/members/ui";
-import PodPicker from "@/components/members/PodPicker";
 import { getAuthToken } from "@/lib/members/supabaseAuth";
 
 
@@ -37,8 +36,6 @@ export default function MemberDrawer({
 }: Props) {
   const [strikes, setStrikes]       = useState<MemberStrike[]>([]);
   const [infractions, setInfractions] = useState<Infraction[]>([]);
-  const [pods, setPods]             = useState<Pod[]>([]);
-  const [podMembers, setPodMembers] = useState<PodMember[]>([]);
   const [hours, setHours]           = useState<HoursEntry[] | null>(null);
   const [application, setApplication] = useState<ApplicationRecord | null>(null);
   const [loadError, setLoadError]   = useState(false);
@@ -70,8 +67,6 @@ export default function MemberDrawer({
 
   useEffect(() => subscribeMemberStrikes(setStrikes), []);
   useEffect(() => subscribeInfractions(setInfractions), []);
-  useEffect(() => subscribePods(setPods), []);
-  useEffect(() => subscribePodMembers(setPodMembers), []);
 
   useEffect(() => {
     if (!memberId) { setApplication(null); setLoadError(false); return; }
@@ -104,18 +99,7 @@ export default function MemberDrawer({
     [memberStrikes],
   );
 
-  const myPodRows = useMemo(
-    () => (memberId ? podMembers.filter((m) => m.memberId === memberId && !m.leftAt) : []),
-    [podMembers, memberId],
-  );
-
-  // LIT supersedes Member in the ladder, so it replaces that word here the same
-  // way it does in the directory. A leadership title stays as it is.
-  const roleLabel = useMemo(() => {
-    const stored = String(member?.role ?? "").trim();
-    const leadsAPod = myPodRows.some((m) => m.role === "lit");
-    return leadsAPod && (stored === "" || stored === "Member") ? "LIT" : stored;
-  }, [member?.role, myPodRows]);
+  const roleLabel = String(member?.role ?? "").trim();
 
   const bySource = useMemo(() => {
     const m = new Map<HoursEntry["source"], number>();
@@ -312,17 +296,6 @@ export default function MemberDrawer({
                 );
               })}
             </div>
-          </div>
-
-          {/* Pods */}
-          <div className="mb-5">
-            <p className="mb-2 text-[10px] uppercase tracking-wide text-white/40">Pods</p>
-            <PodPicker
-              pods={pods}
-              memberships={myPodRows}
-              memberId={member.id}
-              disabled={!canEdit}
-            />
           </div>
 
           {/* Infractions */}

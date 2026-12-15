@@ -198,44 +198,24 @@ npx supabase db query --linked "SELECT ..."
 
 ```
 owner  → Founder / Board — full portal access + admin panel
-admin  → Senior Associates — elevated: projects, pods, team, email, overview
-member → Standard member — own work, own pods, handbook, own profile
+admin  → Senior Associates — elevated: projects, marketing, team, email, overview
+member → Standard member — own work, handbook, own profile
 ```
 
-Two capabilities are derived rather than stored in `auth_role`:
+One capability is derived rather than stored in `auth_role`:
 
 - **Tech leadership** — `team.role = 'Developer'`. Opens `/members/projects` with
   full edit, and nothing else. Enforced in the database by `is_tech_lead()`.
-- **LIT** — a `pod_members` row with `role = 'lit'`. Grants meetings, attendance
-  and the task board *for that pod only*, via `my_led_pods()`. It is earned by
-  leading a pod, never assigned as a role, and never converts to or from
-  leadership.
-
-Both leave `auth_role` at `member`.
+It leaves `auth_role` at `member`.
 
 Certified hours are stored in the append-only `certified_hour_entries` journal.
-Attendance, task completion, projects and manual adjustments post correction
-entries; they must never recompute or delete previously certified history.
+Projects and manual adjustments post correction entries; they must never
+recompute or delete previously certified history. The journal also keeps the
+hours from the retired pod meetings.
 
-Pod work follows a review boundary: an assigned member may start work and
-request review, but only owner/admin or that pod's LIT can approve `Done` and
-therefore certify task hours. Meetings may be saved before every roster row is
-marked; the attendance sheet finalizes only when every eligible member has an
-explicit status. Excused absences earn zero hours.
-
-The default pod page is a sheet-like Team tracker, not separate roster and
-attendance pages. The left Member column remains visible during horizontal
-scroll. Specialized shared records live with the pod:
-
-- Grants & Funding (Grant Writing on the application): `grant_opportunities`
-- Novus Ambassadors, and Small Business Outreach (closed to new applicants):
-  `pod_outreach_records`
-- Novus Social Media & Branding (Social Media on the application):
-  `pod_content_items`
-
-All pod members can read the complete shared records. Only owner/admin or that
-pod's LIT may create, update, or remove them. Generic assignments remain the
-workflow for member-owned tasks and automated due-date reminders.
+Pods (rosters, LITs, meetings, attendance, assignments and the grant, outreach
+and content records) were removed in December 2026. Marketing work lives in the
+tracker sheet behind `/members/marketing`.
 The scheduled sweep emails a per-recipient certified-hours summary in January
 and July. Its delivery key includes the member and six-month period, so reruns
 and catch-up runs cannot duplicate a summary.
@@ -258,7 +238,7 @@ const { user, userProfile, authRole, loading } = useAuth();
 |---|---|---|---|
 | `/members/overview` | ✓ AdminDashboard | ✓ AdminDashboard | ✗ → `/members/me` |
 | `/members/projects` | ✓ full edit + public cards | ✓ full edit + public cards | ✓ tracker only if tech leadership |
-| `/members/pods` | ✓ all pods | ✓ all pods | ✓ own pods only |
+| `/members/marketing` | ✓ | ✓ | ✗ redirected |
 | `/members/orgs` | ✓ full edit | ✗ redirected | ✗ redirected |
 | `/members/team` | ✓ full edit | ✓ read + hours adjustments | ✗ redirected |
 | `/members/applicants` | ✓ full edit | ✗ redirected | ✗ redirected |
@@ -270,15 +250,16 @@ const { user, userProfile, authRole, loading } = useAuth();
 
 ### Removed routes
 
-These were deleted when the assignment marketplace became Pods and Tech
-Projects. Each 308s in `next.config.mjs` — old bookmarks and links in
+These were deleted when the assignment marketplace, and later pods, were
+retired. Each 308s in `next.config.mjs` — old bookmarks and links in
 already-sent email still point at them, and a 404 inside the portal reads as
 lost access rather than a moved page.
 
 | Removed | Now |
 |---|---|
-| `/members/assignments`, `/members/assignments/*` | `/members/pods` |
-| `/members/finance-assignments` | `/members/pods` |
+| `/members/assignments`, `/members/assignments/*` | `/members` (each role's home) |
+| `/members/finance-assignments` | `/members` |
+| `/members/pods`, `/members/pods/*`, `/members/chicago/pods/*` | `/members` |
 | `/members/work/catalog`, `/members/work/:id` | `/members/work` |
 | `/members/projects/discovery` | `/members/projects?view=leads` |
 | `/members/projects/showcase` | `/members/projects` (open a website, then use its Public Card tab) |

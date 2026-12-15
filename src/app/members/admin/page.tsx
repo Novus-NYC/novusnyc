@@ -90,7 +90,6 @@ type AdminHealth = {
     activeMembers: number;
     pendingApplications: number;
     scheduledInterviews: number;
-    activePods: number;
     publicCards: number;
     enabledAutomations: number;
   };
@@ -105,7 +104,6 @@ type AdminHealth = {
 const QUICK_ACTIONS = [
   { label: "Review applicants", detail: "Decisions and interview scheduling", href: "/members/applicants" },
   { label: "Manage access", detail: "Invite members and review roles", href: "/members/team" },
-  { label: "Check pod operations", detail: "Meetings, attendance, tasks, and grants", href: "/members/pods" },
   { label: "Edit public cards", detail: "Website details, images, and card order", href: "/members/projects?view=public" },
   { label: "Manage email", detail: "Wording and on/off for every automatic email", href: "/members/email" },
 ] as const;
@@ -154,7 +152,7 @@ function OverviewTab() {
         ) : health && health.issues.length === 0 ? (
           <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.05] px-5 py-5">
             <p className="font-medium text-emerald-300">Nothing is waiting on an owner.</p>
-            <p className="mt-1 text-xs text-white/45">Applications, interviews, pod leadership, public cards, and email automations all passed their checks.</p>
+            <p className="mt-1 text-xs text-white/45">Applications, interviews, public cards, and email automations all passed their checks.</p>
           </div>
         ) : (
           <div className="grid gap-3 lg:grid-cols-2">
@@ -518,7 +516,7 @@ function ApplicationsTab() {
           ))}
           <div className="rounded-xl border border-dashed border-white/15 p-4">
             <h3 className="font-semibold text-white">Add a chapter</h3>
-            <p className="mt-1 text-sm text-white/40">Creates the chapter and copies Novus’s current pod structure for that market.</p>
+            <p className="mt-1 text-sm text-white/40">Creates the chapter for that market.</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)_90px]">
               <Field label="Chapter name" required>
                 <Input

@@ -129,8 +129,7 @@ export async function POST(req: NextRequest) {
   if (!authorized && automationId === "project_draft_ready") {
     authorized = callerRow?.role === "Developer";
   }
-  // Infractions are sensitive personnel actions. Attendance infractions use a
-  // separate route that verifies the LIT against the meeting and pod.
+  // Infractions are sensitive personnel actions, so only owner/admin may send one.
   if (!authorized) return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
   let resolved: Resolved;

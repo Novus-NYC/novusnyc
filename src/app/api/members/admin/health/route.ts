@@ -25,12 +25,10 @@ export async function GET(req: NextRequest) {
 
   const sb = getSupabaseAdmin();
   try {
-    const [teamResult, applicationsResult, interviewsResult, podsResult, podMembersResult, businessesResult, automationsResult, templatesResult, handbookResult, settingsResult] = await Promise.all([
+    const [teamResult, applicationsResult, interviewsResult, businessesResult, automationsResult, templatesResult, handbookResult, settingsResult] = await Promise.all([
       sb.from("team").select("id,name,email,status,auth_uid").is("deleted_at", null),
       sb.from("applications").select("id,status"),
       sb.from("interviews").select("id,status,scheduled_at"),
-      sb.from("pods").select("id,name,slug,status"),
-      sb.from("pod_members").select("pod_id,role,left_at"),
       sb.from("businesses").select("id,name,showcase_enabled,showcase_featured_on_home,showcase_image_url,live_url,preview_url,address").is("deleted_at", null),
       sb.from("automation_configs").select("automation_id,template_key,enabled"),
       sb.from("email_templates").select("key,active"),
@@ -41,8 +39,6 @@ export async function GET(req: NextRequest) {
     const team = required(teamResult, "team");
     const applications = required(applicationsResult, "applications");
     const interviews = required(interviewsResult, "interviews");
-    const pods = required(podsResult, "pods");
-    const podMembers = required(podMembersResult, "pod_members");
     const businesses = required(businessesResult, "businesses");
     const automations = required(automationsResult, "automation_configs");
     const templates = required(templatesResult, "email_templates");
@@ -59,10 +55,6 @@ export async function GET(req: NextRequest) {
     const pastScheduledInterviews = interviews.filter((interview) =>
       interview.status === "scheduled" && new Date(interview.scheduled_at).getTime() < Date.now(),
     );
-    const activeLitsByPod = new Set(podMembers
-      .filter((membership) => membership.role === "lit" && !membership.left_at)
-      .map((membership) => membership.pod_id));
-    const podsWithoutLit = pods.filter((pod) => pod.status !== "Archived" && !activeLitsByPod.has(pod.id));
     const publicCardsMissingImage = businesses.filter((business) => business.showcase_enabled && !business.showcase_image_url);
     const publicCardsMissingLink = businesses.filter((business) => business.showcase_enabled && !business.live_url && !business.preview_url);
     const activeTemplateKeys = new Set(templates.filter((template) => template.active).map((template) => template.key));
@@ -92,17 +84,9 @@ export async function GET(req: NextRequest) {
         severity: "attention",
       },
       {
-        id: "pods-without-lit",
-        label: "Active pods without a LIT",
-        detail: "Assign a pod lead so meetings, attendance, and assignments have an owner.",
-        count: podsWithoutLit.length,
-        href: "/members/pods",
-        severity: "attention",
-      },
-      {
         id: "members-without-login",
         label: "Active members without portal access",
-        detail: "Invite these members when they need to see assignments, attendance, or certified hours.",
+        detail: "Invite these members when they need to see their projects or certified hours.",
         count: activeMembersWithoutLogin.length,
         href: "/members/team",
         severity: "info",
@@ -148,7 +132,6 @@ export async function GET(req: NextRequest) {
         activeMembers: team.filter((member) => member.status === "Active").length,
         pendingApplications: pendingApplications.length,
         scheduledInterviews: interviews.filter((interview) => interview.status === "scheduled").length,
-        activePods: pods.filter((pod) => pod.status !== "Archived").length,
         publicCards: businesses.filter((business) => business.showcase_enabled).length,
         enabledAutomations: automations.filter((automation) => automation.enabled).length,
       },

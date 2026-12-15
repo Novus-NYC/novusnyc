@@ -49,12 +49,6 @@ const OWNER_NAV_ITEMS: NavItem[] = [
     icon: <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01"/><path d="M10 21v-4h4v4"/></svg>,
   },
   {
-    href: "/members/pods",
-    label: "Marketing Pods",
-    activeMatchRoots: ["/members/pods"],
-    icon: <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="7" r="2.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M17 13a4 4 0 0 1 4 4v1"/></svg>,
-  },
-  {
     href: "/members/team",
     label: "Members",
     activeMatchRoots: ["/members/team"],
@@ -78,7 +72,7 @@ const OWNER_NAV_ITEMS: NavItem[] = [
   },
 ];
 
-const ADMIN_NAV_HREFS = new Set(["/members/projects", "/members/marketing", "/members/pods", "/members/team", "/members/email"]);
+const ADMIN_NAV_HREFS = new Set(["/members/projects", "/members/marketing", "/members/team", "/members/email"]);
 const ADMIN_NAV_ITEMS: NavItem[] = OWNER_NAV_ITEMS.filter((item) => ADMIN_NAV_HREFS.has(item.href));
 
 const MEMBER_NAV_ITEMS: NavItem[] = [
@@ -92,12 +86,6 @@ const MEMBER_NAV_ITEMS: NavItem[] = [
     label: "My Work",
     activeOnlyExact: true,
     icon: <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>,
-  },
-  {
-    href: "/members/pods",
-    label: "My Pods",
-    startWithRoots: ["/members/pods"],
-    icon: <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="7" r="2.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/><path d="M17 13a4 4 0 0 1 4 4v1"/></svg>,
   },
   {
     href: "/members/handbook",
@@ -151,7 +139,6 @@ function getAllowedRootsForRole(role: AuthRole | null, isTechLead: boolean): str
     return [
       "/members/projects",
       "/members/marketing",
-      "/members/pods",
       "/members/orgs",
       "/members/team",
       "/members/applicants",
@@ -163,12 +150,11 @@ function getAllowedRootsForRole(role: AuthRole | null, isTechLead: boolean): str
     return [
       "/members/projects",
       "/members/marketing",
-      "/members/pods",
       "/members/team",
       "/members/email",
     ];
   }
-  const base = ["/members/work", "/members/me", "/members/pods", "/members/handbook", "/members/settings"];
+  const base = ["/members/work", "/members/me", "/members/handbook", "/members/settings"];
   return isTechLead ? [...base, "/members/projects"] : base;
 }
 
@@ -532,19 +518,16 @@ function MembersLayoutInner({ children }: { children: ReactNode }) {
         </nav>
 
         {/* Chapter switcher. Two chapters are two portals; this is the only
-            door between them, and it stays out of the way at the bottom. */}
-        {scope.chapters.length > 1 && (
+            door between them, and it stays out of the way at the bottom.
+            Plain members have no per-chapter pages, so they never see it. */}
+        {scope.chapters.length > 1 && (authRole !== "member" || isTechLead) && (
           <div className={`px-2 pb-1 pt-2 border-t ${tone.sidebarBorder} shrink-0`}>
             {!sidebarCollapsed && (
               <p className={`px-1 pb-1 text-[9px] uppercase tracking-wider ${tone.userRole}`}>Chapter</p>
             )}
             <div className={sidebarCollapsed ? "space-y-0.5" : "flex gap-1"}>
               {scope.chapters.map((chapter, index) => {
-                const chapterPage = homePathname.startsWith("/members/pods/")
-                  ? "/members/pods"
-                  : isChapterPage(homePathname)
-                    ? homePathname
-                    : authRole === "member" && !isTechLead ? "/members/pods" : "/members/projects";
+                const chapterPage = isChapterPage(homePathname) ? homePathname : "/members/projects";
                 const href = index === 0
                   ? chapterPage
                   : `/members/${chapter.slug}${chapterPage.slice("/members".length)}`;

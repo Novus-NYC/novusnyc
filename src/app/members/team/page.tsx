@@ -10,10 +10,10 @@ import {
 import Combobox from "@/components/Combobox";
 import {
   subscribeTeam, createTeamMember, updateTeamMember, deleteTeamMember,
-  subscribePods, subscribePodMembers, fetchMemberContributions, getSiteSettings,
+  fetchMemberContributions, getSiteSettings,
   subscribeApplications,
   type TeamMember, type ApplicationRecord,
-  type Pod, type PodMember, type MemberContribution,
+  type MemberContribution,
 } from "@/lib/members/storage";
 import { useAuth } from "@/lib/members/authContext";
 import { useChapterScope, inChapter } from "@/lib/members/chapterScope";
@@ -46,14 +46,10 @@ const DEFAULT_SORT_RULES: { col: number; dir: "asc" | "desc" }[] = [
   { col: 2, dir: "asc" },
 ];
 
-// Colour by the stored title only — leading a pod is a separate fact and gets
-// its own chip, so a Developer who runs a pod shows both instead of one
-// overwriting the other.
 const ROLE_CHIP: Record<MemberTier, string> = {
   board:          "border-amber-400/40 bg-amber-400/10 text-amber-400",
   "chapter-exec": "border-orange-400/40 bg-orange-400/10 text-orange-400",
   leadership:     "border-violet-400/35 bg-violet-400/10 text-violet-300",
-  lit:            "border-sky-400/35 bg-sky-400/10 text-sky-300",
   member:         "border-white/15 bg-[#11141A] text-white/80",
 };
 
@@ -78,7 +74,6 @@ const ADMIN_COLS = [
   { key: "acceptedDate",   label: "Date Accepted",   width: 116, sortCol: 5   as number | null },
   { key: "home",           label: "Based in",        width: 130, sortCol: null },
   { key: "work",           label: "Work",            width: 190, sortCol: 6  as number | null },
-  { key: "pods",           label: "Pods",            width: 150, sortCol: null },
   { key: "strikes",        label: "Standing",        width: 96,  sortCol: null },
   { key: "actions",        label: "Actions",         width: 148, sortCol: null },
 ];
@@ -124,11 +119,9 @@ export default function TeamPage() {
   const [showOnlyInactive, setShowOnlyInactive] = useState(false);
   const [openRolePopoverId, setOpenRolePopoverId] = useState<string | null>(null);
   const [popoverPos, setPopoverPos] = useState<{ top: number; left: number } | null>(null);
-  // Hours + pods drive the member row; credits were retired.
+  // Hours drive the member row; credits were retired.
   const [thresholds, setThresholds] = useState(DEFAULT_INFRACTION_THRESHOLDS);
   const [contributions, setContributions] = useState<MemberContribution[]>([]);
-  const [pods, setPods] = useState<Pod[]>([]);
-  const [podMembers, setPodMembers] = useState<PodMember[]>([]);
   const [drawerMember, setDrawerMember] = useState<TeamMember | null>(null);
   const [inviteStatus, setInviteStatus] = useState<Record<string, "sending" | "sent" | "error">>({});
   const [inviteAllState, setInviteAllState] = useState<"idle" | "running" | "done">("idle");
@@ -169,18 +162,10 @@ export default function TeamPage() {
 
   // Real-time subscriptions for all supporting data — automatic updates when database changes.
   useEffect(() => {
-    const unsubscribePods = subscribePods(setPods);
-    const unsubscribePodMembers = subscribePodMembers(setPodMembers);
     void fetchMemberContributions().then(setContributions);
     void getSiteSettings()
       .then((settings) => setThresholds(settings.infractionThresholds))
       .catch((error) => console.error("Infraction thresholds could not load", error));
-
-    // Cleanup subscriptions on unmount
-    return () => {
-      unsubscribePods();
-      unsubscribePodMembers();
-    };
   }, []);
 
   useEffect(() => subscribeApplications(setApplications), []);
@@ -269,7 +254,7 @@ export default function TeamPage() {
         await deleteTeamMember(editingMember.id);
         setModal(null);
       },
-      `Remove ${editingMember.name} from the directory? Their hours and pod history are kept, and an owner can restore the record from the database if this was a mistake.`
+      `Remove ${editingMember.name} from the directory? Their hours are kept, and an owner can restore the record from the database if this was a mistake.`
     );
   };
 
@@ -392,7 +377,7 @@ export default function TeamPage() {
       case 2: return (a.name || "").localeCompare(b.name || "");
       case 3: return (a.school || "").localeCompare(b.school || "");
       case 4: {
-        // Rank means the display tier — Board, Leadership, LIT, then members
+        // Rank means the display tier — Board, Leadership, then members
         // ordered by how much work they've actually done.
         const ta = TIER_ORDER.indexOf(tierOf(a));
         const tb = TIER_ORDER.indexOf(tierOf(b));
@@ -470,26 +455,7 @@ export default function TeamPage() {
     [contributions],
   );
 
-  // LIT is derived from pod leadership, never stored on the member, so the
-  // badge can't disagree with who actually runs a pod.
-  const tierOf = (member: TeamMember) =>
-    memberTier(member.role, workByMemberId.get(member.id)?.podsLed ?? 0);
-
-  const roleTierOf = (member: TeamMember) => memberTier(member.role, 0);
-  const leadsAPod = (member: TeamMember) => (workByMemberId.get(member.id)?.podsLed ?? 0) > 0;
-
-  const podsByMemberId = useMemo(() => {
-    const map = new Map<string, { name: string; lit: boolean }[]>();
-    for (const pm of podMembers) {
-      if (pm.leftAt) continue;
-      const pod = pods.find((p) => p.id === pm.podId);
-      if (!pod) continue;
-      const list = map.get(pm.memberId) ?? [];
-      list.push({ name: pod.name, lit: pm.role === "lit" });
-      map.set(pm.memberId, list);
-    }
-    return map;
-  }, [podMembers, pods]);
+  const tierOf = (member: TeamMember) => memberTier(member.role);
 
   // Recency, not pace. Credits had a per-cycle target to measure against;
   // hours don't, so the useful signal is whether someone is still active.
@@ -548,18 +514,11 @@ export default function TeamPage() {
             <Btn
               variant="secondary"
               onClick={() => {
-                // Pods live in their own table now, so flatten them onto the
-                // row rather than exporting a column the member record lacks.
                 const exportRows = filtered.map((m) => ({
                   ...m,
-                  pods: (podsByMemberId.get(m.id) ?? [])
-                    .map((p) => (p.lit ? `${p.name} (LIT)` : p.name))
-                    .join("; "),
                   hours: Number(workByMemberId.get(m.id)?.hoursTotal ?? 0).toFixed(1),
                   work: Number(workByMemberId.get(m.id)?.workScore ?? 0).toFixed(0),
                   sitesShipped: workByMemberId.get(m.id)?.projectsLive ?? 0,
-                  tasksDone: workByMemberId.get(m.id)?.tasksDone ?? 0,
-                  meetings: workByMemberId.get(m.id)?.meetingsPresent ?? 0,
                 }));
                 const csv = toCsv(exportRows, [
                   { key: "name", label: "Name" },
@@ -570,11 +529,8 @@ export default function TeamPage() {
                   { key: "homeCity", label: "Home City" },
                   { key: "homeState", label: "Home State" },
                   { key: "status", label: "Status" },
-                  { key: "pods", label: "Pods" },
                   { key: "work", label: "Work Score" },
                   { key: "sitesShipped", label: "Sites Shipped" },
-                  { key: "tasksDone", label: "Tasks Done" },
-                  { key: "meetings", label: "Meetings" },
                   { key: "hours", label: "Hours" },
                   { key: "joinDate", label: "Join Date" },
                   { key: "slackHandle", label: "Slack" },
@@ -829,18 +785,8 @@ export default function TeamPage() {
                             </td>
                           );
                           case "role": return (() => {
-                            const roleTier = roleTierOf(member);
-                            const isLit = leadsAPod(member);
-                            // LIT sits above Member in the ladder, so it replaces
-                            // that label rather than sitting beside it. A leadership
-                            // role is a separate fact and still shows alongside —
-                            // collapsing those would hide one of the two.
-                            const litReplacesRole = isLit && roleTier === "member";
-                            const label = litReplacesRole ? "LIT" : displayRoleValue(member.role);
-                            const chip = litReplacesRole ? ROLE_CHIP.lit : ROLE_CHIP[roleTier];
-                            const hint = litReplacesRole
-                              ? "Leads a pod. Click to change their roster role."
-                              : "Click to change role";
+                            const label = displayRoleValue(member.role);
+                            const chip = ROLE_CHIP[tierOf(member)];
                             return (
                               <td key="role" className="px-3 py-0 h-8 align-middle whitespace-nowrap">
                                 <span className="inline-flex items-center gap-1">
@@ -859,18 +805,13 @@ export default function TeamPage() {
                                         }
                                       }}
                                       className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors hover:brightness-110 ${chip}`}
-                                      title={hint}
+                                      title="Click to change role"
                                     >
                                       {label}
                                     </button>
                                   ) : (
-                                    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${chip}`} title={litReplacesRole ? "Leads a pod" : undefined}>
+                                    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${chip}`}>
                                       {label}
-                                    </span>
-                                  )}
-                                  {isLit && !litReplacesRole && (
-                                    <span className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${ROLE_CHIP.lit}`} title="Leads a pod">
-                                      LIT
                                     </span>
                                   )}
                                 </span>
@@ -918,8 +859,6 @@ export default function TeamPage() {
                                 const parts: string[] = [];
                                 if (w.projectsLive > 0)    parts.push(`${w.projectsLive} live`);
                                 if (w.projectsActive > 0)  parts.push(`${w.projectsActive} building`);
-                                if (w.tasksDone > 0)       parts.push(`${w.tasksDone} tasks`);
-                                if (w.meetingsPresent > 0) parts.push(`${w.meetingsPresent} mtgs`);
                                 if (w.hoursTotal > 0)      parts.push(`${Number(w.hoursTotal).toFixed(1)}h`);
                                 return (
                                   <span className="flex items-baseline gap-2" title={`Work score ${w.workScore} — ${WORK_SCORE_EXPLAINER}`}>
@@ -927,22 +866,6 @@ export default function TeamPage() {
                                       {Number(w.workScore).toFixed(0)}
                                     </span>
                                     <span className="text-[10px] text-white/40">{parts.join(" · ")}</span>
-                                  </span>
-                                );
-                              })()}
-                            </td>
-                          );
-                          case "pods": return (
-                            <td key="pods" className="px-3 py-0 h-8 align-middle whitespace-nowrap">
-                              {(() => {
-                                const list = podsByMemberId.get(member.id) ?? [];
-                                if (list.length === 0) return <span className="text-white/25">—</span>;
-                                return (
-                                  <span className="text-[11px] text-white/70" title={list.map((p) => p.name).join(", ")}>
-                                    {list.map((p) => p.name.replace(/^Novus /, "")).join(", ")}
-                                    {list.some((p) => p.lit) && (
-                                      <span className="ml-1 text-[9px] uppercase tracking-wide text-[#F3E28D]">LIT</span>
-                                    )}
                                   </span>
                                 );
                               })()}
@@ -1167,24 +1090,6 @@ export default function TeamPage() {
                     {roleOption}
                   </button>
 
-                  {/* LIT sits in the ladder here, but it is earned by leading a
-                      pod rather than assigned — shown so the list reads complete,
-                      disabled so nobody sets a badge that grants nothing. */}
-                  {roleOption === "Team Lead" && (
-                    <div
-                      aria-disabled="true"
-                      title={leadsAPod(member)
-                        ? `${member.name} leads a pod, which is what makes them a LIT. Change it on the pod's roster.`
-                        : "LIT comes from leading a pod, not from this list. Add them as LIT on a pod's roster and the badge follows."}
-                      className={`w-full px-3 py-2 text-xs flex items-center gap-2 cursor-not-allowed ${
-                        leadsAPod(member) ? "text-sky-300" : "text-white/25"
-                      }`}
-                    >
-                      <span className="w-3 flex-shrink-0">{leadsAPod(member) ? "✓" : ""}</span>
-                      LIT
-                      <span className="ml-auto text-[9px] uppercase tracking-wide text-white/30">via pod</span>
-                    </div>
-                  )}
                 </Fragment>
               );
             })}

@@ -1,16 +1,15 @@
 "use client";
 
-// Member overview — profile, hours earned, and pod membership.
+// Member overview — profile and hours earned.
 // Replaces the credit/XP bar: hours are what ends up on a service letter.
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import MembersLayout from "@/components/members/MembersLayout";
-import { PageHeader, Badge, SkeletonRows } from "@/components/members/ui";
+import { PageHeader, SkeletonRows } from "@/components/members/ui";
 import {
-  subscribeTeam, subscribePods, subscribePodMembers, fetchMemberHours,
-  type TeamMember, type Pod, type PodMember, type HoursEntry,
+  subscribeTeam, fetchMemberHours,
+  type TeamMember, type HoursEntry,
 } from "@/lib/members/storage";
 import { useAuth } from "@/lib/members/authContext";
 
@@ -35,13 +34,9 @@ export default function MemberOverviewPage() {
   }, [loading, authRole, router]);
 
   const [team, setTeam]             = useState<TeamMember[]>([]);
-  const [pods, setPods]             = useState<Pod[]>([]);
-  const [podMembers, setPodMembers] = useState<PodMember[]>([]);
   const [hours, setHours]           = useState<HoursEntry[] | null>(null);
 
   useEffect(() => subscribeTeam(setTeam), []);
-  useEffect(() => subscribePods(setPods), []);
-  useEffect(() => subscribePodMembers(setPodMembers), []);
 
   const me = useMemo(() => {
     const email = normalizeKey(userProfile?.email ?? user?.email ?? "");
@@ -57,14 +52,6 @@ export default function MemberOverviewPage() {
     void fetchMemberHours(me.id).then((h) => { if (live) setHours(h); });
     return () => { live = false; };
   }, [me]);
-
-  const myPods = useMemo(() => {
-    if (!me) return [];
-    const mine = podMembers.filter((m) => m.memberId === me.id && !m.leftAt);
-    return mine
-      .map((m) => ({ pod: pods.find((p) => p.id === m.podId), role: m.role }))
-      .filter((x): x is { pod: Pod; role: "lit" | "member" } => !!x.pod);
-  }, [podMembers, pods, me]);
 
   const bySource = useMemo(() => {
     const m = new Map<HoursEntry["source"], number>();
@@ -122,7 +109,7 @@ export default function MemberOverviewPage() {
                 <SkeletonRows rows={3} cols={2} />
               ) : bySource.size === 0 ? (
                 <p className="text-[12px] text-white/30">
-                  Nothing yet. Hours start accruing when you attend a pod meeting or finish an assignment.
+                  Nothing yet. Hours are added when you finish project work.
                 </p>
               ) : (
                 <div className="space-y-1.5">
@@ -146,24 +133,6 @@ export default function MemberOverviewPage() {
               )}
             </div>
           </div>
-
-          {myPods.length > 0 && (
-            <>
-              <h2 className="mb-2 text-[11px] uppercase tracking-wide text-white/40">My pods</h2>
-              <div className="mb-6 flex flex-wrap gap-2">
-                {myPods.map(({ pod, role }) => (
-                  <Link
-                    key={pod.id}
-                    href={`/members/pods/${pod.slug}`}
-                    className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#111418] px-3 py-2 text-[12px] text-white/80 transition-colors hover:border-white/30 hover:text-white"
-                  >
-                    {pod.name}
-                    {role === "lit" && <Badge label="lit" />}
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
 
           {byTerm.length > 0 && (
             <>

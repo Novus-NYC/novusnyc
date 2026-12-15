@@ -1714,15 +1714,6 @@ body:has(.film-midtown) {
   line-height: 1.1 !important;
 }
 
-.members-portal .members-assignments-scroll {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.members-portal .members-assignments-scroll::-webkit-scrollbar {
-  display: none;
-}
-
 .members-portal .members-scroll-hidden {
   scrollbar-width: none;
   -ms-overflow-style: none;

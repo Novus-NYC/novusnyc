@@ -184,7 +184,7 @@ export interface TeamMember {
   homeCity?: string;
   homeState?: string;
   // Which market they were recruited into. Blank means New York, so this is
-  // set only for a recruit in a new chapter who has no pod or client yet.
+  // set only for a recruit in a new chapter who has no client yet.
   chapterId?: string;
   deletedAt?: string | null;
   slackHandle: string;
@@ -300,7 +300,7 @@ export interface EmailTemplate {
 
 export interface AutomationConfig {
   id: string;             // same value as automationId — required by makeSubscriber
-  automationId: string;   // stable slug PK, e.g. "pod_meeting_reminder"
+  automationId: string;   // stable slug PK, e.g. "applicant_accepted"
   label: string;
   description: string;
   templateKey: string | null;  // references email_templates.key; null means disabled
@@ -845,11 +845,6 @@ export async function deleteBusiness(id: string): Promise<void> {
 }
 
 export async function hardDeleteBusiness(id: string): Promise<void> {
-  const { error: assignmentsDeleteError } = await supabase
-    .from("assignments")
-    .delete()
-    .eq("business_id", id);
-  if (assignmentsDeleteError) throw new Error(assignmentsDeleteError.message);
   const { error: bizDeleteError } = await supabase
     .from("businesses")
     .delete()
@@ -1105,8 +1100,6 @@ export async function getEmailTemplatesList(): Promise<EmailTemplate[]> {
     availableVariables: ((r as Record<string, unknown>).available_variables as string[]) ?? [],
   }));
 }
-
-// getAssignmentsList is defined above in the unified assignments section.
 
 export async function getMemberStrikesList(): Promise<MemberStrike[]> {
   const { data, error } = await supabase.from("member_strikes").select("*");
@@ -1453,11 +1446,7 @@ export async function createMemberAcknowledgment(data: Omit<MemberAcknowledgment
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// PODS — marketing
-//
-// A pod is a standing group with one or more LITs, meeting on its own cadence.
-// Membership is many-to-many: the recruitment page offers "choose a focus, or
-// work across all four", and a member can lead one pod while sitting in another.
+// CHAPTERS
 // ═════════════════════════════════════════════════════════════════════════════
 
 // A chapter is a market — the city whose small businesses we take on as
@@ -1485,200 +1474,16 @@ export async function updateChapter(id: string, patch: Partial<Chapter>): Promis
 export async function createChapter(name: string, city: string, state: string): Promise<void> {
   const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   if (!slug) throw new Error("A chapter needs a name.");
-  const { data: chapterId, error } = await supabase.rpc("create_chapter_with_pods", {
+  const { data: chapterId, error } = await supabase.rpc("create_chapter", {
     p_name: name.trim(), p_slug: slug, p_city: city.trim(), p_state: state.trim().toUpperCase(),
   });
   if (error) throw new Error(error.message);
   await writeAuditLog({ action: "create", collection: "chapters", recordId: String(chapterId), details: { name } });
 }
 
-export interface Pod {
-  id: string;
-  chapterId: string;
-  // Every pod sits in Marketing. `serves` says whether its work is for client
-  // businesses or keeps Novus itself running.
-  track: "Marketing";
-  serves: "clients" | "novus";
-  name: string;
-  slug: string;
-  description: string;
-  cadenceDays: number;
-  // Prefill values for the LIT — editable per pod, overridable per meeting or
-  // task. Nothing about hours is fixed in code.
-  defaultMeetingHours: number;
-  defaultTaskHours: number;
-  calendarUrl: string;
-  status: "Active" | "Archived";
-  sortOrder: number;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export type PodRole = "lit" | "member";
-
-export interface PodMember {
-  id: string;
-  podId: string;
-  memberId: string;
-  role: PodRole;
-  joinedAt: string;
-  leftAt?: string | null;
-}
-
-export interface PodMeeting {
-  id: string;
-  podId: string;
-  meetsOn: string;
-  title: string;
-  hours: number;
-  notes: string;
-  startsAt?: string | null;
-  endsAt?: string | null;
-  meetingUrl: string;
-  createdBy?: string;
-  createdAt?: string;
-  attendanceFinalizedAt?: string | null;
-  attendanceFinalizedBy?: string | null;
-}
-
-export const ATTENDANCE_STATUSES = ["Present", "Late", "Excused", "Unexcused"] as const;
-export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
-
-export interface PodAttendance {
-  id: string;
-  meetingId: string;
-  memberId: string;
-  status: AttendanceStatus;
-  tasksDone: number;
-  hours?: number | null;   // null inherits the meeting's hours
-  note: string;
-  markedBy?: string;
-  markedAt?: string;
-}
-
-export const subscribePods         = makeSubscriber<Pod>("pods");
-export const subscribePodMembers   = makeSubscriber<PodMember>("pod_members");
-export const subscribePodMeetings  = makeSubscriber<PodMeeting>("pod_meetings");
-
-export async function updatePod(id: string, patch: Partial<Pod>): Promise<void> {
-  const { error } = await supabase.from("pods")
-    .update(toRow({ ...patch, updatedAt: nowISO() })).eq("id", id);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "update", collection: "pods", recordId: id, details: { fields: Object.keys(patch) } });
-}
-
-// Single-row membership edits. One click in the UI should be one write, not a
-// diff of the whole roster.
-export async function addPodMember(
-  podId: string, memberId: string, role: PodRole = "member",
-): Promise<void> {
-  const { error } = await supabase.from("pod_members").upsert(
-    toRow({ id: genId(), podId, memberId, role, joinedAt: nowISO(), leftAt: null }),
-    { onConflict: "pod_id,member_id" },
-  );
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "create", collection: "pod_members", recordId: `${podId}/${memberId}`, details: { role } });
-}
-
-export async function setPodMemberRole(
-  podId: string, memberId: string, role: PodRole,
-): Promise<void> {
-  const { error } = await supabase.from("pod_members")
-    .update({ role }).eq("pod_id", podId).eq("member_id", memberId);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "update", collection: "pod_members", recordId: `${podId}/${memberId}`, details: { role } });
-}
-
-// Someone who has attended a meeting keeps their row with left_at set, because
-// their hours are still on the service letter. Someone added by mistake and
-// removed before any meeting leaves nothing behind.
-export async function removePodMember(podId: string, memberId: string): Promise<void> {
-  const { data: meetingRows, error: meetingsError } = await supabase.from("pod_meetings").select("id").eq("pod_id", podId);
-  if (meetingsError) throw new Error(meetingsError.message);
-  const meetingIds = ((meetingRows ?? []) as { id: string }[]).map((m) => m.id);
-
-  let hasHistory = false;
-  if (meetingIds.length) {
-    const { count, error: attendanceError } = await supabase.from("pod_attendance")
-      .select("id", { count: "exact", head: true })
-      .eq("member_id", memberId).in("meeting_id", meetingIds);
-    if (attendanceError) throw new Error(attendanceError.message);
-    hasHistory = (count ?? 0) > 0;
-  }
-
-  const { error } = hasHistory
-    ? await supabase.from("pod_members").update({ left_at: nowISO() })
-        .eq("pod_id", podId).eq("member_id", memberId)
-    : await supabase.from("pod_members").delete()
-        .eq("pod_id", podId).eq("member_id", memberId);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "delete", collection: "pod_members", recordId: `${podId}/${memberId}`, details: { keptHistory: hasHistory } });
-}
-
-export async function createPodMeeting(
-  podId: string,
-  meeting: Pick<PodMeeting, "meetsOn" | "title" | "hours"> &
-    Partial<Pick<PodMeeting, "notes" | "startsAt" | "endsAt" | "meetingUrl">>,
-): Promise<string> {
-  const id = genId();
-  const { error } = await supabase.from("pod_meetings")
-    .insert(toRow({
-      id, podId, ...meeting, notes: meeting.notes ?? "",
-      meetingUrl: meeting.meetingUrl ?? "", createdAt: nowISO(),
-    }));
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "create", collection: "pod_meetings", recordId: id, details: { podId, meetsOn: meeting.meetsOn } });
-  return id;
-}
-
-export async function updatePodMeeting(id: string, patch: Partial<PodMeeting>): Promise<void> {
-  const { error } = await supabase.from("pod_meetings").update(toRow(patch)).eq("id", id);
-  if (error) throw new Error(error.message);
-}
-
-export async function deletePodMeeting(id: string): Promise<void> {
-  const { error } = await supabase.from("pod_meetings").delete().eq("id", id);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "delete", collection: "pod_meetings", recordId: id });
-}
-
-export async function fetchAttendance(meetingId: string): Promise<PodAttendance[]> {
-  const { data, error } = await supabase.from("pod_attendance").select("*").eq("meeting_id", meetingId);
-  if (error) throw new Error(error.message);
-  return ((data ?? []) as Record<string, unknown>[]).map((r) => fromRow<PodAttendance>(r));
-}
-
-export async function fetchAttendanceForMeetings(meetingIds: string[]): Promise<PodAttendance[]> {
-  if (meetingIds.length === 0) return [];
-  const { data, error } = await supabase.from("pod_attendance").select("*").in("meeting_id", meetingIds);
-  if (error) throw new Error(error.message);
-  return ((data ?? []) as Record<string, unknown>[]).map((r) => fromRow<PodAttendance>(r));
-}
-
-// The whole grid saves in one call — a LIT fills a column and presses save once.
-export async function saveAttendance(
-  meetingId: string,
-  cells: { memberId: string; status: AttendanceStatus; tasksDone: number; hours?: number | null; note?: string }[],
-  meeting: { title: string; hours: number },
-): Promise<void> {
-  const { error } = await supabase.rpc("save_pod_attendance", {
-    p_meeting_id: meetingId,
-    p_cells: cells.map((cell) => ({
-      member_id: cell.memberId,
-      status: cell.status,
-      tasks_done: cell.tasksDone,
-      hours: cell.hours ?? null,
-      note: cell.note ?? "",
-    })),
-    p_title: meeting.title,
-    p_hours: meeting.hours,
-  });
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "update", collection: "pod_attendance", recordId: meetingId, details: { cells: cells.length } });
-}
-
 // ── Hours ────────────────────────────────────────────────────────────────────
-// Hours replaced credits. The ledger is a view over meetings, pod tasks, tech
+// Hours replaced credits. The ledger is a view over the certified-hours journal
+// (which still holds the hours earned in the retired pod meetings), tech
 // projects and manual adjustments, so there is no total to keep in sync.
 
 export interface HoursEntry {
@@ -1698,17 +1503,9 @@ export interface MemberContribution {
   hoursMeeting: number;
   hoursTask: number;
   hoursProject: number;
-  meetingsPresent: number;
-  meetingsExcused: number;
-  meetingsMissed: number;
-  tasksDone: number;
-  tasksOpen: number;
-  tasksOverdue: number;
   projectsLive: number;
   projectsActive: number;
   projectsTotal: number;
-  podsLed: number;
-  podsJoined: number;
   infractionPoints: number;
   infractionCount: number;
   workScore: number;
@@ -1787,231 +1584,4 @@ async function notify(
 export async function notifyDraftReady(business: Business): Promise<void> {
   // Goes to whoever can act on it: the leads, not the whole directory.
   await notify("project_draft_ready", { businessId: business.id });
-}
-
-// ── Pod assignments ──────────────────────────────────────────────────────────
-// The assignments table survives the marketplace, scoped to a pod and pushed to
-// named people instead of posted to a catalog for anyone to claim.
-
-export interface PodAssignment {
-  id: string;
-  podId: string;
-  title: string;
-  description: string;
-  status: "Open" | "In Progress" | "In Review" | "Done";
-  assignedMemberIds: string[];
-  assignedMemberNames: string[];
-  dueDate?: string | null;
-  hours?: number | null;
-  deliverableUrl?: string | null;
-  reviewRequestedAt?: string | null;
-  completedAt?: string | null;
-  completedBy?: string | null;
-  createdAt?: string;
-}
-
-export function subscribePodAssignments(callback: SubscribeCallback<PodAssignment>): () => void {
-  return makeSubscriber<PodAssignment>("assignments")((rows, state) =>
-    callback(rows.filter((r) => !!r.podId), state));
-}
-
-export async function createPodAssignment(
-  data: Omit<PodAssignment, "id" | "createdAt" | "completedAt" | "completedBy">,
-): Promise<void> {
-  const id = genId();
-  const { error } = await supabase.from("assignments")
-    .insert(toRow({ ...data, id, type: "Task", track: "Marketing", createdAt: nowISO(), updatedAt: nowISO() }));
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "create", collection: "assignments", recordId: id, details: { podId: data.podId, title: data.title } });
-
-}
-
-export async function updatePodAssignment(id: string, patch: Partial<PodAssignment>): Promise<void> {
-  const { error } = await supabase.from("assignments")
-    .update(toRow({ ...patch, updatedAt: nowISO() })).eq("id", id);
-  if (error) throw new Error(error.message);
-}
-
-export async function completePodAssignment(id: string, done: boolean): Promise<void> {
-  const { error } = await supabase.rpc("set_assignment_completion", {
-    p_assignment_id: id,
-    p_done: done,
-  });
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "update", collection: "assignments", recordId: id, details: { completed: done } });
-}
-
-export async function setPodAssignmentStatus(
-  id: string,
-  status: PodAssignment["status"],
-): Promise<void> {
-  const { error } = await supabase.rpc("set_assignment_workflow_status", {
-    p_assignment_id: id,
-    p_status: status,
-  });
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "update", collection: "assignments", recordId: id, details: { status } });
-}
-
-export async function deletePodAssignment(id: string): Promise<void> {
-  const { error } = await supabase.from("assignments").delete().eq("id", id);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "delete", collection: "assignments", recordId: id });
-}
-
-export const GRANT_STATUSES = ["Researching", "Ready to Share", "Shared", "Closed"] as const;
-export type GrantStatus = (typeof GRANT_STATUSES)[number];
-
-export interface GrantOpportunity {
-  id: string;
-  podId: string;
-  name: string;
-  funder: string;
-  audience: "Small Businesses" | "Novus";
-  ownerMemberId?: string | null;
-  url: string;
-  opensOn?: string | null;
-  deadline?: string | null;
-  amount: string;
-  geography: string;
-  eligibility: string;
-  requiredMaterials: string;
-  focusAreas: string[];
-  status: GrantStatus;
-  notes: string;
-  verifiedOn?: string | null;
-  createdBy?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-  deletedAt?: string | null;
-}
-
-export const subscribeGrantOpportunities = makeSubscriber<GrantOpportunity>("grant_opportunities");
-
-export async function createGrantOpportunity(
-  data: Omit<GrantOpportunity, "id" | "createdAt" | "updatedAt" | "deletedAt">,
-): Promise<void> {
-  const id = genId();
-  const now = nowISO();
-  const { error } = await supabase.from("grant_opportunities")
-    .insert(toRow({ ...data, id, createdAt: now, updatedAt: now }));
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "create", collection: "grant_opportunities", recordId: id, details: { podId: data.podId } });
-}
-
-export async function updateGrantOpportunity(
-  id: string,
-  patch: Partial<GrantOpportunity>,
-): Promise<void> {
-  const { error } = await supabase.from("grant_opportunities")
-    .update(toRow({ ...patch, updatedAt: nowISO() })).eq("id", id);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "update", collection: "grant_opportunities", recordId: id, details: { fields: Object.keys(patch) } });
-}
-
-export async function deleteGrantOpportunity(id: string): Promise<void> {
-  const { error } = await supabase.from("grant_opportunities")
-    .update({ deleted_at: nowISO(), updated_at: nowISO() }).eq("id", id);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "delete", collection: "grant_opportunities", recordId: id });
-}
-
-export const OUTREACH_STATUSES = [
-  "Researching", "Ready to Contact", "Contacted", "Responded", "Call Scheduled", "Handed Off", "Closed",
-] as const;
-export type OutreachStatus = (typeof OUTREACH_STATUSES)[number];
-export type OutreachSubjectType = "Business" | "School" | "Partner Organization";
-
-export interface PodOutreachRecord {
-  id: string;
-  podId: string;
-  subjectType: OutreachSubjectType;
-  subjectName: string;
-  contactName: string;
-  contactEmail: string;
-  sourceUrl: string;
-  ownerMemberId?: string | null;
-  status: OutreachStatus;
-  lastContactOn?: string | null;
-  followUpOn?: string | null;
-  notes: string;
-  createdAt?: string;
-  updatedAt?: string;
-  deletedAt?: string | null;
-}
-
-export const subscribePodOutreachRecords = makeSubscriber<PodOutreachRecord>("pod_outreach_records");
-
-export async function createPodOutreachRecord(
-  data: Omit<PodOutreachRecord, "id" | "createdAt" | "updatedAt" | "deletedAt">,
-): Promise<void> {
-  const id = genId();
-  const now = nowISO();
-  const { error } = await supabase.from("pod_outreach_records")
-    .insert(toRow({ ...data, id, createdAt: now, updatedAt: now }));
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "create", collection: "pod_outreach_records", recordId: id, details: { podId: data.podId, subjectType: data.subjectType } });
-}
-
-export async function updatePodOutreachRecord(id: string, patch: Partial<PodOutreachRecord>): Promise<void> {
-  const { error } = await supabase.from("pod_outreach_records")
-    .update(toRow({ ...patch, updatedAt: nowISO() })).eq("id", id);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "update", collection: "pod_outreach_records", recordId: id, details: { fields: Object.keys(patch) } });
-}
-
-export async function deletePodOutreachRecord(id: string): Promise<void> {
-  const now = nowISO();
-  const { error } = await supabase.from("pod_outreach_records")
-    .update({ deleted_at: now, updated_at: now }).eq("id", id);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "delete", collection: "pod_outreach_records", recordId: id });
-}
-
-export const CONTENT_STATUSES = ["Idea", "Drafting", "In Review", "Approved", "Scheduled", "Posted"] as const;
-export type ContentStatus = (typeof CONTENT_STATUSES)[number];
-
-export interface PodContentItem {
-  id: string;
-  podId: string;
-  title: string;
-  platforms: string[];
-  contentType: string;
-  status: ContentStatus;
-  ownerMemberId?: string | null;
-  reviewerMemberId?: string | null;
-  dueOn?: string | null;
-  scheduledFor?: string | null;
-  canvaUrl: string;
-  publishedUrl: string;
-  caption: string;
-  notes: string;
-  createdAt?: string;
-  updatedAt?: string;
-  deletedAt?: string | null;
-}
-
-export const subscribePodContentItems = makeSubscriber<PodContentItem>("pod_content_items");
-
-export async function createPodContentItem(
-  data: Omit<PodContentItem, "id" | "createdAt" | "updatedAt" | "deletedAt">,
-): Promise<void> {
-  const id = genId();
-  const now = nowISO();
-  const { error } = await supabase.from("pod_content_items").insert(toRow({ ...data, id, createdAt: now, updatedAt: now }));
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "create", collection: "pod_content_items", recordId: id, details: { podId: data.podId } });
-}
-
-export async function updatePodContentItem(id: string, patch: Partial<PodContentItem>): Promise<void> {
-  const { error } = await supabase.from("pod_content_items").update(toRow({ ...patch, updatedAt: nowISO() })).eq("id", id);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "update", collection: "pod_content_items", recordId: id, details: { fields: Object.keys(patch) } });
-}
-
-export async function deletePodContentItem(id: string): Promise<void> {
-  const now = nowISO();
-  const { error } = await supabase.from("pod_content_items").update({ deleted_at: now, updated_at: now }).eq("id", id);
-  if (error) throw new Error(error.message);
-  await writeAuditLog({ action: "delete", collection: "pod_content_items", recordId: id });
 }

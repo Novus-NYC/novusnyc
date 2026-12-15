@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
       .eq("id", "singleton")
       .maybeSingle();
 
-    // Each Marketing pod runs its own group, so the link is looked up by
+    // Each Marketing focus runs its own group, so the link is looked up by
     // placement rather than shared.
     const whatsappLinks = (settings?.acceptance_whatsapp_links ?? {}) as Record<string, unknown>;
     const whatsappLink = String(whatsappLinks[placement.id] ?? "").trim();

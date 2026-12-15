@@ -11,9 +11,6 @@ import { normalizeDivisions } from "@/lib/tracks";
 //
 // Rules:
 //   • Never overwrite a field an admin has already filled. Promotion fills gaps.
-//   • Never assign a pod. Pods are managed explicitly from the Pods page — the
-//     round-robin that used to run here is what put 11 people in Grants by
-//     accident.
 //   • Never silently downgrade a role. An existing member keeps theirs.
 
 export type PromoteResult = {

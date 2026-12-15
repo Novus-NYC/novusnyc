@@ -10,7 +10,7 @@ import { subscribeChapters, type Chapter } from "@/lib/members/storage";
  * New York keeps the original paths (/members/projects). Every other chapter
  * gets its own namespace (/members/chicago/projects) holding the same screens
  * over that chapter's rows. One list per chapter beats one list with a filter:
- * a Chicago pod and a New York pod are never worked on in the same sitting.
+ * Chicago and New York work is never done in the same sitting.
  */
 export interface ChapterScope {
   chapters: Chapter[];
@@ -30,8 +30,7 @@ const HOME_PREFIX = "/members";
 
 export function isChapterPage(href: string): boolean {
   const path = href.split(/[?#]/)[0];
-  return ["/members/projects", "/members/team", "/members/orgs", "/members/applicants", "/members/pods"].includes(path)
-    || path.startsWith("/members/pods/");
+  return ["/members/projects", "/members/team", "/members/orgs", "/members/applicants"].includes(path);
 }
 
 function slugFromPath(pathname: string, chapters: Chapter[]): string | null {

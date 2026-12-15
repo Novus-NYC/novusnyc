@@ -1,10 +1,6 @@
 // ── Role ladder ──────────────────────────────────────────────────────────────
 // Board · Chapter President / VP · Developer (tech) or Team Lead (marketing &
-// finance) · LIT · Member.
-//
-// LIT is not in this list on purpose. Leading a pod is recorded once, in
-// pod_members.role, and the LIT tier is derived from that — so a member can
-// never be badged LIT while leading nothing, or lead a pod without the badge.
+// finance) · Member.
 //
 // Rename freely: these strings are the single source for every dropdown, sort
 // and export. Nothing infers a role from a person's name.
@@ -41,27 +37,24 @@ export const ROLE_SORT_ORDER: Record<string, number> =
   Object.fromEntries(MEMBER_ROLES.map((role, i) => [role, i]));
 
 // ── Display tiers ────────────────────────────────────────────────────────────
-// What the directory groups by. LIT sits between leadership and members and is
-// computed from pod leadership rather than stored.
-export type MemberTier = "board" | "chapter-exec" | "leadership" | "lit" | "member";
+// What the directory groups by.
+export type MemberTier = "board" | "chapter-exec" | "leadership" | "member";
 
 export const TIER_LABEL: Record<MemberTier, string> = {
   board:          "Board",
   "chapter-exec": "Chapter exec",
   leadership:     "Leadership",
-  lit:            "LIT",
   member:         "Members",
 };
 
 export const TIER_ORDER: MemberTier[] =
-  ["board", "chapter-exec", "leadership", "lit", "member"];
+  ["board", "chapter-exec", "leadership", "member"];
 
-export function memberTier(role: unknown, podsLed: number): MemberTier {
+export function memberTier(role: unknown): MemberTier {
   const value = String(role ?? "").trim() as MemberRole;
   if (value === "Board") return "board";
   if (CHAPTER_EXEC_ROLES.includes(value)) return "chapter-exec";
   if (value === TECH_LEAD_ROLE || value === "Team Lead") return "leadership";
-  if (podsLed > 0) return "lit";
   return "member";
 }
 
@@ -112,8 +105,6 @@ export const STANDING_STYLE: Record<InfractionStanding, string> = {
 export const WORK_SCORE_WEIGHTS = [
   { label: "site shipped",   weight: 10 },
   { label: "site in flight", weight: 3 },
-  { label: "task done",      weight: 2 },
-  { label: "meeting",        weight: 1 },
   { label: "hour logged",    weight: 1 },
 ] as const;
 

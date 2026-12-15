@@ -139,16 +139,6 @@ export function boroughForNeighborhood(neighborhood?: string | null): NycBorough
   return NEIGHBORHOOD_BOROUGH[neighborhood.trim()];
 }
 
-export const MARKETING_POD_META = {
-  accent: "text-[#8B5E48]",
-  soft: "bg-n-orange/30",
-  border: "border-n-orange/70",
-};
-
-export function isFinancePod(name: string): boolean {
-  return /grant|fund|financ/i.test(name);
-}
-
 // ── ROLES ─────────────────────────────────────────────────────────────────────
 
 export const AUTH_ROLES = ["owner", "admin", "member"] as const;

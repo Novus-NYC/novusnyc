@@ -99,12 +99,17 @@ const nextConfig = {
       "novus-nyc.vercel.app",
     ];
     return [
-      // Portal routes removed when the assignment marketplace became Pods and
-      // Tech Projects. Old bookmarks and links in already-sent email still point
-      // here, and a 404 inside the portal reads as "my access broke".
-      { source: "/members/assignments",           destination: "/members/pods",   permanent: true },
-      { source: "/members/assignments/:path*",    destination: "/members/pods",   permanent: true },
-      { source: "/members/finance-assignments",   destination: "/members/pods",   permanent: true },
+      // Retired portal routes (the assignment marketplace, then pods). Old
+      // bookmarks and links in already-sent email still point here, and a 404
+      // inside the portal reads as "my access broke". /members sends each role
+      // to its own home page.
+      { source: "/members/assignments",           destination: "/members",        permanent: true },
+      { source: "/members/assignments/:path*",    destination: "/members",        permanent: true },
+      { source: "/members/finance-assignments",   destination: "/members",        permanent: true },
+      { source: "/members/pods",                  destination: "/members",        permanent: true },
+      { source: "/members/pods/:path*",           destination: "/members",        permanent: true },
+      { source: "/members/chicago/pods",          destination: "/members",        permanent: true },
+      { source: "/members/chicago/pods/:path*",   destination: "/members",        permanent: true },
       { source: "/members/work/catalog",          destination: "/members/work",   permanent: true },
       { source: "/members/work/:id",              destination: "/members/work",   permanent: true },
       // Discovery was a separate page; it is now a view on the tracker.
