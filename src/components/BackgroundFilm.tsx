@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 type Film = "campus" | "crossing" | "cafe" | "elevated" | "midtown" | "network" | "avenue";
@@ -49,12 +49,17 @@ export default function BackgroundFilm({ name, priority = false }: { name: Film;
     };
   }, [path]);
 
+  const poster = { alt: "", fill: true, sizes: "100vw", loading: priority ? "eager" : "lazy", fetchPriority: priority ? "high" : "auto" } as const;
+  const { props: { srcSet: portraitSrcSet } } = getImageProps({ ...poster, src: `${path}-mobile.webp` });
+  const { props: landscape } = getImageProps({ ...poster, src: `${path}.webp` });
+
   return (
     <div className={`film-frame film-${name}`}>
       <div className="film-media" aria-hidden="true">
         <picture>
-          <source media="(orientation: portrait)" srcSet={`${path}-mobile.webp`} />
-          <Image src={`${path}.webp`} alt="" unoptimized fill loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} className="object-cover" />
+          <source media="(orientation: portrait)" srcSet={portraitSrcSet} sizes="100vw" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img {...landscape} alt="" className="object-cover" />
         </picture>
         <video
           ref={media}
