@@ -348,7 +348,7 @@ export const teamMembers: LeadershipMember[] = [
     email: EMAIL.tahmid,
     linkedin: "https://www.linkedin.com/in/tahmidd2/",
     initial: "T",
-    photo: "/team/tahmid.png",
+    photo: "/team/tahmid.jpg",
     school: "Stuyvesant High School",
     grade: "12th grade, Class of 2027",
     focus: "Full-stack engineering, developer infrastructure, scalable workflows, and technical mentorship.",

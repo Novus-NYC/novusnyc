@@ -270,11 +270,6 @@ body {
     background-position: 60% center;
   }
 
-  .hero-photo,
-  .home-shared-bg {
-    background-position: 58% center;
-  }
-
   .public-site > section:not(.home-hero-depth) h1 {
     font-size: clamp(2.35rem, 10.5vw, 3.4rem) !important;
     letter-spacing: 0 !important;
@@ -400,25 +395,6 @@ main {
   background-size: 120px 120px, 88px 88px, 170px 170px, 210px 210px;
   background-position: 0 0, 26px 14px, -34px 30px, 18px -22px;
   mix-blend-mode: multiply;
-}
-
-/* Home hero: skyline image + brand wash + grid */
-.hero-photo {
-  background-image: url("/hero-nyc-skyline.jpg");
-  background-size: cover;
-  background-position: center center;
-}
-
-.stats-photo {
-  background-image: url("/stats-bg.jpg");
-  background-size: cover;
-  background-position: center center;
-}
-
-.home-shared-bg {
-  background-image: url("/hero-nyc-skyline.jpg");
-  background-size: cover;
-  background-position: center center;
 }
 
 .hero-photo-wash {
@@ -1292,13 +1268,6 @@ body:has(.film-midtown) {
 }
 
 @media (max-width: 768px) {
-  .hero-photo {
-    background-position: 62% center;
-  }
-  .home-shared-bg {
-    background-position: 60% center;
-  }
-
   .home-scroll-backdrop {
     opacity: 0.45;
   }
