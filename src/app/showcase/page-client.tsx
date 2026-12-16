@@ -52,9 +52,8 @@ function ShowcaseMobileCard({ project, isDuplicate = false }: { project: Showcas
           <Image
             src={project.imageUrl}
             alt={isDuplicate ? "" : `Preview of ${project.name}, a ${project.type.toLowerCase()} project in ${project.neighborhood}`}
-            width={1600}
-            height={1000}
-            sizes="(max-width: 1024px) 78vw, 290px"
+            width={340}
+            height={213}
             className="block w-full h-auto"
             loading="lazy"
           />
@@ -418,9 +417,8 @@ export default function ShowcaseClient({
                           <Image
                             src={p.imageUrl}
                             alt={`Preview of ${p.name}, a ${p.type.toLowerCase()} project in ${p.neighborhood}`}
-                            width={1600}
-                            height={1000}
-                            unoptimized
+                            width={410}
+                            height={256}
                             className="block w-full h-auto"
                             loading="lazy"
                           />
