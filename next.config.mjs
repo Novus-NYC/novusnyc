@@ -57,7 +57,9 @@ const nextConfig = {
     // Serve WebP/AVIF where supported and cache optimized images on Vercel CDN.
     formats: ["image/avif", "image/webp"],
     qualities: [72, 75],
-    minimumCacheTTL: 3600,
+    // Uploaded Storage files carry a one-year max-age, which the optimizer
+    // honors over this floor; the floor covers unversioned files in public/.
+    minimumCacheTTL: 86400,
   },
   async headers() {
     return [
@@ -74,6 +76,15 @@ const nextConfig = {
           ],
         }]
         : []),
+      // Files in public/ are not content-hashed, so browsers get a week rather
+      // than forever; without this Vercel sends max-age=0 and every visit
+      // revalidates multi-megabyte background films before they play.
+      {
+        source: "/:file((?!_next/).+\\.(?:mp4|webp|avif|jpg|jpeg|png|svg))",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+        ],
+      },
       // Cache showcase images served through the local API route.
       {
         source: "/api/showcase-image/:path*",
