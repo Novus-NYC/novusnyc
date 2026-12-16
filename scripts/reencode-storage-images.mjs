@@ -71,11 +71,16 @@ let before = 0;
 let after = 0;
 
 for (const job of jobs) {
-  const { data: rows, error } = await sb.from(job.table).select(`id, ${job.pathColumn}, ${job.urlColumn}`).not(job.pathColumn, "is", null);
+  const { data: rows, error } = await sb.from(job.table).select(`id, ${job.pathColumn}, ${job.urlColumn}`);
   if (error) throw error;
+  // Some older rows hold only the public URL of a file in this bucket.
+  const bucketPrefix = `/storage/v1/object/public/${job.bucket}/`;
 
   for (const row of rows) {
-    const oldPath = row[job.pathColumn];
+    const url = row[job.urlColumn] ?? "";
+    const oldPath = row[job.pathColumn]
+      ?? (url.includes(bucketPrefix) ? decodeURIComponent(url.split(bucketPrefix)[1].split("?")[0]) : null);
+    if (!oldPath || /-\d{13}\.\w+$/.test(oldPath)) continue;
     const download = await fetchWithRetry(sb.storage.from(job.bucket).getPublicUrl(oldPath).data.publicUrl);
     if (!download) {
       console.warn(`skip ${job.bucket}/${oldPath}: download failed`);
@@ -100,7 +105,7 @@ for (const job of jobs) {
     const { error: updateError } = await sb.from(job.table)
       .update({ [job.pathColumn]: newPath, [job.urlColumn]: newUrl })
       .eq("id", row.id)
-      .eq(job.pathColumn, oldPath);
+      .eq(job.urlColumn, url);
     if (updateError) throw updateError;
     manifest.push({ table: job.table, id: row.id, bucket: job.bucket, oldPath, oldUrl: row[job.urlColumn], newPath, newUrl });
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
