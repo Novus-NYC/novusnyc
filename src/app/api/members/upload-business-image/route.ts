@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyCaller } from "@/lib/server/adminApi";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { encodePhoto, IMMUTABLE_CACHE_SECONDS } from "@/lib/server/imageEncode";
 
 // Accepts a base64 data URL and uploads to Supabase Storage.
 // Returns { path, url } on success.
@@ -29,13 +30,6 @@ function extractMimeAndBuffer(dataUrl: string): { mime: string; buffer: Buffer }
   }
 }
 
-function mimeToExt(mime: string): string {
-  if (mime === "image/png") return "png";
-  if (mime === "image/webp") return "webp";
-  if (mime === "image/gif") return "gif";
-  return "jpg";
-}
-
 export async function POST(req: NextRequest) {
   const verified = await verifyCaller(req, ["owner", "admin"]);
   if (!verified.ok) return NextResponse.json({ error: verified.error }, { status: verified.status });
@@ -56,15 +50,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "image_too_large", detail: "Card photos must be 5 MB or smaller." }, { status: 413 });
   }
 
-  const ext = mimeToExt(decoded.mime);
-  const path = `${businessId}/showcase.${ext}`;
+  let encoded: Buffer;
+  try {
+    encoded = await encodePhoto(decoded.buffer);
+  } catch {
+    return NextResponse.json({ error: "unreadable_image" }, { status: 400 });
+  }
 
   const sb = getSupabaseAdmin();
+  const { data: previous } = await sb.from("businesses")
+    .select("showcase_image_path")
+    .eq("id", businessId)
+    .maybeSingle();
+  // Each upload gets its own path so the file can be cached as immutable.
+  const path = `${businessId}/showcase-${Date.now()}.webp`;
   const { error: uploadError } = await sb.storage
     .from("business-photos")
-    .upload(path, decoded.buffer, {
-      contentType: decoded.mime,
-      upsert: true,
+    .upload(path, encoded, {
+      contentType: "image/webp",
+      cacheControl: IMMUTABLE_CACHE_SECONDS,
     });
 
   if (uploadError) {
@@ -83,6 +87,11 @@ export async function POST(req: NextRequest) {
   }).eq("id", businessId).is("deleted_at", null).select("id").maybeSingle();
   if (updateError || !updated) {
     return NextResponse.json({ error: "business_update_failed", detail: updateError?.message }, { status: 500 });
+  }
+
+  const previousPath = previous?.showcase_image_path;
+  if (typeof previousPath === "string" && previousPath && previousPath !== path) {
+    await sb.storage.from("business-photos").remove([previousPath]);
   }
 
   return NextResponse.json({ success: true, path, url });

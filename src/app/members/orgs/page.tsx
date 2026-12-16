@@ -16,6 +16,7 @@ import {
 import { useAuth } from "@/lib/members/authContext";
 import { useChapterScope, inChapter as rowInChapter } from "@/lib/members/chapterScope";
 import { findCommunityPartner } from "@/data";
+import { readImageForUpload } from "@/lib/members/imageFile";
 
 // ── CONSTANTS ─────────────────────────────────────────────────────────────────
 
@@ -120,9 +121,9 @@ export default function BIDTrackerPage() {
     if (!file.type.startsWith("image/")) { setSaveError("Choose an image file (PNG, JPG, WebP, or GIF)."); return; }
     if (file.size > 5 * 1024 * 1024) { setSaveError("That logo is larger than 5 MB. Choose a smaller image."); return; }
     setSaveError(null);
-    const reader = new FileReader();
-    reader.onload = () => setPendingLogo(typeof reader.result === "string" ? reader.result : null);
-    reader.readAsDataURL(file);
+    void readImageForUpload(file, 600, true)
+      .then(setPendingLogo)
+      .catch(() => setSaveError("That logo could not be read. Choose a PNG, JPG or WebP image."));
   };
 
   const uploadLogo = async (partnerId: string, dataUrl: string) => {

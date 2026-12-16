@@ -8,6 +8,7 @@ import {
 } from "@/lib/members/storage";
 import { BUSINESS_SERVICES } from "@/lib/members/constants";
 import { formatPhone } from "@/lib/format";
+import { readImageForUpload } from "@/lib/members/imageFile";
 
 export type ProjectPanelFocus = "name" | "primaryLink" | "notes" | "public";
 
@@ -563,9 +564,9 @@ export default function ProjectPanel({
                       onChange={(event) => {
                         const file = event.target.files?.[0];
                         if (!file) return;
-                        const reader = new FileReader();
-                        reader.onload = (loadEvent) => setDraft((current) => ({ ...current, showcaseImageData: loadEvent.target?.result as string }));
-                        reader.readAsDataURL(file);
+                        void readImageForUpload(file, 2000, false)
+                          .then((dataUrl) => setDraft((current) => ({ ...current, showcaseImageData: dataUrl })))
+                          .catch(() => setSaveError("That photo could not be read. Choose a JPG, PNG or WebP image."));
                         event.target.value = "";
                       }}
                     />
