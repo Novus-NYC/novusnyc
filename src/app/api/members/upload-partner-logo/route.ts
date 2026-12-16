@@ -39,13 +39,14 @@ export async function POST(req: NextRequest) {
 
   const sb = getSupabaseAdmin();
   const { data: previous } = await sb.from("bids").select("logo_path").eq("id", partnerId).maybeSingle();
+  if (!previous) return NextResponse.json({ error: "partner_not_found" }, { status: 404 });
   // Each upload gets its own path so the file can be cached as immutable.
   const path = `${partnerId}/logo-${Date.now()}.webp`;
   const { error: uploadError } = await sb.storage.from("partner-logos").upload(path, encoded, {
     contentType: "image/webp",
     cacheControl: IMMUTABLE_CACHE_SECONDS,
   });
-  if (uploadError) return NextResponse.json({ error: "upload_failed", detail: uploadError.message }, { status: 500 });
+  if (uploadError) return NextResponse.json({ error: "upload_failed" }, { status: 500 });
 
   const { data: urlData } = sb.storage.from("partner-logos").getPublicUrl(path);
   const logoUrl = urlData.publicUrl;
@@ -55,10 +56,10 @@ export async function POST(req: NextRequest) {
     .select("id")
     .maybeSingle();
   if (updateError || !updated) {
-    return NextResponse.json({ error: "partner_update_failed", detail: updateError?.message }, { status: 500 });
+    return NextResponse.json({ error: "partner_update_failed" }, { status: 500 });
   }
 
-  const previousPath = previous?.logo_path;
+  const previousPath = previous.logo_path;
   if (typeof previousPath === "string" && previousPath && previousPath !== path) {
     await sb.storage.from("partner-logos").remove([previousPath]);
   }

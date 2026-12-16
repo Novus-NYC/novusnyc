@@ -61,7 +61,9 @@ export async function POST(req: NextRequest) {
   const { data: previous } = await sb.from("businesses")
     .select("showcase_image_path")
     .eq("id", businessId)
+    .is("deleted_at", null)
     .maybeSingle();
+  if (!previous) return NextResponse.json({ error: "business_not_found" }, { status: 404 });
   // Each upload gets its own path so the file can be cached as immutable.
   const path = `${businessId}/showcase-${Date.now()}.webp`;
   const { error: uploadError } = await sb.storage
@@ -72,7 +74,7 @@ export async function POST(req: NextRequest) {
     });
 
   if (uploadError) {
-    return NextResponse.json({ error: "upload_failed", detail: uploadError.message }, { status: 500 });
+    return NextResponse.json({ error: "upload_failed" }, { status: 500 });
   }
 
   const { data: urlData } = sb.storage.from("business-photos").getPublicUrl(path);
@@ -86,10 +88,10 @@ export async function POST(req: NextRequest) {
     updated_at: new Date().toISOString(),
   }).eq("id", businessId).is("deleted_at", null).select("id").maybeSingle();
   if (updateError || !updated) {
-    return NextResponse.json({ error: "business_update_failed", detail: updateError?.message }, { status: 500 });
+    return NextResponse.json({ error: "business_update_failed" }, { status: 500 });
   }
 
-  const previousPath = previous?.showcase_image_path;
+  const previousPath = previous.showcase_image_path;
   if (typeof previousPath === "string" && previousPath && previousPath !== path) {
     await sb.storage.from("business-photos").remove([previousPath]);
   }
