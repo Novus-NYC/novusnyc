@@ -1,12 +1,14 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
+import Image, { type ImageProps } from "next/image";
 import { motion } from "framer-motion";
 import { useRef, type ReactNode } from "react";
 import { useParallax } from "@/hooks/useParallax";
 
 interface ParallaxHeroProps {
-  image: StaticImageData;
+  // A public/ path, not an import, so the optimized URL survives deploys.
+  src: string;
+  placeholder: ImageProps["placeholder"];
   alt: string;
   children: ReactNode;
   className: string;
@@ -17,7 +19,8 @@ interface ParallaxHeroProps {
 
 /** Reuses the homepage hero's scroll-linked image treatment. */
 export default function ParallaxHero({
-  image,
+  src,
+  placeholder,
   alt,
   children,
   className,
@@ -39,12 +42,12 @@ export default function ParallaxHero({
         style={{ y: backgroundY, willChange: parallaxEnabled ? "transform" : "auto" }}
       >
         <Image
-          src={image}
+          src={src}
           alt={alt}
           fill
           priority
           fetchPriority="high"
-          placeholder="blur"
+          placeholder={placeholder}
           quality={75}
           sizes="(max-width: 768px) 1200px, (max-width: 1280px) 1800px, 2400px"
           className={imageClassName}

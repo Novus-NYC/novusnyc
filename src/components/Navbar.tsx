@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import logoMark from "@/assets/logo-mark.webp";
 import Wordmark from "@/components/Wordmark";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -124,10 +125,10 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-5 md:px-8 h-[var(--public-nav-height)] flex items-center justify-between gap-4">
           <Link href="/" className="flex min-h-11 shrink-0 items-center gap-1.5 md:gap-2 group" aria-label="Novus NYC home">
             <Image
-              src="/logo.png"
+              src={logoMark}
               alt=""
-              width={223}
-              height={200}
+              unoptimized
+              loading="eager"
               className="h-10 w-auto object-contain transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
             />
             <Wordmark className="text-[1.375rem] text-n-orange" />

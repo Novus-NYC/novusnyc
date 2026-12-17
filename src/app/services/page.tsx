@@ -8,7 +8,10 @@ import BusinessProcessTimeline from "@/components/BusinessProcessTimeline";
 import ContactForm from "@/components/ContactForm";
 import FaqAccordion from "@/components/FaqAccordion";
 import AudienceHero from "@/components/AudienceHero";
-import petiteDumplingStorefront from "../../../public/petite-dumpling-storefront.jpg";
+
+// A 64px blur of public/petite-dumpling-storefront.jpg, shown until the photo
+// arrives. Regenerate it if the photo changes.
+const STOREFRONT_PLACEHOLDER = "data:image/jpeg;base64,/9j/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAArAEADAREAAhEBAxEB/8QAGwAAAgIDAQAAAAAAAAAAAAAABQYCBwMECAD/xAAsEAABAwQCAQMDBAMBAAAAAAABAgMEAAUGERIhBxMiMVFxgRQyQWEVFkKh/8QAGQEAAgMBAAAAAAAAAAAAAAAAAgMAAQQF/8QAJBEAAgICAwABBAMAAAAAAAAAAQIAEQMhBBIxBRQiQVETI/D/2gAMAwEAAhEDEQA/AA/kQPTsK4R21OqdlJKUA/8AINY8DhMgLeTfyUL4yFhKPDjGLFbQ+00r0hyQlPW/7/uncrNjd7Ez8LBkxoQfYtZfdbpabm6xGiF71kJ5KWdJ6+Oqbx0zHH9poTPy3wjLTCzJQnsluaWlPylRlD3oMdPSPuazZeNkVWpr/wB+I1OYrMuqivebfdUSnP8AIzpZJJ1voGulxvjuP0B67nN5HyPI7kdtSGHIjWaa/M0U+33rJ71/NTmYuuGgNxvBy3yCe2qjZfsqwQxB6b5deA3pKd1zV4mZvxOm3Nwr60VXc+ssZIEaA84Qd7PVGvx2Q+xbfK4h5LTLyLeHmjalyCygqATv/wA+tCeN1NiO+qDCqiJdfLtuiTGYkexrXIVrreu/oatuMWqCvLC3NPLctlXbhcZEKPAcUOPpLX2BXRwE4l6mcrkAZm7iBWM4uMVkst3ZllH0SndWzKTcBUYCoLueUJmO8p14fe0OtdVBmA8Ms4C3ogp++QS061GdeUtxPHtW6o5QxljCVmOzRnpUc+nDedJ+ClBNbUyLWzOfkxMW0JsJsN7D59KyTXQR1po0l8q/uaMeFh6JmunlvMpcf9E5cGkshPQQjXX03XPDE7nSIrUA4XLaVl0aVP24FkqPXI7pleRZPscvJs2JeZsNKWVNpZRpSuPFRoMhoXJj3FFmJZFtukuqDiTpKFn91L70fNR3Wx7uD3RASz6qmSEhfEa73TA63AKN1u5OF+kXyXHbIUEk0xXUmgIDY2AsmdBeLrpMhY1DYhxGneTPyWwSD9d1nyZaPkcmOx7GQozO/Mtwoj4i83+JeQgBQTQA94RBWctZaLJLySUqxBSIajtoEfArQaESLJksJIRlFu0DsKPxRfqAR7HLyBzkX0NgLKygBO+qHOLEmKLEjFZyJJEhxPwCeJ2UihUCtwj7M2U2e3Q4sVFvkPOMrI5F0aIV/P4oK+7ccD/XNMWtcCOuR6mkqTocezTkrtFP26zpDwfDLlliukFTYaTo/es+RbeOQ0stqz29uJcmkMoIBWFK3UC1KJuclq8D5s2lRERZIG9JFO7KRowejCY7L4mzWHd4z5tZSmOfep08QfzQvmTHRMi4XewIw51jlrhy47t8nPRX1pG0x0FYA+9JXktlOl1HfTLjG23A8m14w0WXY2TKA6JDrahv+jTARdlTFsuqDCAczdiTLi0ltTciMlQ5mOk8aaR3IIEWp/jBUmbTb1qTbFqQHAEe0+oP4PVCysvsIMreS/8AxBbX4mNRHWnFLbWgEpB+KoH8yEGWRElvsyDJWw4sjoJqHcgFRzPs/b1WeaTELzY4tvGA4hRSsK6I/FWAD7BsjyLHgeBCvz0mReYzU5xsAILyeWh9qc2hqB7LOk4bir8lSXbBb1AD49EUIYyECL7uC4gzdvSax+ChCkbKQjommd2A9iugJldefsUxy3YO87BtEaOsuDtAIogxY7ldQvk94uZb/wBQjOaPIIGjyNBDhxUuS2RwfcH5oqlXP//Z";
 
 export const metadata: Metadata = {
   title: "Free Help for NYC Small Businesses",
@@ -150,7 +153,8 @@ export default function Services() {
       />
       {/* ── HERO ─────────────────────────────────────────────── */}
       <ParallaxHero
-        image={petiteDumplingStorefront}
+        src="/petite-dumpling-storefront.jpg"
+        placeholder={STOREFRONT_PLACEHOLDER}
         alt="Petite Dumpling storefront in Park Slope, Brooklyn"
         className="audience-hero relative flex min-h-[100svh] items-center overflow-hidden pt-32 pb-20"
         imageClassName="object-cover object-[60%_center] md:object-center"

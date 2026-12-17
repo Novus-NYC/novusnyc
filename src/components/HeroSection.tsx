@@ -5,8 +5,12 @@ import Wordmark from "@/components/Wordmark";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import heroSkyline from "../../public/hero-nyc-skyline.jpg";
+import logoMark from "@/assets/logo-mark.webp";
 import { useParallax } from "@/hooks/useParallax";
+
+// A 64px blur of public/hero-nyc-skyline.jpg, shown until the photo arrives.
+// Regenerate it if the photo changes.
+const SKYLINE_PLACEHOLDER = "data:image/jpeg;base64,/9j/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAArAEADAREAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAAAwQCBQYBAAj/xAAtEAACAQMCAwcDBQAAAAAAAAABAgMABAUREgYhMQcTFCJBUWEyQoEVFiMzUv/EABoBAQADAQEBAAAAAAAAAAAAAAIAAQMEBQb/xAAiEQACAgEEAgMBAAAAAAAAAAAAAQIDEQQSEzEUISJBUWH/2gAMAwEAAhEDEQA/AFIbIadK+qdp8iqBqO009KDtNFQMx2YPpVcmR8SQZbP4qnMtVkxZH/NVvFxkvBfFTeVxs8bP4qb0XxsWurEFD5aLsQlUWMGNbT6TXI7zrWnY7Fiiftou8a0zGY8S3Ly0eca0w3DiumoovUGkdL/CDLYR5Nca8yLcsm8IeWooeQjTxfrA0+I9lqvJQvDf4QbEkfbUeqQvCYtc4ttD5aD1SJ4b/DH3vH9lDxpb4a1Nu9oYy0lwW5A6dK8vypuveei9NBW7DMYPtUuV4qn/AFGWPwHfGMbR9Kj1pztmo5XYIVw3PPQ/w/2tRWGWvhlJGvLRpT3BXltHpWTtsZsoVoaxHHz5iae+urrw9ql0phjJ02qOtYam+cWors2oqi05PoS7Zs3bNxVicjYXGsTIrh0bTUe1LTXucXntAuqSmmujeWHGjwdnBzLgT3YR2QN8dNa5PMzfxZOrixU54KXso7UmzsNx+4mtoG74JEQdOta66ydD+PsOm22L5F/xx2j8OcPY9LoP43exQLCdeY61x0XX3y2r0dFsKq4b2fLywPucxvHuUEa7utejyN+mjztkU8pgDbi2tzI5BLHnodedabpznhA2wUQPmmk/ghZga12yj2BpSeIgpp5YrqO2VZVlJ1015H8Vai2nJ9FP4yUV2WN4uXndGkSXSMeUH0FYRnXH0jslTbJphE4ozVtZtjw8jwiMx7D0ANF6SmUt+PYeeyPwXspw9zHHqqMvvodNK3c4yYbKpqOcHXyV5JbR2r7njjYsqn3NVxwUnL9Md83FRaLFMvarKX8Op/FenJwz0edFTSIWuViabYYo1UnqRyFSUljKREmu2Htcg8dw4V40GvVR1pRlle0GWU+zne2r5WO8lffIh60ZQjLsUbJJ5LjL8QrI8ezYNvsOtZLTU/h0S1d2c5CNmbM2Uh8Hb94y82051vsrxjBi7LM7slXi8nb7ZIri2il3cgT1FBaepfRctVdLtgxdYy2d2a1D6n1NCenqawXDU2r7MlAzFtCdaOPZM+gkX9unpTAyUjMr+UkVEyjiSPuHmNXktIJOzcuZooTJmRxF9RqyPoXjkcE6MRzpZBghcSOVOrE0Wyz/2Q==";
 
 export default function HeroSection({ children }: { children?: ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -47,16 +51,20 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
           willChange: backgroundParallaxEnabled ? "transform" : "auto",
         }}
       >
+        {/* Referenced from public/ rather than imported: an imported image's
+            optimized URL carries the deployment id, so every deploy left the
+            hero blank while Vercel re-encoded it. */}
         <Image
-          src={heroSkyline}
+          src="/hero-nyc-skyline.jpg"
           alt=""
           fill
           priority
           fetchPriority="high"
-          placeholder="blur"
+          placeholder={SKYLINE_PLACEHOLDER}
           quality={75}
           sizes="100vw"
-          className="object-cover object-top"
+          className="object-cover"
+          style={{ objectPosition: "50% 0%" }}
         />
       </motion.div>
       <div className="absolute inset-0 home-shared-wash" />
@@ -77,14 +85,7 @@ export default function HeroSection({ children }: { children?: ReactNode }) {
             style={{ textShadow: "0 6px 22px rgba(30, 12, 24, 0.38)" }}
           >
             <span className="hero-bridge relative block h-[clamp(4.75rem,21.5vw,5.75rem)] translate-x-[3%] md:h-[clamp(4.7rem,9.25vw,8.4rem)] md:translate-x-0 md:-translate-y-[7%]">
-              <Image
-                src="/logo.png"
-                alt=""
-                width={223}
-                height={200}
-                className="h-full w-auto"
-                priority
-              />
+              <Image src={logoMark} alt="" unoptimized priority className="h-full w-auto" />
             </span>
             <Wordmark className="text-[clamp(4rem,17.5vw,4.5rem)] leading-none md:text-[clamp(4.4rem,8.8vw,8rem)]" />
           </div>
