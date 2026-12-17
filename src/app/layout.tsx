@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import ConditionalLayout from "@/components/ConditionalLayout";
 import PublicAnalytics from "@/components/PublicAnalytics";
@@ -7,17 +7,20 @@ import { SITE_URL } from "@/lib/site";
 import { EMAIL } from "@/lib/mail";
 import { SOCIAL } from "@/lib/social";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Self-hosted copies of the Google Fonts Latin files, byte for byte, so a
+// build no longer fails when Google returns a bad stylesheet.
+const spaceGrotesk = localFont({
+  src: "../fonts/SpaceGrotesk-Latin.woff2",
+  weight: "400 700",
   variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const dmSans = DM_Sans({
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const dmSans = localFont({
+  src: [
+    { path: "../fonts/DMSans-Latin.woff2", weight: "400 700", style: "normal" },
+    { path: "../fonts/DMSans-Italic-Latin.woff2", weight: "400 700", style: "italic" },
+  ],
   variable: "--font-dm-sans",
   display: "swap",
 });
