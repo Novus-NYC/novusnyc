@@ -62,7 +62,7 @@ function Mark({ partner }: { partner: Pick<MapPartner, "id" | "logo" | "name" | 
   return (
     <span className={styles.mark} style={{ padding: logoInset(partner.id) + "%" }}>
       {src ? (
-        <Image src={src} width={64} height={64} loading="eager" alt="" onError={() => setFailed(true)} />
+        <Image src={src} width={64} height={64} alt="" onError={() => setFailed(true)} />
       ) : partner.name[0]}
     </span>
   );
