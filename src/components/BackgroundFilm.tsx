@@ -24,7 +24,8 @@ export default function BackgroundFilm({ name, priority = false }: { name: Film;
         video.pause();
         return;
       }
-      const src = `${path}${portrait.matches ? "-mobile" : ""}.mp4`;
+      // Films are cached for a week under fixed names; bump the version when replacing one.
+      const src = `${path}${portrait.matches ? "-mobile" : ""}.mp4?v=2`;
       if (video.getAttribute("src") !== src) {
         setReady(false);
         video.src = src;
